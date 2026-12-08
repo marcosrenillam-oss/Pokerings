@@ -123,7 +123,7 @@
 "zona": "barad-dur",
 "tipo": "exterior",
 "nombre": "Barad-dûr y Monte del Destino",
-"verificada": true
+"verificada": false
 },
 "bosque-negro-interior-1": {
 "json": "escenas/bosque-negro/bosque-negro-interior-1.json",
@@ -256,14 +256,14 @@
 "zona": "cirith-ungol",
 "tipo": "exterior",
 "nombre": "Cirith Ungol",
-"verificada": true
+"verificada": false
 },
 "dagorlad": {
 "json": "escenas/dagorlad/dagorlad.json",
 "zona": "dagorlad",
 "tipo": "exterior",
 "nombre": "Dagorlad y Ciénagas",
-"verificada": true
+"verificada": false
 },
 "erebor-esgaroth-interior-1": {
 "json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-1.json",
@@ -571,7 +571,7 @@
 "zona": "ithilien",
 "tipo": "exterior",
 "nombre": "Ithilien",
-"verificada": true
+"verificada": false
 },
 "lindon-interior-1": {
 "json": "escenas/lindon/lindon-interior-1.json",
@@ -690,7 +690,7 @@
 "zona": "minas-morgul",
 "tipo": "exterior",
 "nombre": "Minas Morgul",
-"verificada": true
+"verificada": false
 },
 "minas-tirith-interior-1": {
 "json": "escenas/minas-tirith/minas-tirith-interior-1.json",
@@ -753,7 +753,7 @@
 "zona": "morannon",
 "tipo": "exterior",
 "nombre": "Morannon y Gorgoroth",
-"verificada": true
+"verificada": false
 },
 "moria-caradhras-interior-1": {
 "json": "escenas/moria-caradhras/moria-caradhras-interior-1.json",

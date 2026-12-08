@@ -8,7 +8,7 @@
     "assets": "python3 tools/build_all.py",
     "build": "tsc --noEmit && vite build && node tools/postbuild.mjs",
     "preview": "vite preview --port 4173",
-    "check": "node tools/check_world.mjs"
+    "check": "python3 tools/check_world.py"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

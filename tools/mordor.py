@@ -117,6 +117,51 @@ def cliffs(img, p, rocky, seed=3):
                 img[Y + T - 3:Y + T, X:X + T] = P['canopy_out']
 
 
+def mordor_ground(bg, p, seed=5, cracks=60):
+    """Grietas de lava en la ceniza y losas rojizas en calzadas (sólo estética)."""
+    rng = np.random.default_rng(seed)
+    for _ in range(cracks):
+        x, y = int(rng.integers(0, p.w)), int(rng.integers(0, p.h))
+        if p.ground[y][x] != 'g' or p.col[y][x] != '.':
+            continue
+        px, py = x * T + 8.0, y * T + 8.0
+        for k in range(int(rng.integers(10, 26))):
+            px += rng.normal(0, 1.2); py += rng.normal(0, 1.2)
+            ix, iy = int(px), int(py)
+            if 0 <= ix < bg.shape[1] - 1 and 0 <= iy < bg.shape[0] - 1:
+                bg[iy, ix] = (255, 110, 30) if k % 3 else (255, 200, 80)
+    for y in range(p.h):
+        for x in range(p.w):
+            if p.ground[y][x] in 'pb' and p.col[y][x] == '.':
+                X, Y = x * T, y * T
+                bg[Y:Y + T, X:X + T] = (126, 100, 96)
+                bg[Y:Y + T, X] = (78, 60, 58); bg[Y, X:X + T] = (78, 60, 58)
+                bg[Y + 8, X:X + T] = (98, 78, 74)
+                bg[Y:Y + 8, X + 8] = (98, 78, 74)
+
+
+def spires(p, n, seed, keep=2):
+    """Riscos negros dispersos, lejos de caminos y edificios."""
+    rng = np.random.default_rng(seed)
+    near = set()
+    for y in range(p.h):
+        for x in range(p.w):
+            if p.ground[y][x] != 'g' or p.col[y][x] != '.':
+                for dx in range(-keep, keep + 1):
+                    for dy in range(-keep, keep + 1):
+                        near.add((x + dx, y + dy))
+    placed = 0
+    for _ in range(n * 6):
+        if placed >= n:
+            break
+        x, y = int(rng.integers(1, p.w - 1)), int(rng.integers(2, p.h - 1))
+        if (x, y) in near:
+            continue
+        p.add('spire', x=x, y=y)
+        p.col[y][x] = '#'
+        near.add((x, y)); placed += 1
+
+
 def finish(p, zona, events, inicio, extra=None, post=None, lava=False):
     bg, alto, pieces = p.render()
     if post:
@@ -137,7 +182,7 @@ def finish(p, zona, events, inicio, extra=None, post=None, lava=False):
     scene = {
         'id': zona, 'zona': zona, 'tipo': 'exterior', 'nombre': z['nombre'], 'w': p.w, 'h': p.h,
         'inicio': list(inicio), 'eventos': events, 'fx': {k: v for k, v in p.fx.items() if v},
-        'bioma': z['bioma'], 'musica': z['musica'], 'verificada': True,
+        'bioma': z['bioma'], 'musica': z['musica'], 'verificada': False,
         'fuente': '01-mapas/mordor (reconstrucción por casillas)', 'libres': len(reach),
     }
     scene.update(extra or {})
@@ -272,6 +317,7 @@ def morannon():
         p.add('torch', x=tx, y=ty)
     for sx, sy in [(2, 2), (5, 16), (9, 24), (24, 4), (26, 14), (21, 23), (6, 42), (24, 43), (20, 14), (8, 3)]:
         p.add('spire', x=sx, y=sy)
+    spires(p, 45, 31)
     events = [
         exit_ev('morannon', 'dagorlad', 14, 45, 'n'),
         exit_ev('morannon', 'barad-dur', 14, 0, 's'),
@@ -279,6 +325,7 @@ def morannon():
     ]
 
     def post(bg):
+        mordor_ground(bg, p, 31)
         # arco de la puerta entre los dos tramos de muralla
         bg[35 * T:36 * T, 13 * T:17 * T] = hexc('#1a1414')
         bg[36 * T:39 * T, 13 * T:13 * T + 3] = hexc('#2a2220')
@@ -309,6 +356,7 @@ def barad_dur():
         p.add('torch', x=tx, y=ty)
     for sx, sy in [(1, 41), (11, 42), (25, 41), (33, 22), (12, 22), (21, 37), (30, 31), (2, 18)]:
         p.add('spire', x=sx, y=sy)
+    spires(p, 50, 37)
     events = [
         exit_ev('barad-dur', 'morannon', 17, 45, 'n'),
         exit_ev('barad-dur', 'cirith-ungol', 0, 28, 'e'),
@@ -317,7 +365,7 @@ def barad_dur():
          'nombre': 'Sammath Naur'},
         sign(10, 30, 'Campamento de Gorgoroth. Huele a hierro quemado.'),
     ]
-    return finish(p, 'barad-dur', events, (17, 44), lava=True, extra={'zoom': ZM + '03-torre-de-barad-dur.webp'})
+    return finish(p, 'barad-dur', events, (17, 44), lava=True, post=lambda bg: mordor_ground(bg, p, 37, 90), extra={'zoom': ZM + '03-torre-de-barad-dur.webp'})
 
 
 def minas_morgul():
@@ -384,7 +432,8 @@ def cirith_ungol():
 
     def post(bg):
         cliffs(bg, p, lambda x, y: (x, y) not in on and not (12 <= x <= 24 and y <= 11) and p.ground[y][x] == 'g' and p.col[y][x] == '#')
-        stairs(bg, vertical, p.P['path_edge'])
+        mordor_ground(bg, p, 41, 0)
+        stairs(bg, vertical, (70, 54, 52))
     return finish(p, 'cirith-ungol', events, (22, 42), post=post, extra={'zoom': ZM + '06-cirith-ungol-exterior.webp'})
 
 

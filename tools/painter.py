@@ -599,6 +599,18 @@ class Painter:
             for yy in range(Y0 + 8, Y1 - T - 4, 14):
                 for xx in range(X0 + 6, X1 - 6, 12):
                     self._rectpx(tgt, xx, yy, xx + 3, yy + 6, hexc(glow))
+        # pinchos en las almenas y estandartes con el ojo rojo
+        for tgt in (img, alto):
+            for k in range(X0 + 2, X1 - 2, 12):
+                for j in range(8):
+                    self._rectpx(tgt, k + j // 2, Y0 - 4 - j, k + 4 - j // 2, Y0 - 3 - j, hexc('#151012'))
+            if X1 - X0 >= 4 * T:
+                for k in range(X0 + 2 * T - 6, X1 - T, 4 * T):
+                    self._rectpx(tgt, k, Y0 + 6, k + 12, Y0 + 30, hexc('#7a1410'))
+                    self._rectpx(tgt, k + 1, Y0 + 7, k + 11, Y0 + 29, hexc('#a81c14'))
+                    self._disk(tgt, k + 6, Y0 + 15, 3, hexc('#ff9a2a'), ry=2)
+                    self._rectpx(tgt, k, Y0 + 30, k + 3, Y0 + 33, hexc('#7a1410'))
+                    self._rectpx(tgt, k + 9, Y0 + 30, k + 12, Y0 + 33, hexc('#7a1410'))
         self._rectpx(img, X0, Y1 - T, X1, Y1, P['stone_dark'])
         self._rectpx(img, X0 + 2, Y1 - T, X1 - 2, Y1 - 2, P['stone'] * 0.6)
         if door:

@@ -26,6 +26,7 @@ export async function registerSW(onUpdate: () => void): Promise<void> {
       const w = reg!.installing;
       w?.addEventListener('statechange', () => { if (w.state === 'installed') check(); });
     });
+    navigator.serviceWorker.addEventListener('controllerchange', () => onUpdate());
     // busca versiones nuevas al volver a la app
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
   } catch { /* sin service worker: se juega en línea */ }
@@ -55,11 +56,12 @@ async function waitController(ms = 8000): Promise<boolean> {
 export async function offlineState(): Promise<OfflineState> {
   const soportado = 'serviceWorker' in navigator && 'caches' in window && !import.meta.env.DEV;
   const st: OfflineState = { soportado, activo: !!navigator.serviceWorker?.controller, listo: false, actualizacion: !!reg?.waiting };
-  if (!soportado || !st.activo) return st;
+  if (!soportado) return st;
   try {
     const m = await manifest();
     st.version = m.version;
     st.total = m.total;
+    if (!st.activo) return st;
     const c = await caches.open('ctm-' + m.version);
     st.listo = !!(await c.match(BASE + MARK)) && (await verify(m, c)).length === 0;
   } catch { /* sin datos */ }
