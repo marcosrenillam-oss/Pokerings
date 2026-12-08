@@ -20,6 +20,13 @@
 "nombre": "Cueva de emyn muil",
 "verificada": false
 },
+"anduin": {
+"json": "escenas/anduin/anduin.json",
+"zona": "anduin",
+"tipo": "exterior",
+"nombre": "Argonath y Emyn Muil",
+"verificada": true
+},
 "angmar-forodwaith-interior-1": {
 "json": "escenas/angmar-forodwaith/angmar-forodwaith-interior-1.json",
 "zona": "angmar-forodwaith",
@@ -41,6 +48,13 @@
 "nombre": "Refugio de hielo",
 "verificada": false
 },
+"angmar-forodwaith": {
+"json": "escenas/angmar-forodwaith/angmar-forodwaith.json",
+"zona": "angmar-forodwaith",
+"tipo": "exterior",
+"nombre": "Angmar y Forodwaith",
+"verificada": true
+},
 "arnor-interior-1": {
 "json": "escenas/arnor/arnor-interior-1.json",
 "zona": "arnor",
@@ -61,6 +75,55 @@
 "tipo": "interior",
 "nombre": "Refugio de montaraces",
 "verificada": false
+},
+"arnor": {
+"json": "escenas/arnor/arnor.json",
+"zona": "arnor",
+"tipo": "exterior",
+"nombre": "Arnor",
+"verificada": true
+},
+"barad-dur-interior-1": {
+"json": "escenas/barad-dur/barad-dur-interior-1.json",
+"zona": "barad-dur",
+"tipo": "interior",
+"nombre": "Armería de Barad-dûr",
+"verificada": false
+},
+"barad-dur-interior-2": {
+"json": "escenas/barad-dur/barad-dur-interior-2.json",
+"zona": "barad-dur",
+"tipo": "interior",
+"nombre": "Cuarteles de la torre",
+"verificada": false
+},
+"barad-dur-interior-3": {
+"json": "escenas/barad-dur/barad-dur-interior-3.json",
+"zona": "barad-dur",
+"tipo": "interior",
+"nombre": "Salón del abismo",
+"verificada": false
+},
+"barad-dur-interior-4": {
+"json": "escenas/barad-dur/barad-dur-interior-4.json",
+"zona": "barad-dur",
+"tipo": "interior",
+"nombre": "Cumbre del Ojo",
+"verificada": false
+},
+"barad-dur-interior-monte": {
+"json": "escenas/barad-dur/barad-dur-interior-monte.json",
+"zona": "barad-dur",
+"tipo": "interior",
+"nombre": "Sammath Naur",
+"verificada": false
+},
+"barad-dur": {
+"json": "escenas/barad-dur/barad-dur.json",
+"zona": "barad-dur",
+"tipo": "exterior",
+"nombre": "Barad-dûr y Monte del Destino",
+"verificada": true
 },
 "bosque-negro-interior-1": {
 "json": "escenas/bosque-negro/bosque-negro-interior-1.json",
@@ -89,6 +152,13 @@
 "tipo": "interior",
 "nombre": "Cuerpo de guardia del reino del bosque",
 "verificada": false
+},
+"bosque-negro": {
+"json": "escenas/bosque-negro/bosque-negro.json",
+"zona": "bosque-negro",
+"tipo": "exterior",
+"nombre": "Bosque Negro",
+"verificada": true
 },
 "bree-amon-sul-interior-1": {
 "json": "escenas/bree-amon-sul/bree-amon-sul-interior-1.json",
@@ -146,6 +216,55 @@
 "nombre": "Casa junto al puente",
 "verificada": false
 },
+"bree-amon-sul": {
+"json": "escenas/bree-amon-sul/bree-amon-sul.json",
+"zona": "bree-amon-sul",
+"tipo": "exterior",
+"nombre": "Bree y Amon Sûl",
+"verificada": true
+},
+"cirith-ungol-interior-1": {
+"json": "escenas/cirith-ungol/cirith-ungol-interior-1.json",
+"zona": "cirith-ungol",
+"tipo": "interior",
+"nombre": "Guarida de la araña",
+"verificada": false
+},
+"cirith-ungol-interior-2": {
+"json": "escenas/cirith-ungol/cirith-ungol-interior-2.json",
+"zona": "cirith-ungol",
+"tipo": "interior",
+"nombre": "Almacén de la torre",
+"verificada": false
+},
+"cirith-ungol-interior-3": {
+"json": "escenas/cirith-ungol/cirith-ungol-interior-3.json",
+"zona": "cirith-ungol",
+"tipo": "interior",
+"nombre": "Celdas de la torre",
+"verificada": false
+},
+"cirith-ungol-interior-4": {
+"json": "escenas/cirith-ungol/cirith-ungol-interior-4.json",
+"zona": "cirith-ungol",
+"tipo": "interior",
+"nombre": "Sala alta de Cirith Ungol",
+"verificada": false
+},
+"cirith-ungol": {
+"json": "escenas/cirith-ungol/cirith-ungol.json",
+"zona": "cirith-ungol",
+"tipo": "exterior",
+"nombre": "Cirith Ungol",
+"verificada": true
+},
+"dagorlad": {
+"json": "escenas/dagorlad/dagorlad.json",
+"zona": "dagorlad",
+"tipo": "exterior",
+"nombre": "Dagorlad y Ciénagas",
+"verificada": true
+},
 "erebor-esgaroth-interior-1": {
 "json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-1.json",
 "zona": "erebor-esgaroth",
@@ -188,6 +307,13 @@
 "nombre": "Almacen de esgaroth",
 "verificada": false
 },
+"erebor-esgaroth": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth.json",
+"zona": "erebor-esgaroth",
+"tipo": "exterior",
+"nombre": "Erebor y Esgaroth",
+"verificada": true
+},
 "eriador-este-interior-1": {
 "json": "escenas/eriador-este/eriador-este-interior-1.json",
 "zona": "eriador-este",
@@ -216,6 +342,13 @@
 "nombre": "Puesto del ultimo puente",
 "verificada": false
 },
+"eriador-este": {
+"json": "escenas/eriador-este/eriador-este.json",
+"zona": "eriador-este",
+"tipo": "exterior",
+"nombre": "Camino del Este",
+"verificada": true
+},
 "gondor-sur-interior-1": {
 "json": "escenas/gondor-sur/gondor-sur-interior-1.json",
 "zona": "gondor-sur",
@@ -237,6 +370,13 @@
 "nombre": "Cripta de erech",
 "verificada": false
 },
+"gondor-sur": {
+"json": "escenas/gondor-sur/gondor-sur.json",
+"zona": "gondor-sur",
+"tipo": "exterior",
+"nombre": "Pelargir y Gondor del Sur",
+"verificada": true
+},
 "harad-umbar-interior-1": {
 "json": "escenas/harad-umbar/harad-umbar-interior-1.json",
 "zona": "harad-umbar",
@@ -256,6 +396,13 @@
 "zona": "harad-umbar",
 "tipo": "interior",
 "nombre": "Camara de cartas de umbar",
+"verificada": false
+},
+"harad-umbar": {
+"json": "escenas/harad-umbar/harad-umbar.json",
+"zona": "harad-umbar",
+"tipo": "exterior",
+"nombre": "Harad y Umbar",
 "verificada": false
 },
 "hobbiton-interior-1": {
@@ -412,6 +559,20 @@
 "nombre": "Claro de las raices",
 "verificada": false
 },
+"isengard-fangorn": {
+"json": "escenas/isengard-fangorn/isengard-fangorn.json",
+"zona": "isengard-fangorn",
+"tipo": "exterior",
+"nombre": "Isengard y Fangorn",
+"verificada": true
+},
+"ithilien": {
+"json": "escenas/ithilien/ithilien.json",
+"zona": "ithilien",
+"tipo": "exterior",
+"nombre": "Ithilien",
+"verificada": true
+},
 "lindon-interior-1": {
 "json": "escenas/lindon/lindon-interior-1.json",
 "zona": "lindon",
@@ -461,6 +622,13 @@
 "nombre": "Camarote del navio cisne",
 "verificada": false
 },
+"lindon": {
+"json": "escenas/lindon/lindon.json",
+"zona": "lindon",
+"tipo": "exterior",
+"nombre": "Puertos Grises",
+"verificada": true
+},
 "lothlorien-interior-1": {
 "json": "escenas/lothlorien/lothlorien-interior-1.json",
 "zona": "lothlorien",
@@ -481,6 +649,48 @@
 "tipo": "interior",
 "nombre": "Embarcadero galadhrim",
 "verificada": false
+},
+"lothlorien": {
+"json": "escenas/lothlorien/lothlorien.json",
+"zona": "lothlorien",
+"tipo": "exterior",
+"nombre": "Lothlórien",
+"verificada": true
+},
+"minas-morgul-interior-1": {
+"json": "escenas/minas-morgul/minas-morgul-interior-1.json",
+"zona": "minas-morgul",
+"tipo": "interior",
+"nombre": "Salón de la puerta pálida",
+"verificada": false
+},
+"minas-morgul-interior-2": {
+"json": "escenas/minas-morgul/minas-morgul-interior-2.json",
+"zona": "minas-morgul",
+"tipo": "interior",
+"nombre": "Sala de la media luna",
+"verificada": false
+},
+"minas-morgul-interior-3": {
+"json": "escenas/minas-morgul/minas-morgul-interior-3.json",
+"zona": "minas-morgul",
+"tipo": "interior",
+"nombre": "Nave de los espectros",
+"verificada": false
+},
+"minas-morgul-interior-4": {
+"json": "escenas/minas-morgul/minas-morgul-interior-4.json",
+"zona": "minas-morgul",
+"tipo": "interior",
+"nombre": "Cripta del lago verde",
+"verificada": false
+},
+"minas-morgul": {
+"json": "escenas/minas-morgul/minas-morgul.json",
+"zona": "minas-morgul",
+"tipo": "exterior",
+"nombre": "Minas Morgul",
+"verificada": true
 },
 "minas-tirith-interior-1": {
 "json": "escenas/minas-tirith/minas-tirith-interior-1.json",
@@ -531,6 +741,20 @@
 "nombre": "Sala de rath dinen",
 "verificada": false
 },
+"minas-tirith": {
+"json": "escenas/minas-tirith/minas-tirith.json",
+"zona": "minas-tirith",
+"tipo": "exterior",
+"nombre": "Minas Tirith",
+"verificada": false
+},
+"morannon": {
+"json": "escenas/morannon/morannon.json",
+"zona": "morannon",
+"tipo": "exterior",
+"nombre": "Morannon y Gorgoroth",
+"verificada": true
+},
 "moria-caradhras-interior-1": {
 "json": "escenas/moria-caradhras/moria-caradhras-interior-1.json",
 "zona": "moria-caradhras",
@@ -566,6 +790,13 @@
 "nombre": "Entrada oeste de moria",
 "verificada": false
 },
+"moria-caradhras": {
+"json": "escenas/moria-caradhras/moria-caradhras.json",
+"zona": "moria-caradhras",
+"tipo": "exterior",
+"nombre": "Moria y Caradhras",
+"verificada": true
+},
 "oeste-comarca-interior-1": {
 "json": "escenas/oeste-comarca/oeste-comarca-interior-1.json",
 "zona": "oeste-comarca",
@@ -586,6 +817,13 @@
 "tipo": "interior",
 "nombre": "Refugio del barquero",
 "verificada": false
+},
+"oeste-comarca": {
+"json": "escenas/oeste-comarca/oeste-comarca.json",
+"zona": "oeste-comarca",
+"tipo": "exterior",
+"nombre": "Oeste de la Comarca",
+"verificada": true
 },
 "rhun-interior-1": {
 "json": "escenas/rhun/rhun-interior-1.json",
@@ -608,6 +846,13 @@
 "nombre": "Almacen del muelle",
 "verificada": false
 },
+"rhun": {
+"json": "escenas/rhun/rhun.json",
+"zona": "rhun",
+"tipo": "exterior",
+"nombre": "Rhûn",
+"verificada": false
+},
 "rivendel-bruinen-interior-1": {
 "json": "escenas/rivendel-bruinen/rivendel-bruinen-interior-1.json",
 "zona": "rivendel-bruinen",
@@ -628,6 +873,13 @@
 "tipo": "interior",
 "nombre": "Aposentos elficos",
 "verificada": false
+},
+"rivendel-bruinen": {
+"json": "escenas/rivendel-bruinen/rivendel-bruinen.json",
+"zona": "rivendel-bruinen",
+"tipo": "exterior",
+"nombre": "Rivendel",
+"verificada": true
 },
 "rohan-interior-1": {
 "json": "escenas/rohan/rohan-interior-1.json",
@@ -678,6 +930,13 @@
 "nombre": "Refugio de aglarond",
 "verificada": false
 },
+"rohan": {
+"json": "escenas/rohan/rohan.json",
+"zona": "rohan",
+"tipo": "exterior",
+"nombre": "Edoras y Abismo de Helm",
+"verificada": false
+},
 "sendero-muertos-interior-1": {
 "json": "escenas/sendero-muertos/sendero-muertos-interior-1.json",
 "zona": "sendero-muertos",
@@ -699,6 +958,13 @@
 "nombre": "Caverna de los muertos",
 "verificada": false
 },
+"sendero-muertos": {
+"json": "escenas/sendero-muertos/sendero-muertos.json",
+"zona": "sendero-muertos",
+"tipo": "exterior",
+"nombre": "Senderos de los Muertos",
+"verificada": true
+},
 "valle-anduin-norte-interior-1": {
 "json": "escenas/valle-anduin-norte/valle-anduin-norte-interior-1.json",
 "zona": "valle-anduin-norte",
@@ -719,5 +985,12 @@
 "tipo": "interior",
 "nombre": "Puesto de dol guldur",
 "verificada": false
+},
+"valle-anduin-norte": {
+"json": "escenas/valle-anduin-norte/valle-anduin-norte.json",
+"zona": "valle-anduin-norte",
+"tipo": "exterior",
+"nombre": "Alto Anduin",
+"verificada": true
 }
 }

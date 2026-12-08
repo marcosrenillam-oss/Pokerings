@@ -945,11 +945,23 @@
 "interiores": [
 [
 "barad-dur-interior-1",
-"Barad dur plantas"
+"Armería de Barad-dûr"
 ],
 [
 "barad-dur-interior-2",
-"Monte del destino interior"
+"Cuarteles de la torre"
+],
+[
+"barad-dur-interior-3",
+"Salón del abismo"
+],
+[
+"barad-dur-interior-4",
+"Cumbre del Ojo"
+],
+[
+"barad-dur-interior-monte",
+"Sammath Naur"
 ]
 ],
 "reparto": [
@@ -977,7 +989,19 @@
 "interiores": [
 [
 "minas-morgul-interior-1",
-"Minas morgul interiores"
+"Salón de la puerta pálida"
+],
+[
+"minas-morgul-interior-2",
+"Sala de la media luna"
+],
+[
+"minas-morgul-interior-3",
+"Nave de los espectros"
+],
+[
+"minas-morgul-interior-4",
+"Cripta del lago verde"
 ]
 ],
 "reparto": [
@@ -1003,7 +1027,19 @@
 "interiores": [
 [
 "cirith-ungol-interior-1",
-"Cirith ungol interiores"
+"Guarida de la araña"
+],
+[
+"cirith-ungol-interior-2",
+"Almacén de la torre"
+],
+[
+"cirith-ungol-interior-3",
+"Celdas de la torre"
+],
+[
+"cirith-ungol-interior-4",
+"Sala alta de Cirith Ungol"
 ]
 ],
 "reparto": [
