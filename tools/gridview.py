@@ -13,7 +13,7 @@ if len(sys.argv) > 4:
         for x, ch in enumerate(row):
             c = {'#': (255, 0, 0, 70), '~': (0, 90, 255, 80), '!': (255, 120, 0, 90)}.get(ch)
             if c: d.rectangle([x*16*sc, y*16*sc, (x+1)*16*sc-1, (y+1)*16*sc-1], fill=c)
-    for e in g.get('events', []):
+    for e in g.get('events', g.get('eventos', [])):
         d.rectangle([e['x']*16*sc, e['y']*16*sc, (e['x']+1)*16*sc-1, (e['y']+1)*16*sc-1], outline=(0, 255, 0, 255), width=3)
 for x in range(W):
     d.line([x*16*sc, 0, x*16*sc, im.height], fill=(255, 255, 255, 150 if x % 5 == 0 else 45), width=1)
