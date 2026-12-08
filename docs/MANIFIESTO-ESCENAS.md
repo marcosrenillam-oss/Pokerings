@@ -16,16 +16,16 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Puertos Grises | `lindon-interior-4` Aduana de forlond | interior | 🟡 provisional | 20×16 | 68 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/lindon/interiores/04-aduana-de-forlond.webp |
 | Puertos Grises | `lindon-interior-5` Almacen de harlond | interior | 🟡 provisional | 21×17 | 92 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/lindon/interiores/05-almacen-de-harlond.webp |
 | Puertos Grises | `lindon-interior-6` Faro de mithlond | interior | 🟡 provisional | 22×18 | 93 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/lindon/interiores/06-faro-de-mithlond.webp |
-| Puertos Grises | `lindon-interior-7` Camarote del navio cisne | interior | 🟡 provisional | 22×17 | 8 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/lindon/interiores/07-camarote-del-navio-cisne.webp |
+| Puertos Grises | `lindon-interior-7` Camarote del navio cisne | interior | 🟡 provisional | 22×17 | 210 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/lindon/interiores/07-camarote-del-navio-cisne.webp |
 | Oeste de la Comarca | `oeste-comarca` Oeste de la Comarca | exterior | ✅ verificada | 51×34 | 232 | 6 | 01-mapas/regiones-wasd/01-occidente-y-norte/oeste-comarca/zoom-exterior (encuadres cosidos) |
 | Oeste de la Comarca | `oeste-comarca-interior-1` Casa de tom bombadil | interior | 🟡 provisional | 17×18 | 92 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/oeste-comarca/interiores/01-casa-de-tom-bombadil.webp |
 | Oeste de la Comarca | `oeste-comarca-interior-2` Camara del tumulo | interior | 🟡 provisional | 17×18 | 122 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/oeste-comarca/interiores/02-camara-del-tumulo.webp |
 | Oeste de la Comarca | `oeste-comarca-interior-3` Refugio del barquero | interior | 🟡 provisional | 17×18 | 87 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/oeste-comarca/interiores/03-refugio-del-barquero.webp |
 | Hobbiton | `hobbiton` Hobbiton | exterior | ✅ verificada | 36×72 |  | 21 | 01-mapas/hobbiton/mapa.webp + puertas.csv (reconstrucción por casillas) |
 | Hobbiton | `hobbiton-interior-1` Bolsón Cerrado | interior | 🟡 provisional | 15×14 | 87 | 1 | 01-mapas/hobbiton/interiores/01-bolson-cerrado.webp |
-| Hobbiton | `hobbiton-interior-10` Casa del jardín | interior | 🟡 provisional | 15×16 | 4 | 1 | 01-mapas/hobbiton/interiores/10-casa-del-jardin.webp |
+| Hobbiton | `hobbiton-interior-10` Casa del jardín | interior | 🟡 provisional | 15×16 | 68 | 1 | 01-mapas/hobbiton/interiores/10-casa-del-jardin.webp |
 | Hobbiton | `hobbiton-interior-11` Casa crema del puente | interior | 🟡 provisional | 15×16 | 67 | 1 | 01-mapas/hobbiton/interiores/11-casa-crema-del-puente.webp |
-| Hobbiton | `hobbiton-interior-12` Casa azul del canal | interior | 🟡 provisional | 15×16 | 4 | 1 | 01-mapas/hobbiton/interiores/12-casa-azul-del-canal.webp |
+| Hobbiton | `hobbiton-interior-12` Casa azul del canal | interior | 🟡 provisional | 15×16 | 63 | 1 | 01-mapas/hobbiton/interiores/12-casa-azul-del-canal.webp |
 | Hobbiton | `hobbiton-interior-13` Casa del huerto | interior | 🟡 provisional | 15×16 | 65 | 1 | 01-mapas/hobbiton/interiores/13-casa-del-huerto.webp |
 | Hobbiton | `hobbiton-interior-14` Casa dorada de la ribera | interior | 🟡 provisional | 15×16 | 52 | 1 | 01-mapas/hobbiton/interiores/14-casa-dorada-de-la-ribera.webp |
 | Hobbiton | `hobbiton-interior-15` Casa ámbar del vado | interior | 🟡 provisional | 15×16 | 90 | 1 | 01-mapas/hobbiton/interiores/15-casa-ambar-del-vado.webp |
@@ -46,29 +46,29 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Arnor | `arnor-interior-3` Refugio de montaraces | interior | 🟡 provisional | 16×19 | 54 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/arnor/interiores/03-refugio-de-montaraces.webp |
 | Angmar y Forodwaith | `angmar-forodwaith` Angmar y Forodwaith | exterior | ✅ verificada | 51×36 | 318 | 5 | 01-mapas/regiones-wasd/01-occidente-y-norte/angmar-forodwaith/zoom-exterior (encuadres cosidos) |
 | Angmar y Forodwaith | `angmar-forodwaith-interior-1` Trono de carn dum | interior | 🟡 provisional | 17×17 | 95 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/angmar-forodwaith/interiores/01-trono-de-carn-dum.webp |
-| Angmar y Forodwaith | `angmar-forodwaith-interior-2` Vivienda de los lossoth | interior | 🟡 provisional | 17×17 | 8 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/angmar-forodwaith/interiores/02-vivienda-de-los-lossoth.webp |
+| Angmar y Forodwaith | `angmar-forodwaith-interior-2` Vivienda de los lossoth | interior | 🟡 provisional | 17×17 | 109 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/angmar-forodwaith/interiores/02-vivienda-de-los-lossoth.webp |
 | Angmar y Forodwaith | `angmar-forodwaith-interior-3` Refugio de hielo | interior | 🟡 provisional | 17×17 | 47 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/angmar-forodwaith/interiores/03-refugio-de-hielo.webp |
 | Bree y Amon Sûl | `bree-amon-sul` Bree y Amon Sûl | exterior | ✅ verificada | 51×35 | 361 | 11 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/zoom-exterior (encuadres cosidos) |
 | Bree y Amon Sûl | `bree-amon-sul-interior-1` Sala del poney pisador | interior | 🟡 provisional | 17×17 | 113 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/01-sala-del-poney-pisador.webp |
 | Bree y Amon Sûl | `bree-amon-sul-interior-2` Habitaciones de la posada | interior | 🟡 provisional | 17×17 | 72 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/02-habitaciones-de-la-posada.webp |
 | Bree y Amon Sûl | `bree-amon-sul-interior-3` Vivienda de bree | interior | 🟡 provisional | 17×17 | 81 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/03-vivienda-de-bree.webp |
-| Bree y Amon Sûl | `bree-amon-sul-interior-4` Refugio de amon sul | interior | 🟡 provisional | 22×17 | 4 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/04-refugio-de-amon-sul.webp |
+| Bree y Amon Sûl | `bree-amon-sul-interior-4` Refugio de amon sul | interior | 🟡 provisional | 22×17 | 60 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/04-refugio-de-amon-sul.webp |
 | Bree y Amon Sûl | `bree-amon-sul-interior-5` Casa del porton oeste | interior | 🟡 provisional | 21×17 | 142 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/05-casa-del-porton-oeste.webp |
 | Bree y Amon Sûl | `bree-amon-sul-interior-6` Casa del camino del norte | interior | 🟡 provisional | 20×16 | 90 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/06-casa-del-camino-del-norte.webp |
 | Bree y Amon Sûl | `bree-amon-sul-interior-7` Casa junto a la plaza | interior | 🟡 provisional | 22×18 | 106 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/07-casa-junto-a-la-plaza.webp |
-| Bree y Amon Sûl | `bree-amon-sul-interior-8` Casa junto al puente | interior | 🟡 provisional | 21×17 | 5 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/08-casa-junto-al-puente.webp |
+| Bree y Amon Sûl | `bree-amon-sul-interior-8` Casa junto al puente | interior | 🟡 provisional | 21×17 | 71 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/bree-amon-sul/interiores/08-casa-junto-al-puente.webp |
 | Camino del Este | `eriador-este` Camino del Este | exterior | ✅ verificada | 51×33 | 172 | 6 | 01-mapas/regiones-wasd/01-occidente-y-norte/eriador-este/zoom-exterior (encuadres cosidos) |
 | Camino del Este | `eriador-este-interior-1` Refugio de montaraces | interior | 🟡 provisional | 16×18 | 70 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/eriador-este/interiores/01-refugio-de-montaraces.webp |
 | Camino del Este | `eriador-este-interior-2` Forja de eregion | interior | 🟡 provisional | 16×18 | 62 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/eriador-este/interiores/02-forja-de-eregion.webp |
 | Camino del Este | `eriador-este-interior-3` Puesto del camino | interior | 🟡 provisional | 16×19 | 63 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/eriador-este/interiores/03-puesto-del-camino.webp |
 | Camino del Este | `eriador-este-interior-4` Puesto del ultimo puente | interior | 🟡 provisional | 22×17 | 179 | 1 | 01-mapas/regiones-wasd/01-occidente-y-norte/eriador-este/interiores/04-puesto-del-ultimo-puente.webp |
 | Rivendel | `rivendel-bruinen` Rivendel | exterior | ✅ verificada | 51×36 | 244 | 6 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/zoom-exterior (encuadres cosidos) |
-| Rivendel | `rivendel-bruinen-interior-1` Biblioteca de elrond | interior | 🟡 provisional | 17×17 | 13 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/interiores/01-biblioteca-de-elrond.webp |
+| Rivendel | `rivendel-bruinen-interior-1` Biblioteca de elrond | interior | 🟡 provisional | 17×17 | 128 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/interiores/01-biblioteca-de-elrond.webp |
 | Rivendel | `rivendel-bruinen-interior-2` Salon del fuego | interior | 🟡 provisional | 17×17 | 49 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/interiores/02-salon-del-fuego.webp |
-| Rivendel | `rivendel-bruinen-interior-3` Aposentos elficos | interior | 🟡 provisional | 18×18 | 17 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/interiores/03-aposentos-elficos.webp |
+| Rivendel | `rivendel-bruinen-interior-3` Aposentos elficos | interior | 🟡 provisional | 18×18 | 55 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/rivendel-bruinen/interiores/03-aposentos-elficos.webp |
 | Moria y Caradhras | `moria-caradhras` Moria y Caradhras | exterior | ✅ verificada | 62×27 | 271 | 8 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/zoom-exterior (encuadres cosidos) |
 | Moria y Caradhras | `moria-caradhras-interior-1` Camara de mazarbul | interior | 🟡 provisional | 21×16 | 116 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/01-camara-de-mazarbul.webp |
-| Moria y Caradhras | `moria-caradhras-interior-2` Gran forja | interior | 🟡 provisional | 21×16 | 25 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/02-gran-forja.webp |
+| Moria y Caradhras | `moria-caradhras-interior-2` Gran forja | interior | 🟡 provisional | 21×16 | 137 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/02-gran-forja.webp |
 | Moria y Caradhras | `moria-caradhras-interior-3` Guardia de la puerta este | interior | 🟡 provisional | 21×16 | 72 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/03-guardia-de-la-puerta-este.webp |
 | Moria y Caradhras | `moria-caradhras-interior-4` Refugio de caradhras | interior | 🟡 provisional | 20×16 | 83 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/04-refugio-de-caradhras.webp |
 | Moria y Caradhras | `moria-caradhras-interior-5` Entrada oeste de moria | interior | 🟡 provisional | 20×16 | 149 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/moria-caradhras/interiores/05-entrada-oeste-de-moria.webp |
@@ -77,10 +77,10 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Alto Anduin | `valle-anduin-norte-interior-2` Refugio del vado | interior | 🟡 provisional | 22×18 | 104 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/valle-anduin-norte/interiores/02-refugio-del-vado.webp |
 | Alto Anduin | `valle-anduin-norte-interior-3` Puesto de dol guldur | interior | 🟡 provisional | 21×17 | 45 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/valle-anduin-norte/interiores/03-puesto-de-dol-guldur.webp |
 | Bosque Negro | `bosque-negro` Bosque Negro | exterior | ✅ verificada | 62×26 | 236 | 7 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/zoom-exterior (encuadres cosidos) |
-| Bosque Negro | `bosque-negro-interior-1` Salon de thranduil | interior | 🟡 provisional | 21×17 | 20 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/01-salon-de-thranduil.webp |
-| Bosque Negro | `bosque-negro-interior-2` Bodega de los barriles | interior | 🟡 provisional | 21×17 | 40 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/02-bodega-de-los-barriles.webp |
-| Bosque Negro | `bosque-negro-interior-3` Guarida del bosque | interior | 🟡 provisional | 21×17 | 6 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/03-guarida-del-bosque.webp |
-| Bosque Negro | `bosque-negro-interior-4` Cuerpo de guardia del reino del bosque | interior | 🟡 provisional | 21×17 | 5 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/04-cuerpo-de-guardia-del-reino-del-bosque.webp |
+| Bosque Negro | `bosque-negro-interior-1` Salon de thranduil | interior | 🟡 provisional | 21×17 | 155 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/01-salon-de-thranduil.webp |
+| Bosque Negro | `bosque-negro-interior-2` Bodega de los barriles | interior | 🟡 provisional | 21×17 | 164 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/02-bodega-de-los-barriles.webp |
+| Bosque Negro | `bosque-negro-interior-3` Guarida del bosque | interior | 🟡 provisional | 21×17 | 48 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/03-guarida-del-bosque.webp |
+| Bosque Negro | `bosque-negro-interior-4` Cuerpo de guardia del reino del bosque | interior | 🟡 provisional | 21×17 | 61 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/bosque-negro/interiores/04-cuerpo-de-guardia-del-reino-del-bosque.webp |
 | Erebor y Esgaroth | `erebor-esgaroth` Erebor y Esgaroth | exterior | ✅ verificada | 51×35 | 265 | 8 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/erebor-esgaroth/zoom-exterior (encuadres cosidos) |
 | Erebor y Esgaroth | `erebor-esgaroth-interior-1` Tesoro de erebor | interior | 🟡 provisional | 17×17 | 50 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/erebor-esgaroth/interiores/01-tesoro-de-erebor.webp |
 | Erebor y Esgaroth | `erebor-esgaroth-interior-2` Casa del gobernador de esgaroth | interior | 🟡 provisional | 17×17 | 78 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/erebor-esgaroth/interiores/02-casa-del-gobernador-de-esgaroth.webp |
@@ -90,8 +90,8 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Erebor y Esgaroth | `erebor-esgaroth-interior-6` Almacen de esgaroth | interior | 🟡 provisional | 21×17 | 50 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/erebor-esgaroth/interiores/06-almacen-de-esgaroth.webp |
 | Lothlórien | `lothlorien` Lothlórien | exterior | ✅ verificada | 51×36 | 199 | 7 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/zoom-exterior (encuadres cosidos) |
 | Lothlórien | `lothlorien-interior-1` Corte de galadriel y celeborn | interior | 🟡 provisional | 17×16 | 64 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/interiores/01-corte-de-galadriel-y-celeborn.webp |
-| Lothlórien | `lothlorien-interior-2` Aposentos en el mallorn | interior | 🟡 provisional | 17×16 | 40 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/interiores/02-aposentos-en-el-mallorn.webp |
-| Lothlórien | `lothlorien-interior-3` Embarcadero galadhrim | interior | 🟡 provisional | 17×16 | 33 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/interiores/03-embarcadero-galadhrim.webp |
+| Lothlórien | `lothlorien-interior-2` Aposentos en el mallorn | interior | 🟡 provisional | 17×16 | 119 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/interiores/02-aposentos-en-el-mallorn.webp |
+| Lothlórien | `lothlorien-interior-3` Embarcadero galadhrim | interior | 🟡 provisional | 17×16 | 119 | 1 | 01-mapas/regiones-wasd/02-montanas-y-rhovanion/lothlorien/interiores/03-embarcadero-galadhrim.webp |
 | Argonath y Emyn Muil | `anduin` Argonath y Emyn Muil | exterior | ✅ verificada | 62×26 | 129 | 8 | 01-mapas/regiones-wasd/03-rohan-y-gondor/anduin/zoom-exterior (encuadres cosidos) |
 | Argonath y Emyn Muil | `anduin-interior-1` Refugio del sitial de la vista | interior | 🟡 provisional | 21×17 | 80 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/anduin/interiores/01-refugio-del-sitial-de-la-vista.webp |
 | Argonath y Emyn Muil | `anduin-interior-2` Puesto fluvial | interior | 🟡 provisional | 21×17 | 88 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/anduin/interiores/02-puesto-fluvial.webp |
@@ -99,22 +99,22 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Isengard y Fangorn | `isengard-fangorn` Isengard y Fangorn | exterior | ✅ verificada | 51×36 | 268 | 5 | 01-mapas/regiones-wasd/03-rohan-y-gondor/isengard-fangorn/zoom-exterior (encuadres cosidos) |
 | Isengard y Fangorn | `isengard-fangorn-interior-1` Camara de saruman | interior | 🟡 provisional | 17×16 | 87 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/isengard-fangorn/interiores/01-camara-de-saruman.webp |
 | Isengard y Fangorn | `isengard-fangorn-interior-2` Forja de isengard | interior | 🟡 provisional | 17×16 | 96 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/isengard-fangorn/interiores/02-forja-de-isengard.webp |
-| Isengard y Fangorn | `isengard-fangorn-interior-3` Claro de las raices | interior | 🟡 provisional | 17×16 | 39 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/isengard-fangorn/interiores/03-claro-de-las-raices.webp |
+| Isengard y Fangorn | `isengard-fangorn-interior-3` Claro de las raices | interior | 🟡 provisional | 17×16 | 128 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/isengard-fangorn/interiores/03-claro-de-las-raices.webp |
 | Edoras y Abismo de Helm | `rohan` Edoras y Abismo de Helm | exterior | 🟡 provisional | 51×32 | 155 | 11 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/zoom-exterior (encuadres cosidos) |
 | Edoras y Abismo de Helm | `rohan-interior-1` Meduseld | interior | 🟡 provisional | 16×19 | 96 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/01-meduseld.webp |
 | Edoras y Abismo de Helm | `rohan-interior-2` Guarnicion de cuernavilla | interior | 🟡 provisional | 16×18 | 79 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/02-guarnicion-de-cuernavilla.webp |
-| Edoras y Abismo de Helm | `rohan-interior-3` Cavernas de aglarond | interior | 🟡 provisional | 16×19 | 15 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/03-cavernas-de-aglarond.webp |
+| Edoras y Abismo de Helm | `rohan-interior-3` Cavernas de aglarond | interior | 🟡 provisional | 16×19 | 145 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/03-cavernas-de-aglarond.webp |
 | Edoras y Abismo de Helm | `rohan-interior-4` Establos de edoras | interior | 🟡 provisional | 21×17 | 116 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/04-establos-de-edoras.webp |
-| Edoras y Abismo de Helm | `rohan-interior-5` Cuerpo de guardia de edoras | interior | 🟡 provisional | 20×16 | 3 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/05-cuerpo-de-guardia-de-edoras.webp |
+| Edoras y Abismo de Helm | `rohan-interior-5` Cuerpo de guardia de edoras | interior | 🟡 provisional | 20×16 | 76 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/05-cuerpo-de-guardia-de-edoras.webp |
 | Edoras y Abismo de Helm | `rohan-interior-6` Despensa del abismo de helm | interior | 🟡 provisional | 20×16 | 124 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/06-despensa-del-abismo-de-helm.webp |
 | Edoras y Abismo de Helm | `rohan-interior-7` Refugio de aglarond | interior | 🟡 provisional | 21×17 | 101 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/rohan/interiores/07-refugio-de-aglarond.webp |
 | Senderos de los Muertos | `sendero-muertos` Senderos de los Muertos | exterior | ✅ verificada | 51×32 | 301 | 5 | 01-mapas/regiones-wasd/03-rohan-y-gondor/sendero-muertos/zoom-exterior (encuadres cosidos) |
 | Senderos de los Muertos | `sendero-muertos-interior-1` Refugio del sagrario | interior | 🟡 provisional | 16×18 | 82 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/sendero-muertos/interiores/01-refugio-del-sagrario.webp |
 | Senderos de los Muertos | `sendero-muertos-interior-2` Umbral de los muertos | interior | 🟡 provisional | 16×19 | 103 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/sendero-muertos/interiores/02-umbral-de-los-muertos.webp |
-| Senderos de los Muertos | `sendero-muertos-interior-3` Caverna de los muertos | interior | 🟡 provisional | 16×19 | 25 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/sendero-muertos/interiores/03-caverna-de-los-muertos.webp |
+| Senderos de los Muertos | `sendero-muertos-interior-3` Caverna de los muertos | interior | 🟡 provisional | 16×19 | 143 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/sendero-muertos/interiores/03-caverna-de-los-muertos.webp |
 | Pelargir y Gondor del Sur | `gondor-sur` Pelargir y Gondor del Sur | exterior | ✅ verificada | 51×33 | 148 | 6 | 01-mapas/regiones-wasd/03-rohan-y-gondor/gondor-sur/zoom-exterior (encuadres cosidos) |
 | Pelargir y Gondor del Sur | `gondor-sur-interior-1` Guarnicion de osgiliath | interior | 🟡 provisional | 17×19 | 94 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/gondor-sur/interiores/01-guarnicion-de-osgiliath.webp |
-| Pelargir y Gondor del Sur | `gondor-sur-interior-2` Capitania de pelargir | interior | 🟡 provisional | 17×19 | 26 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/gondor-sur/interiores/02-capitania-de-pelargir.webp |
+| Pelargir y Gondor del Sur | `gondor-sur-interior-2` Capitania de pelargir | interior | 🟡 provisional | 17×19 | 142 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/gondor-sur/interiores/02-capitania-de-pelargir.webp |
 | Pelargir y Gondor del Sur | `gondor-sur-interior-3` Cripta de erech | interior | 🟡 provisional | 17×19 | 128 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/gondor-sur/interiores/03-cripta-de-erech.webp |
 | Minas Tirith | `minas-tirith` Minas Tirith | exterior | 🟡 provisional | 51×35 | 248 | 10 | 01-mapas/regiones-wasd/03-rohan-y-gondor/minas-tirith/zoom-exterior (encuadres cosidos) |
 | Minas Tirith | `minas-tirith-interior-1` Salon del trono | interior | 🟡 provisional | 17×17 | 48 | 1 | 01-mapas/regiones-wasd/03-rohan-y-gondor/minas-tirith/interiores/01-salon-del-trono.webp |
@@ -140,14 +140,14 @@ Generado por `tools/manifiesto.py` a partir de `public/assets/escenas/*/*.json`.
 | Minas Morgul | `minas-morgul-interior-4` Cripta del lago verde | interior | 🟡 provisional | 33×18 | 150 | 1 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
 | Cirith Ungol | `cirith-ungol` Cirith Ungol | exterior | 🟡 provisional | 30×44 | 82 | 4 | 01-mapas/mordor (reconstrucción por casillas) |
 | Cirith Ungol | `cirith-ungol-interior-1` Guarida de la araña | interior | 🟡 provisional | 33×18 | 183 | 1 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
-| Cirith Ungol | `cirith-ungol-interior-2` Almacén de la torre | interior | 🟡 provisional | 33×18 | 349 | 2 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
+| Cirith Ungol | `cirith-ungol-interior-2` Almacén de la torre | interior | 🟡 provisional | 33×18 | 166 | 2 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
 | Cirith Ungol | `cirith-ungol-interior-3` Celdas de la torre | interior | 🟡 provisional | 33×18 | 147 | 2 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
 | Cirith Ungol | `cirith-ungol-interior-4` Sala alta de Cirith Ungol | interior | 🟡 provisional | 33×18 | 137 | 1 | 01-mapas/mordor/cuadricula/mapas (sala separada, ampliación x3) |
 | Rhûn | `rhun` Rhûn | exterior | 🟡 provisional | 51×34 | 234 | 5 | 01-mapas/regiones-wasd/04-oriente-y-sur/rhun/zoom-exterior (encuadres cosidos) |
 | Rhûn | `rhun-interior-1` Salon del jefe de rhun | interior | 🟡 provisional | 17×18 | 57 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/rhun/interiores/01-salon-del-jefe-de-rhun.webp |
 | Rhûn | `rhun-interior-2` Caravasar y bazar | interior | 🟡 provisional | 17×18 | 52 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/rhun/interiores/02-caravasar-y-bazar.webp |
-| Rhûn | `rhun-interior-3` Almacen del muelle | interior | 🟡 provisional | 17×18 | 36 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/rhun/interiores/03-almacen-del-muelle.webp |
+| Rhûn | `rhun-interior-3` Almacen del muelle | interior | 🟡 provisional | 17×18 | 128 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/rhun/interiores/03-almacen-del-muelle.webp |
 | Harad y Umbar | `harad-umbar` Harad y Umbar | exterior | 🟡 provisional | 51×34 | 252 | 4 | 01-mapas/regiones-wasd/04-oriente-y-sur/harad-umbar/zoom-exterior (encuadres cosidos) |
-| Harad y Umbar | `harad-umbar-interior-1` Corte del harad | interior | 🟡 provisional | 17×18 | 6 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/harad-umbar/interiores/01-corte-del-harad.webp |
+| Harad y Umbar | `harad-umbar-interior-1` Corte del harad | interior | 🟡 provisional | 17×18 | 69 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/harad-umbar/interiores/01-corte-del-harad.webp |
 | Harad y Umbar | `harad-umbar-interior-2` Establo de mumakil | interior | 🟡 provisional | 17×18 | 60 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/harad-umbar/interiores/02-establo-de-mumakil.webp |
 | Harad y Umbar | `harad-umbar-interior-3` Camara de cartas de umbar | interior | 🟡 provisional | 17×18 | 95 | 1 | 01-mapas/regiones-wasd/04-oriente-y-sur/harad-umbar/interiores/03-camara-de-cartas-de-umbar.webp |

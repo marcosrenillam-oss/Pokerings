@@ -167,6 +167,37 @@ def process(src, sid, zona, nombre, scale, back_portal, zoom_ref=None, verified=
             break
         g[yy, dx] = '.'
     g[ey, ex] = '.'
+    reach0 = bfs(''.join(''.join(r) for r in g), gw, gh, (ex, ey))
+    if len(reach0) < 45:
+        # el suelo no se distinguió de los muebles: sala diáfana bajo la franja del muro, dentro del contenido
+        lum = canvas[:gh * T, :gw * T].astype(float).mean(-1)
+        content = (lum > 30).reshape(gh, T, gw, T).mean((1, 3)) > 0.6
+        rows = np.where(content.any(1))[0]; cols = np.where(content.any(0))[0]
+        top = max(wall_rows, rows.min() + 2)
+        px = canvas[:gh * T, :gw * T].astype(float).reshape(gh, T, gw, T, 3).transpose(0, 2, 1, 3, 4)
+        # color del suelo: el que domina unas casillas por encima de la entrada
+        sy0 = max(top, dy - 5)
+        sample = px[sy0:dy - 1, max(0, dx - 2):dx + 3].reshape(-1, 3)
+        floor = np.median(sample, 0)
+        near = (np.sqrt(((px - floor) ** 2).sum(-1)) < 62).mean((2, 3))
+        g2 = np.full((gh, gw), '#', dtype='<U1')
+        box = np.zeros((gh, gw), bool)
+        box[top:dy, cols.min() + 1:cols.max()] = True
+        g2[box & content & (near > 0.4)] = '.'
+        for yy in range(ey, sy0 - 1, -1):
+            g2[yy, dx] = '.'
+        r2 = bfs(''.join(''.join(r) for r in g2), gw, gh, (ex, ey))
+        if len(r2) < 45:
+            g2 = np.full((gh, gw), '#', dtype='<U1')
+            g2[box & content] = '.'
+            for yy in range(ey, top - 1, -1):
+                g2[yy, dx] = '.'
+        else:
+            keep = np.zeros((gh, gw), bool)
+            for (x, y) in r2:
+                keep[y, x] = True
+            g2[~keep] = '#'
+        g = g2
     pieces = front_pieces(g, gw, gh)
     col = [list(r) for r in g]
     events = [{'t': 'salida', 'id': 'salida', 'x': int(ex), 'y': int(ey), 'a': back_portal[0], 'p': back_portal[1],
