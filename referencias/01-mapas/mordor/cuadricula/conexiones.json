@@ -1,0 +1,85 @@
+{
+  "unidades": "Píxeles de los mapas actuales. Origen arriba a la izquierda; puntos aproximados para transiciones bidireccionales.",
+  "enlaces": [
+    [
+      {
+        "archivo": "dagorlad-y-cienagas.png",
+        "ancla": [
+          882,
+          1280
+        ]
+      },
+      {
+        "archivo": "morannon-y-barad-dur.png",
+        "ancla": [
+          438,
+          1767
+        ]
+      }
+    ],
+    [
+      {
+        "archivo": "dagorlad-y-cienagas.png",
+        "ancla": [
+          437,
+          1767
+        ]
+      },
+      {
+        "archivo": "ithilien-y-encrucijada.png",
+        "ancla": [
+          439,
+          6
+        ]
+      }
+    ],
+    [
+      {
+        "archivo": "ithilien-y-encrucijada.png",
+        "ancla": [
+          882,
+          1161
+        ]
+      },
+      {
+        "archivo": "minas-morgul-cirith-ungol.png",
+        "ancla": [
+          5,
+          1013
+        ]
+      }
+    ],
+    [
+      {
+        "archivo": "minas-morgul-cirith-ungol.png",
+        "ancla": [
+          785,
+          6
+        ]
+      },
+      {
+        "archivo": "gorgoroth-occidental.png",
+        "ancla": [
+          5,
+          1049
+        ]
+      }
+    ],
+    [
+      {
+        "archivo": "gorgoroth-occidental.png",
+        "ancla": [
+          1034,
+          1039
+        ]
+      },
+      {
+        "archivo": "morannon-y-barad-dur.png",
+        "ancla": [
+          5,
+          1158
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+TIERRA MEDIA · MAPAS Y ZOOMS COMPLETOS
+
+W arriba, A izquierda, S abajo y D derecha. Las vistas son recursos gráficos para el motor.
+
+Lindon y Puertos Grises · 9 vistas exteriores · 7 interiores
+Accesos previstos: Forlond · Harlond · Eriador
+
+Bosque Viejo y los Túmulos · 9 vistas exteriores · 3 interiores
+Accesos previstos: Buckland · Bosque Viejo · Bree
+
+Bree y Amon Sûl · 9 vistas exteriores · 8 interiores
+Accesos previstos: Comarca · Arnor · Camino del Este
+
+Camino del Este y Eregion · 6 vistas exteriores · 4 interiores
+Accesos previstos: Bree · Vado de Bruinen · Rivendel · Caradhras
+
+Arnor, Fornost y Annúminas · 6 vistas exteriores · 3 interiores
+Accesos previstos: Lindon · Bree · Angmar
+
+Angmar, Forochel y Forodwaith · 9 vistas exteriores · 3 interiores
+Accesos previstos: Arnor · Carn Dûm · Norte

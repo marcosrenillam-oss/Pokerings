@@ -1,0 +1,1323 @@
+{
+"zonas": {
+"lindon": {
+"nombre": "Puertos Grises",
+"grupo": "Occidente y Norte",
+"pos": [
+7,
+37
+],
+"bioma": "costa",
+"salidas": [
+"oeste-comarca"
+],
+"interiores": [
+[
+"lindon-interior-1",
+"Camara de cirdan"
+],
+[
+"lindon-interior-2",
+"Santuario del puerto blanco"
+],
+[
+"lindon-interior-3",
+"Taller naval"
+],
+[
+"lindon-interior-4",
+"Aduana de forlond"
+],
+[
+"lindon-interior-5",
+"Almacen de harlond"
+],
+[
+"lindon-interior-6",
+"Faro de mithlond"
+],
+[
+"lindon-interior-7",
+"Camarote del navio cisne"
+]
+],
+"reparto": [
+"03-5-cirdan",
+"03-6-carpintera-naval-elfa",
+"03-4-sanadora-elfa",
+"05-3-guardabosques-galadhrim",
+"04-1-gandalf-el-gris"
+],
+"musica": "costa"
+},
+"oeste-comarca": {
+"nombre": "Oeste de la Comarca",
+"grupo": "Occidente y Norte",
+"pos": [
+17,
+39
+],
+"bioma": "verde",
+"salidas": [
+"lindon",
+"hobbiton",
+"arnor"
+],
+"interiores": [
+[
+"oeste-comarca-interior-1",
+"Casa de tom bombadil"
+],
+[
+"oeste-comarca-interior-2",
+"Camara del tumulo"
+],
+[
+"oeste-comarca-interior-3",
+"Refugio del barquero"
+]
+],
+"reparto": [
+"02-1-tom-bombadil",
+"02-2-baya-de-oro",
+"02-3-tumulario",
+"02-6-lobo-gris-de-eriador",
+"14-1-frodo",
+"14-2-sam"
+],
+"musica": "comarca"
+},
+"hobbiton": {
+"nombre": "Hobbiton",
+"grupo": "Occidente y Norte",
+"pos": [
+24,
+47
+],
+"bioma": "verde",
+"salidas": [
+"oeste-comarca",
+"bree-amon-sul"
+],
+"interiores": [
+[
+"hobbiton-interior-1",
+"Bolson cerrado"
+],
+[
+"hobbiton-interior-2",
+"Casa verde noroeste"
+],
+[
+"hobbiton-interior-3",
+"Casa turquesa norte"
+],
+[
+"hobbiton-interior-4",
+"Casa dorada norte"
+],
+[
+"hobbiton-interior-5",
+"Casa ocre norte"
+],
+[
+"hobbiton-interior-6",
+"Casa azul noreste"
+],
+[
+"hobbiton-interior-7",
+"Casa roja noreste"
+],
+[
+"hobbiton-interior-8",
+"Casa roja del arbol"
+],
+[
+"hobbiton-interior-9",
+"Casa azul del arbol"
+],
+[
+"hobbiton-interior-10",
+"Casa del jardin"
+],
+[
+"hobbiton-interior-11",
+"Casa crema del puente"
+],
+[
+"hobbiton-interior-12",
+"Casa azul del canal"
+],
+[
+"hobbiton-interior-13",
+"Casa del huerto"
+],
+[
+"hobbiton-interior-14",
+"Casa dorada de la ribera"
+],
+[
+"hobbiton-interior-15",
+"Casa ambar del vado"
+],
+[
+"hobbiton-interior-16",
+"Almacen"
+],
+[
+"hobbiton-interior-17",
+"Molino"
+],
+[
+"hobbiton-interior-18",
+"Dragon verde"
+]
+],
+"reparto": [
+"01-1-jardinero-hobbit",
+"01-2-granjera-hobbit",
+"01-3-tabernera-hobbit",
+"14-1-frodo",
+"14-2-sam",
+"14-3-merry",
+"14-4-pippin"
+],
+"musica": "comarca"
+},
+"arnor": {
+"nombre": "Arnor",
+"grupo": "Occidente y Norte",
+"pos": [
+27,
+27
+],
+"bioma": "verde",
+"salidas": [
+"oeste-comarca",
+"angmar-forodwaith",
+"bree-amon-sul"
+],
+"interiores": [
+[
+"arnor-interior-1",
+"Galeria de annuminas"
+],
+[
+"arnor-interior-2",
+"Torre de fornost"
+],
+[
+"arnor-interior-3",
+"Refugio de montaraces"
+]
+],
+"reparto": [
+"02-4-montaraz-dunadan",
+"02-5-aragorn-trancos",
+"02-6-lobo-gris-de-eriador",
+"12-6-trol-de-las-colinas"
+],
+"musica": "comarca"
+},
+"angmar-forodwaith": {
+"nombre": "Angmar y Forodwaith",
+"grupo": "Occidente y Norte",
+"pos": [
+40,
+13
+],
+"bioma": "hielo",
+"salidas": [
+"arnor",
+"moria-caradhras"
+],
+"interiores": [
+[
+"angmar-forodwaith-interior-1",
+"Trono de carn dum"
+],
+[
+"angmar-forodwaith-interior-2",
+"Vivienda de los lossoth"
+],
+[
+"angmar-forodwaith-interior-3",
+"Refugio de hielo"
+]
+],
+"reparto": [
+"06-1-rey-brujo",
+"06-2-guardia-de-carn-dum",
+"06-3-cazadora-lossoth",
+"06-4-guia-lossoth",
+"06-5-lobo-blanco",
+"06-6-espiritu-de-angmar"
+],
+"musica": "hielo"
+},
+"bree-amon-sul": {
+"nombre": "Bree y Amon Sûl",
+"grupo": "Occidente y Norte",
+"pos": [
+35,
+43
+],
+"bioma": "verde",
+"salidas": [
+"hobbiton",
+"arnor",
+"eriador-este"
+],
+"interiores": [
+[
+"bree-amon-sul-interior-1",
+"Sala del poney pisador"
+],
+[
+"bree-amon-sul-interior-2",
+"Habitaciones de la posada"
+],
+[
+"bree-amon-sul-interior-3",
+"Vivienda de bree"
+],
+[
+"bree-amon-sul-interior-4",
+"Refugio de amon sul"
+],
+[
+"bree-amon-sul-interior-5",
+"Casa del porton oeste"
+],
+[
+"bree-amon-sul-interior-6",
+"Casa del camino del norte"
+],
+[
+"bree-amon-sul-interior-7",
+"Casa junto a la plaza"
+],
+[
+"bree-amon-sul-interior-8",
+"Casa junto al puente"
+]
+],
+"reparto": [
+"01-4-cebadilla-mantecona",
+"01-5-viajera-de-bree",
+"01-6-guardia-de-bree",
+"02-4-montaraz-dunadan",
+"02-5-aragorn-trancos",
+"11-4-nazgul-de-minas-morgul"
+],
+"musica": "comarca"
+},
+"eriador-este": {
+"nombre": "Camino del Este",
+"grupo": "Occidente y Norte",
+"pos": [
+43,
+53
+],
+"bioma": "verde",
+"salidas": [
+"bree-amon-sul",
+"rivendel-bruinen"
+],
+"interiores": [
+[
+"eriador-este-interior-1",
+"Refugio de montaraces"
+],
+[
+"eriador-este-interior-2",
+"Forja de eregion"
+],
+[
+"eriador-este-interior-3",
+"Puesto del camino"
+],
+[
+"eriador-este-interior-4",
+"Puesto del ultimo puente"
+]
+],
+"reparto": [
+"01-5-viajera-de-bree",
+"02-4-montaraz-dunadan",
+"02-6-lobo-gris-de-eriador",
+"03-4-sanadora-elfa",
+"04-1-gandalf-el-gris",
+"12-6-trol-de-las-colinas"
+],
+"musica": "comarca"
+},
+"rivendel-bruinen": {
+"nombre": "Rivendel",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+49,
+40
+],
+"bioma": "otono",
+"salidas": [
+"eriador-este",
+"moria-caradhras",
+"valle-anduin-norte"
+],
+"interiores": [
+[
+"rivendel-bruinen-interior-1",
+"Biblioteca de elrond"
+],
+[
+"rivendel-bruinen-interior-2",
+"Salon del fuego"
+],
+[
+"rivendel-bruinen-interior-3",
+"Aposentos elficos"
+]
+],
+"reparto": [
+"03-1-elrond",
+"03-2-arwen",
+"03-3-bibliotecaria-elfa",
+"03-4-sanadora-elfa",
+"04-1-gandalf-el-gris",
+"14-1-frodo",
+"14-5-legolas",
+"14-6-gimli",
+"15-1-boromir"
+],
+"musica": "elfico"
+},
+"moria-caradhras": {
+"nombre": "Moria y Caradhras",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+53,
+55
+],
+"bioma": "mina",
+"salidas": [
+"angmar-forodwaith",
+"rivendel-bruinen",
+"lothlorien"
+],
+"interiores": [
+[
+"moria-caradhras-interior-1",
+"Camara de mazarbul"
+],
+[
+"moria-caradhras-interior-2",
+"Gran forja"
+],
+[
+"moria-caradhras-interior-3",
+"Guardia de la puerta este"
+],
+[
+"moria-caradhras-interior-4",
+"Refugio de caradhras"
+],
+[
+"moria-caradhras-interior-5",
+"Entrada oeste de moria"
+]
+],
+"reparto": [
+"04-1-gandalf-el-gris",
+"04-2-exploradora-enana",
+"04-3-orco-de-moria",
+"04-4-trol-de-las-cavernas",
+"04-5-balrog",
+"04-6-huargo-de-montana",
+"14-6-gimli",
+"02-5-aragorn-trancos"
+],
+"musica": "mina"
+},
+"valle-anduin-norte": {
+"nombre": "Alto Anduin",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+60,
+32
+],
+"bioma": "verde",
+"salidas": [
+"rivendel-bruinen",
+"bosque-negro",
+"lothlorien"
+],
+"interiores": [
+[
+"valle-anduin-norte-interior-1",
+"Salon de beorn"
+],
+[
+"valle-anduin-norte-interior-2",
+"Refugio del vado"
+],
+[
+"valle-anduin-norte-interior-3",
+"Puesto de dol guldur"
+]
+],
+"reparto": [
+"09-5-beorn",
+"12-3-aguila-de-las-montanas-pardas",
+"12-4-oso-del-anduin",
+"15-5-radagast",
+"13-1-recolectora-elfa-del-bosque-negro"
+],
+"musica": "comarca"
+},
+"bosque-negro": {
+"nombre": "Bosque Negro",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+68,
+38
+],
+"bioma": "bosque",
+"salidas": [
+"valle-anduin-norte",
+"erebor-esgaroth",
+"rhun"
+],
+"interiores": [
+[
+"bosque-negro-interior-1",
+"Salon de thranduil"
+],
+[
+"bosque-negro-interior-2",
+"Bodega de los barriles"
+],
+[
+"bosque-negro-interior-3",
+"Guarida del bosque"
+],
+[
+"bosque-negro-interior-4",
+"Cuerpo de guardia del reino del bosque"
+]
+],
+"reparto": [
+"05-4-thranduil",
+"05-5-elfo-tonelero",
+"05-6-arana-del-bosque-negro",
+"13-1-recolectora-elfa-del-bosque-negro",
+"14-5-legolas",
+"15-5-radagast"
+],
+"musica": "bosque"
+},
+"erebor-esgaroth": {
+"nombre": "Erebor y Esgaroth",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+78,
+24
+],
+"bioma": "hielo",
+"salidas": [
+"bosque-negro",
+"rhun"
+],
+"interiores": [
+[
+"erebor-esgaroth-interior-1",
+"Tesoro de erebor"
+],
+[
+"erebor-esgaroth-interior-2",
+"Casa del gobernador de esgaroth"
+],
+[
+"erebor-esgaroth-interior-3",
+"Casa gremial de valle"
+],
+[
+"erebor-esgaroth-interior-4",
+"Forja de erebor"
+],
+[
+"erebor-esgaroth-interior-5",
+"Casa de valle"
+],
+[
+"erebor-esgaroth-interior-6",
+"Almacen de esgaroth"
+]
+],
+"reparto": [
+"09-1-dain",
+"09-2-enana-artesana-de-erebor",
+"09-3-mercader-de-valle",
+"09-4-barquera-de-esgaroth",
+"12-5-dragon-de-erebor",
+"13-6-viajera-de-esgaroth",
+"14-6-gimli",
+"15-6-bardo"
+],
+"musica": "hielo"
+},
+"lothlorien": {
+"nombre": "Lothlórien",
+"grupo": "Montañas y Rhovanion",
+"pos": [
+62,
+51
+],
+"bioma": "otono",
+"salidas": [
+"moria-caradhras",
+"valle-anduin-norte",
+"anduin",
+"isengard-fangorn"
+],
+"interiores": [
+[
+"lothlorien-interior-1",
+"Corte de galadriel y celeborn"
+],
+[
+"lothlorien-interior-2",
+"Aposentos en el mallorn"
+],
+[
+"lothlorien-interior-3",
+"Embarcadero galadhrim"
+]
+],
+"reparto": [
+"05-1-galadriel",
+"05-2-celeborn",
+"05-3-guardabosques-galadhrim",
+"03-4-sanadora-elfa",
+"14-1-frodo",
+"14-5-legolas"
+],
+"musica": "elfico"
+},
+"anduin": {
+"nombre": "Argonath y Emyn Muil",
+"grupo": "Rohan y Gondor",
+"pos": [
+70,
+58
+],
+"bioma": "costa",
+"salidas": [
+"lothlorien",
+"dagorlad",
+"rohan"
+],
+"interiores": [
+[
+"anduin-interior-1",
+"Refugio del sitial de la vista"
+],
+[
+"anduin-interior-2",
+"Puesto fluvial"
+],
+[
+"anduin-interior-3",
+"Cueva de emyn muil"
+]
+],
+"reparto": [
+"09-6-gollum",
+"02-5-aragorn-trancos",
+"14-1-frodo",
+"14-2-sam",
+"14-5-legolas",
+"15-1-boromir",
+"07-5-uruk-hai-de-isengard"
+],
+"musica": "costa"
+},
+"isengard-fangorn": {
+"nombre": "Isengard y Fangorn",
+"grupo": "Rohan y Gondor",
+"pos": [
+49,
+68
+],
+"bioma": "bosque",
+"salidas": [
+"lothlorien",
+"rohan"
+],
+"interiores": [
+[
+"isengard-fangorn-interior-1",
+"Camara de saruman"
+],
+[
+"isengard-fangorn-interior-2",
+"Forja de isengard"
+],
+[
+"isengard-fangorn-interior-3",
+"Claro de las raices"
+]
+],
+"reparto": [
+"07-4-saruman",
+"07-5-uruk-hai-de-isengard",
+"07-6-barbol",
+"15-4-gandalf-el-blanco",
+"15-3-grima",
+"16-1-zapador-orco-de-isengard",
+"16-6-crebain"
+],
+"musica": "bosque"
+},
+"rohan": {
+"nombre": "Edoras y Abismo de Helm",
+"grupo": "Rohan y Gondor",
+"pos": [
+59,
+69
+],
+"bioma": "estepa",
+"salidas": [
+"anduin",
+"isengard-fangorn",
+"sendero-muertos",
+"minas-tirith"
+],
+"interiores": [
+[
+"rohan-interior-1",
+"Meduseld"
+],
+[
+"rohan-interior-2",
+"Guarnicion de cuernavilla"
+],
+[
+"rohan-interior-3",
+"Cavernas de aglarond"
+],
+[
+"rohan-interior-4",
+"Establos de edoras"
+],
+[
+"rohan-interior-5",
+"Cuerpo de guardia de edoras"
+],
+[
+"rohan-interior-6",
+"Despensa del abismo de helm"
+],
+[
+"rohan-interior-7",
+"Refugio de aglarond"
+]
+],
+"reparto": [
+"07-1-theoden",
+"07-2-eowyn",
+"07-3-jinete-rohirrim",
+"12-2-caballo-de-rohan",
+"13-2-campesina-de-rohan",
+"15-2-eomer",
+"15-3-grima",
+"15-4-gandalf-el-blanco",
+"07-5-uruk-hai-de-isengard"
+],
+"musica": "estepa"
+},
+"sendero-muertos": {
+"nombre": "Senderos de los Muertos",
+"grupo": "Rohan y Gondor",
+"pos": [
+54,
+79
+],
+"bioma": "mina",
+"salidas": [
+"rohan",
+"gondor-sur"
+],
+"interiores": [
+[
+"sendero-muertos-interior-1",
+"Refugio del sagrario"
+],
+[
+"sendero-muertos-interior-2",
+"Umbral de los muertos"
+],
+[
+"sendero-muertos-interior-3",
+"Caverna de los muertos"
+]
+],
+"reparto": [
+"07-3-jinete-rohirrim",
+"08-6-rey-de-los-muertos",
+"16-2-guerrero-de-los-muertos",
+"02-5-aragorn-trancos",
+"14-5-legolas",
+"14-6-gimli"
+],
+"musica": "mina"
+},
+"gondor-sur": {
+"nombre": "Pelargir y Gondor del Sur",
+"grupo": "Rohan y Gondor",
+"pos": [
+62,
+86
+],
+"bioma": "costa",
+"salidas": [
+"sendero-muertos",
+"minas-tirith",
+"harad-umbar"
+],
+"interiores": [
+[
+"gondor-sur-interior-1",
+"Guarnicion de osgiliath"
+],
+[
+"gondor-sur-interior-2",
+"Capitania de pelargir"
+],
+[
+"gondor-sur-interior-3",
+"Cripta de erech"
+]
+],
+"reparto": [
+"08-2-faramir",
+"08-5-estibador-de-pelargir",
+"10-4-corsaria-de-umbar",
+"12-1-montaraz-de-ithilien",
+"16-5-soldado-de-osgiliath"
+],
+"musica": "costa"
+},
+"minas-tirith": {
+"nombre": "Minas Tirith",
+"grupo": "Rohan y Gondor",
+"pos": [
+69,
+77
+],
+"bioma": "ciudad",
+"salidas": [
+"rohan",
+"gondor-sur",
+"ithilien"
+],
+"interiores": [
+[
+"minas-tirith-interior-1",
+"Salon del trono"
+],
+[
+"minas-tirith-interior-2",
+"Casas de curacion"
+],
+[
+"minas-tirith-interior-3",
+"Archivo real"
+],
+[
+"minas-tirith-interior-4",
+"Cuerpo de guardia de la gran puerta"
+],
+[
+"minas-tirith-interior-5",
+"Vivienda de minas tirith"
+],
+[
+"minas-tirith-interior-6",
+"Torre del senescal"
+],
+[
+"minas-tirith-interior-7",
+"Sala de rath dinen"
+]
+],
+"reparto": [
+"08-1-denethor",
+"08-2-faramir",
+"08-3-guardia-de-la-ciudadela",
+"08-4-sanadora-de-las-casas-de-curacion",
+"13-3-herrero-de-minas-tirith",
+"07-2-eowyn",
+"15-4-gandalf-el-blanco"
+],
+"musica": "ciudad"
+},
+"ithilien": {
+"nombre": "Ithilien",
+"grupo": "Mordor y sus lindes",
+"pos": [
+76,
+73
+],
+"bioma": "verde",
+"salidas": [
+"minas-tirith",
+"minas-morgul",
+"dagorlad"
+],
+"interiores": [],
+"reparto": [
+"08-2-faramir",
+"09-6-gollum",
+"12-1-montaraz-de-ithilien",
+"14-1-frodo",
+"14-2-sam",
+"16-5-soldado-de-osgiliath"
+],
+"musica": "comarca"
+},
+"dagorlad": {
+"nombre": "Dagorlad y Ciénagas",
+"grupo": "Mordor y sus lindes",
+"pos": [
+77,
+59
+],
+"bioma": "pantano",
+"salidas": [
+"anduin",
+"ithilien",
+"morannon"
+],
+"interiores": [],
+"reparto": [
+"09-6-gollum",
+"11-6-espectro-de-las-cienagas",
+"14-1-frodo",
+"14-2-sam",
+"16-3-aparicion-de-las-cienagas"
+],
+"musica": "pantano"
+},
+"morannon": {
+"nombre": "Morannon y Gorgoroth",
+"grupo": "Mordor y sus lindes",
+"pos": [
+84,
+54
+],
+"bioma": "lava",
+"salidas": [
+"dagorlad",
+"barad-dur"
+],
+"interiores": [],
+"reparto": [
+"11-1-orco-de-patrulla-de-gorgoroth",
+"11-2-orco-guardia-del-morannon",
+"11-3-boca-de-sauron",
+"16-4-orco-de-cirith-ungol"
+],
+"musica": "mordor"
+},
+"barad-dur": {
+"nombre": "Barad-dûr y Monte del Destino",
+"grupo": "Mordor y sus lindes",
+"pos": [
+91,
+65
+],
+"bioma": "lava",
+"salidas": [
+"morannon",
+"cirith-ungol"
+],
+"interiores": [
+[
+"barad-dur-interior-1",
+"Barad dur plantas"
+],
+[
+"barad-dur-interior-2",
+"Monte del destino interior"
+]
+],
+"reparto": [
+"11-1-orco-de-patrulla-de-gorgoroth",
+"11-3-boca-de-sauron",
+"11-4-nazgul-de-minas-morgul",
+"09-6-gollum",
+"14-1-frodo",
+"14-2-sam"
+],
+"musica": "mordor"
+},
+"minas-morgul": {
+"nombre": "Minas Morgul",
+"grupo": "Mordor y sus lindes",
+"pos": [
+79,
+81
+],
+"bioma": "morgul",
+"salidas": [
+"ithilien",
+"cirith-ungol"
+],
+"interiores": [
+[
+"minas-morgul-interior-1",
+"Minas morgul interiores"
+]
+],
+"reparto": [
+"06-1-rey-brujo",
+"11-1-orco-de-patrulla-de-gorgoroth",
+"11-4-nazgul-de-minas-morgul",
+"16-4-orco-de-cirith-ungol"
+],
+"musica": "mordor"
+},
+"cirith-ungol": {
+"nombre": "Cirith Ungol",
+"grupo": "Mordor y sus lindes",
+"pos": [
+87,
+78
+],
+"bioma": "mina",
+"salidas": [
+"minas-morgul",
+"barad-dur"
+],
+"interiores": [
+[
+"cirith-ungol-interior-1",
+"Cirith ungol interiores"
+]
+],
+"reparto": [
+"09-6-gollum",
+"11-5-ella-larana",
+"16-4-orco-de-cirith-ungol",
+"14-1-frodo",
+"14-2-sam"
+],
+"musica": "mina"
+},
+"rhun": {
+"nombre": "Rhûn",
+"grupo": "Oriente y Sur",
+"pos": [
+91,
+39
+],
+"bioma": "estepa",
+"salidas": [
+"bosque-negro",
+"erebor-esgaroth"
+],
+"interiores": [
+[
+"rhun-interior-1",
+"Salon del jefe de rhun"
+],
+[
+"rhun-interior-2",
+"Caravasar y bazar"
+],
+[
+"rhun-interior-3",
+"Almacen del muelle"
+]
+],
+"reparto": [
+"10-5-mercader-de-rhun",
+"10-6-guardia-oriental-de-rhun",
+"13-5-pastor-de-rhun",
+"09-3-mercader-de-valle"
+],
+"musica": "estepa"
+},
+"harad-umbar": {
+"nombre": "Harad y Umbar",
+"grupo": "Oriente y Sur",
+"pos": [
+72,
+94
+],
+"bioma": "arena",
+"salidas": [
+"gondor-sur"
+],
+"interiores": [
+[
+"harad-umbar-interior-1",
+"Corte del harad"
+],
+[
+"harad-umbar-interior-2",
+"Establo de mumakil"
+],
+[
+"harad-umbar-interior-3",
+"Camara de cartas de umbar"
+]
+],
+"reparto": [
+"10-1-jefa-de-caravana-haradrim",
+"10-2-cuidador-de-mumakil",
+"10-3-mumak",
+"10-4-corsaria-de-umbar",
+"13-4-pescadora-de-umbar"
+],
+"musica": "sur"
+}
+},
+"conexiones": [
+[
+"lindon",
+"oeste-comarca"
+],
+[
+"oeste-comarca",
+"hobbiton"
+],
+[
+"oeste-comarca",
+"arnor"
+],
+[
+"hobbiton",
+"bree-amon-sul"
+],
+[
+"arnor",
+"angmar-forodwaith"
+],
+[
+"arnor",
+"bree-amon-sul"
+],
+[
+"angmar-forodwaith",
+"moria-caradhras"
+],
+[
+"bree-amon-sul",
+"eriador-este"
+],
+[
+"eriador-este",
+"rivendel-bruinen"
+],
+[
+"rivendel-bruinen",
+"moria-caradhras"
+],
+[
+"rivendel-bruinen",
+"valle-anduin-norte"
+],
+[
+"moria-caradhras",
+"lothlorien"
+],
+[
+"valle-anduin-norte",
+"bosque-negro"
+],
+[
+"valle-anduin-norte",
+"lothlorien"
+],
+[
+"bosque-negro",
+"erebor-esgaroth"
+],
+[
+"bosque-negro",
+"rhun"
+],
+[
+"erebor-esgaroth",
+"rhun"
+],
+[
+"lothlorien",
+"anduin"
+],
+[
+"lothlorien",
+"isengard-fangorn"
+],
+[
+"anduin",
+"dagorlad"
+],
+[
+"anduin",
+"rohan"
+],
+[
+"isengard-fangorn",
+"rohan"
+],
+[
+"rohan",
+"sendero-muertos"
+],
+[
+"rohan",
+"minas-tirith"
+],
+[
+"sendero-muertos",
+"gondor-sur"
+],
+[
+"gondor-sur",
+"minas-tirith"
+],
+[
+"gondor-sur",
+"harad-umbar"
+],
+[
+"minas-tirith",
+"ithilien"
+],
+[
+"ithilien",
+"minas-morgul"
+],
+[
+"ithilien",
+"dagorlad"
+],
+[
+"dagorlad",
+"morannon"
+],
+[
+"morannon",
+"barad-dur"
+],
+[
+"minas-morgul",
+"cirith-ungol"
+],
+[
+"cirith-ungol",
+"barad-dur"
+]
+],
+"personajes": {
+"01-1-jardinero-hobbit": "Jardinero hobbit",
+"01-2-granjera-hobbit": "Granjera hobbit",
+"01-3-tabernera-hobbit": "Tabernera hobbit",
+"01-4-cebadilla-mantecona": "Cebadilla Mantecona",
+"01-5-viajera-de-bree": "Viajera de Bree",
+"01-6-guardia-de-bree": "Guardia de Bree",
+"02-1-tom-bombadil": "Tom Bombadil",
+"02-2-baya-de-oro": "Baya de Oro",
+"02-3-tumulario": "Tumulario",
+"02-4-montaraz-dunadan": "Montaraz dúnadan",
+"02-5-aragorn-trancos": "Aragorn · Trancos",
+"02-6-lobo-gris-de-eriador": "Lobo gris de Eriador",
+"03-1-elrond": "Elrond",
+"03-2-arwen": "Arwen",
+"03-3-bibliotecaria-elfa": "Bibliotecaria elfa",
+"03-4-sanadora-elfa": "Sanadora elfa",
+"03-5-cirdan": "Círdan",
+"03-6-carpintera-naval-elfa": "Carpintera naval elfa",
+"04-1-gandalf-el-gris": "Gandalf el Gris",
+"04-2-exploradora-enana": "Exploradora enana",
+"04-3-orco-de-moria": "Orco de Moria",
+"04-4-trol-de-las-cavernas": "Trol de las cavernas",
+"04-5-balrog": "Balrog",
+"04-6-huargo-de-montana": "Huargo de montaña",
+"05-1-galadriel": "Galadriel",
+"05-2-celeborn": "Celeborn",
+"05-3-guardabosques-galadhrim": "Guardabosques galadhrim",
+"05-4-thranduil": "Thranduil",
+"05-5-elfo-tonelero": "Elfo tonelero",
+"05-6-arana-del-bosque-negro": "Araña del Bosque Negro",
+"06-1-rey-brujo": "Rey Brujo",
+"06-2-guardia-de-carn-dum": "Guardia de Carn Dûm",
+"06-3-cazadora-lossoth": "Cazadora Lossoth",
+"06-4-guia-lossoth": "Guía Lossoth",
+"06-5-lobo-blanco": "Lobo blanco",
+"06-6-espiritu-de-angmar": "Espíritu de Angmar",
+"07-1-theoden": "Théoden",
+"07-2-eowyn": "Éowyn",
+"07-3-jinete-rohirrim": "Jinete rohirrim",
+"07-4-saruman": "Saruman",
+"07-5-uruk-hai-de-isengard": "Uruk-hai de Isengard",
+"07-6-barbol": "Bárbol",
+"08-1-denethor": "Denethor",
+"08-2-faramir": "Faramir",
+"08-3-guardia-de-la-ciudadela": "Guardia de la Ciudadela",
+"08-4-sanadora-de-las-casas-de-curacion": "Sanadora de las Casas de Curación",
+"08-5-estibador-de-pelargir": "Estibador de Pelargir",
+"08-6-rey-de-los-muertos": "Rey de los Muertos",
+"09-1-dain": "Dáin",
+"09-2-enana-artesana-de-erebor": "Enana artesana de Erebor",
+"09-3-mercader-de-valle": "Mercader de Valle",
+"09-4-barquera-de-esgaroth": "Barquera de Esgaroth",
+"09-5-beorn": "Beorn",
+"09-6-gollum": "Gollum",
+"10-1-jefa-de-caravana-haradrim": "Jefa de caravana haradrim",
+"10-2-cuidador-de-mumakil": "Cuidador de mûmakil",
+"10-3-mumak": "Mûmak",
+"10-4-corsaria-de-umbar": "Corsaria de Umbar",
+"10-5-mercader-de-rhun": "Mercader de Rhûn",
+"10-6-guardia-oriental-de-rhun": "Guardia oriental de Rhûn",
+"11-1-orco-de-patrulla-de-gorgoroth": "Orco de patrulla de Gorgoroth",
+"11-2-orco-guardia-del-morannon": "Orco guardia del Morannon",
+"11-3-boca-de-sauron": "Boca de Sauron",
+"11-4-nazgul-de-minas-morgul": "Nazgûl de Minas Morgul",
+"11-5-ella-larana": "Ella-Laraña",
+"11-6-espectro-de-las-cienagas": "Espectro de las Ciénagas",
+"12-1-montaraz-de-ithilien": "Montaraz de Ithilien",
+"12-2-caballo-de-rohan": "Caballo de Rohan",
+"12-3-aguila-de-las-montanas-pardas": "Águila de las Montañas Pardas",
+"12-4-oso-del-anduin": "Oso del Anduin",
+"12-5-dragon-de-erebor": "Dragón de Erebor",
+"12-6-trol-de-las-colinas": "Trol de las colinas",
+"13-1-recolectora-elfa-del-bosque-negro": "Recolectora elfa del Bosque Negro",
+"13-2-campesina-de-rohan": "Campesina de Rohan",
+"13-3-herrero-de-minas-tirith": "Herrero de Minas Tirith",
+"13-4-pescadora-de-umbar": "Pescadora de Umbar",
+"13-5-pastor-de-rhun": "Pastor de Rhûn",
+"13-6-viajera-de-esgaroth": "Viajera de Esgaroth",
+"14-1-frodo": "Frodo",
+"14-2-sam": "Sam",
+"14-3-merry": "Merry",
+"14-4-pippin": "Pippin",
+"14-5-legolas": "Legolas",
+"14-6-gimli": "Gimli",
+"15-1-boromir": "Boromir",
+"15-2-eomer": "Éomer",
+"15-3-grima": "Gríma",
+"15-4-gandalf-el-blanco": "Gandalf el Blanco",
+"15-5-radagast": "Radagast",
+"15-6-bardo": "Bardo",
+"16-1-zapador-orco-de-isengard": "Zapador orco de Isengard",
+"16-2-guerrero-de-los-muertos": "Guerrero de los Muertos",
+"16-3-aparicion-de-las-cienagas": "Aparición de las Ciénagas",
+"16-4-orco-de-cirith-ungol": "Orco de Cirith Ungol",
+"16-5-soldado-de-osgiliath": "Soldado de Osgiliath",
+"16-6-crebain": "Crebain"
+}
+}

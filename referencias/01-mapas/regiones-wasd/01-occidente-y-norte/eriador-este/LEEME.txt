@@ -1,0 +1,10 @@
+Camino del Este y Eregion
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-refugio-de-montaraces.png · Refugio de montaraces
+02-forja-de-eregion.png · Forja de Eregion
+03-puesto-del-camino.png · Puesto del camino
+04-puesto-del-ultimo-puente.png · Puesto del Último Puente

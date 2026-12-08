@@ -1,0 +1,10 @@
+Bosque Negro
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-salon-de-thranduil.png · Salón de Thranduil
+02-bodega-de-los-barriles.png · Bodega de los barriles
+03-guarida-del-bosque.png · Guarida del bosque
+04-cuerpo-de-guardia-del-reino-del-bosque.png · Cuerpo de guardia del Reino del Bosque

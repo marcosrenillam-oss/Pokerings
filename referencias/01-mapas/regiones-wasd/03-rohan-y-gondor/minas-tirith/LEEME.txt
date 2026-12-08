@@ -1,0 +1,13 @@
+Minas Tirith y Pelennor
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-salon-del-trono.png · Salón del Trono
+02-casas-de-curacion.png · Casas de Curación
+03-archivo-real.png · Archivo Real
+04-cuerpo-de-guardia-de-la-gran-puerta.png · Cuerpo de guardia de la Gran Puerta
+05-vivienda-de-minas-tirith.png · Vivienda de Minas Tirith
+06-torre-del-senescal.png · Torre del Senescal
+07-sala-de-rath-dinen.png · Sala de Rath Dínen

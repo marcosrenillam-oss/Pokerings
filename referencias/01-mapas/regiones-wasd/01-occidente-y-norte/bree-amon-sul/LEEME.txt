@@ -1,0 +1,14 @@
+Bree y Amon Sûl
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-sala-del-poney-pisador.png · Sala del Póney Pisador
+02-habitaciones-de-la-posada.png · Habitaciones de la posada
+03-vivienda-de-bree.png · Vivienda de Bree
+04-refugio-de-amon-sul.png · Refugio de Amon Sûl
+05-casa-del-porton-oeste.png · Casa del portón oeste
+06-casa-del-camino-del-norte.png · Casa del camino del norte
+07-casa-junto-a-la-plaza.png · Casa junto a la plaza
+08-casa-junto-al-puente.png · Casa junto al puente

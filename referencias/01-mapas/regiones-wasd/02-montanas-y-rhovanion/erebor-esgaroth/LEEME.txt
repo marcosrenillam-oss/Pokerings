@@ -1,0 +1,12 @@
+Erebor, Valle y Esgaroth
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-tesoro-de-erebor.png · Tesoro de Erebor
+02-casa-del-gobernador-de-esgaroth.png · Casa del Gobernador de Esgaroth
+03-casa-gremial-de-valle.png · Casa gremial de Valle
+04-forja-de-erebor.png · Forja de Erebor
+05-casa-de-valle.png · Casa de Valle
+06-almacen-de-esgaroth.png · Almacén de Esgaroth

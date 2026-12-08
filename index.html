@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Crónicas de la Tierra Media</title>
+  <meta name="description" content="Aventura de exploración por casillas en la Tierra Media: recorre regiones, entra en sus casas, gánate la confianza de sus criaturas y completa tu crónica. Se juega en el navegador, también sin conexión." />
+  <meta name="theme-color" content="#1d2a1a" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Crónicas" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Crónicas de la Tierra Media" />
+  <meta property="og:description" content="Un viaje a pie desde la Comarca hasta las montañas lejanas. Juego de exploración en pixel art que funciona sin conexión." />
+  <meta property="og:image" content="./compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body class="en-portada">
+  <main id="app">
+    <div id="escenario">
+      <div id="pantalla">
+        <canvas id="juego" aria-label="Vista del juego" role="img"></canvas>
+        <div id="hud" hidden>
+          <div id="hud-barra" class="hud-animo" role="meter" aria-label="Ánimo" aria-valuemin="0">
+            <span aria-hidden="true">Ánimo</span><div class="pista"><i id="hud-animo"></i></div><b id="hud-animo-txt"></b>
+          </div>
+          <div id="hud-zona" aria-live="polite"></div>
+        </div>
+        <div id="cartel-zona" aria-live="polite"></div>
+        <div id="aviso" role="status" aria-live="polite"></div>
+        <div id="capa-ui"></div>
+        <section id="portada" aria-labelledby="titulo-juego" hidden>
+          <picture class="portada-fondo">
+            <source media="(max-aspect-ratio: 4/5)" srcset="./assets/ui/portada-movil.png" />
+            <img src="./assets/ui/portada.png" alt="Un hobbit de capa verde contempla el camino que sale de la Comarca hacia montañas y torres lejanas." />
+          </picture>
+          <div class="portada-nubes" aria-hidden="true"></div>
+          <div class="portada-luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="portada-contenido">
+            <h1 id="titulo-juego"><span>Crónicas de la</span> Tierra Media</h1>
+            <nav class="portada-botones" aria-label="Menú principal">
+              <button id="btn-nueva" class="boton grande" data-nav>Nueva partida</button>
+              <button id="btn-continuar" class="boton grande" data-nav>Continuar<small id="continuar-info"></small></button>
+              <button id="btn-ajustes" class="boton grande" data-nav>Ajustes</button>
+            </nav>
+            <div id="offline" hidden>
+              <p id="offline-msg" role="status" aria-live="polite"></p>
+              <div id="offline-barra" class="barra-descarga" role="progressbar" aria-label="Progreso de la descarga" aria-valuemin="0" aria-valuemax="100" hidden><i id="offline-progreso"></i></div>
+              <button id="btn-offline" class="boton" data-nav hidden>Descargar juego completo para jugar sin conexión</button>
+              <button id="btn-actualizar" class="boton" data-nav hidden>Hay una versión nueva: actualizar</button>
+            </div>
+          </div>
+        </section>
+        <p id="cargando" hidden>Cargando…</p>
+      </div>
+    </div>
+    <div id="controles" aria-label="Controles táctiles">
+      <div class="dpad" role="group" aria-label="Cruceta de movimiento"><i class="n"></i><i class="s"></i><i class="e"></i><i class="o"></i></div>
+      <div class="botones-accion">
+        <button id="btn-menu" class="tecla menu" aria-label="Menú">☰</button>
+        <button class="tecla b" data-accion="cancelar" aria-label="Cancelar (B)">B</button>
+        <button class="tecla a" data-accion="accion" aria-label="Acción (A)">A</button>
+      </div>
+    </div>
+  </main>
+  <noscript>Este juego necesita JavaScript.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+HOBBITON
+
+mapa.png contiene el fondo exterior completo de 887 × 1774 px, sin rótulos ni protagonista.
+interiores/ contiene las 18 vistas individuales. Conservan los personajes de las láminas aprobadas.
+puertas.csv vincula cada punto de entrada visible con el PNG de su interior.
+Las coordenadas se miden desde la esquina superior izquierda y señalan las puertas en el arte.
+hobbit-sprites.png contiene las cuatro direcciones, con tres fotogramas por dirección.
+
+Cámara de partida para este fondo
+Ventana lógica de 464 × 348 px (4:3) y un hobbit de unos 42 px de alto.
+Mantén la misma imagen exterior y limita la cámara a los bordes del mapa.
+Configura el movimiento vertical y horizontal en el motor.
+El fondo y las referencias de puerta requieren colisiones y transiciones en el motor.

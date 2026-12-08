@@ -1,0 +1,9 @@
+Anduin, Argonath y Emyn Muil
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-refugio-del-sitial-de-la-vista.png · Refugio del Sitial de la Vista
+02-puesto-fluvial.png · Puesto fluvial
+03-cueva-de-emyn-muil.png · Cueva de Emyn Muil

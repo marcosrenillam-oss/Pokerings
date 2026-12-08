@@ -1,0 +1,9 @@
+Valles del norte del Anduin
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-salon-de-beorn.png · Salón de Beorn
+02-refugio-del-vado.png · Refugio del vado
+03-puesto-de-dol-guldur.png · Puesto de Dol Guldur

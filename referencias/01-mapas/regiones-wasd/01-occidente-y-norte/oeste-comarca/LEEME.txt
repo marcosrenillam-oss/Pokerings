@@ -1,0 +1,9 @@
+Bosque Viejo y los Túmulos
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-casa-de-tom-bombadil.png · Casa de Tom Bombadil
+02-camara-del-tumulo.png · Cámara del túmulo
+03-refugio-del-barquero.png · Refugio del barquero

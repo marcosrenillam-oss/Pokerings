@@ -1,0 +1,507 @@
+{
+ "celda": 56,
+ "ancla": [
+  28,
+  49
+ ],
+ "columnas": [
+  "pasoA",
+  "reposo",
+  "pasoB",
+  "reposo",
+  "respira"
+ ],
+ "filas": [
+  "sur",
+  "oeste",
+  "este",
+  "norte"
+ ],
+ "reparto": {
+  "01-1-jardinero-hobbit": {
+   "id": "01.1",
+   "nombre": "Jardinero hobbit",
+   "alto": 27
+  },
+  "01-2-granjera-hobbit": {
+   "id": "01.2",
+   "nombre": "Granjera hobbit",
+   "alto": 27
+  },
+  "01-3-tabernera-hobbit": {
+   "id": "01.3",
+   "nombre": "Tabernera hobbit",
+   "alto": 27
+  },
+  "01-4-cebadilla-mantecona": {
+   "id": "01.4",
+   "nombre": "Cebadilla Mantecona",
+   "alto": 31
+  },
+  "01-5-viajera-de-bree": {
+   "id": "01.5",
+   "nombre": "Viajera de Bree",
+   "alto": 31
+  },
+  "01-6-guardia-de-bree": {
+   "id": "01.6",
+   "nombre": "Guardia de Bree",
+   "alto": 31
+  },
+  "02-1-tom-bombadil": {
+   "id": "02.1",
+   "nombre": "Tom Bombadil",
+   "alto": 31
+  },
+  "02-2-baya-de-oro": {
+   "id": "02.2",
+   "nombre": "Baya de Oro",
+   "alto": 31
+  },
+  "02-3-tumulario": {
+   "id": "02.3",
+   "nombre": "Tumulario",
+   "alto": 31
+  },
+  "02-4-montaraz-dunadan": {
+   "id": "02.4",
+   "nombre": "Montaraz dúnadan",
+   "alto": 31
+  },
+  "02-5-aragorn-trancos": {
+   "id": "02.5",
+   "nombre": "Aragorn · Trancos",
+   "alto": 31
+  },
+  "02-6-lobo-gris-de-eriador": {
+   "id": "02.6",
+   "nombre": "Lobo gris de Eriador",
+   "alto": 22
+  },
+  "03-1-elrond": {
+   "id": "03.1",
+   "nombre": "Elrond",
+   "alto": 31
+  },
+  "03-2-arwen": {
+   "id": "03.2",
+   "nombre": "Arwen",
+   "alto": 31
+  },
+  "03-3-bibliotecaria-elfa": {
+   "id": "03.3",
+   "nombre": "Bibliotecaria elfa",
+   "alto": 31
+  },
+  "03-4-sanadora-elfa": {
+   "id": "03.4",
+   "nombre": "Sanadora elfa",
+   "alto": 31
+  },
+  "03-5-cirdan": {
+   "id": "03.5",
+   "nombre": "Círdan",
+   "alto": 31
+  },
+  "03-6-carpintera-naval-elfa": {
+   "id": "03.6",
+   "nombre": "Carpintera naval elfa",
+   "alto": 31
+  },
+  "04-1-gandalf-el-gris": {
+   "id": "04.1",
+   "nombre": "Gandalf el Gris",
+   "alto": 31
+  },
+  "04-2-exploradora-enana": {
+   "id": "04.2",
+   "nombre": "Exploradora enana",
+   "alto": 31
+  },
+  "04-3-orco-de-moria": {
+   "id": "04.3",
+   "nombre": "Orco de Moria",
+   "alto": 31
+  },
+  "04-4-trol-de-las-cavernas": {
+   "id": "04.4",
+   "nombre": "Trol de las cavernas",
+   "alto": 36
+  },
+  "04-5-balrog": {
+   "id": "04.5",
+   "nombre": "Balrog",
+   "alto": 44
+  },
+  "04-6-huargo-de-montana": {
+   "id": "04.6",
+   "nombre": "Huargo de montaña",
+   "alto": 22
+  },
+  "05-1-galadriel": {
+   "id": "05.1",
+   "nombre": "Galadriel",
+   "alto": 31
+  },
+  "05-2-celeborn": {
+   "id": "05.2",
+   "nombre": "Celeborn",
+   "alto": 31
+  },
+  "05-3-guardabosques-galadhrim": {
+   "id": "05.3",
+   "nombre": "Guardabosques galadhrim",
+   "alto": 31
+  },
+  "05-4-thranduil": {
+   "id": "05.4",
+   "nombre": "Thranduil",
+   "alto": 31
+  },
+  "05-5-elfo-tonelero": {
+   "id": "05.5",
+   "nombre": "Elfo tonelero",
+   "alto": 31
+  },
+  "05-6-arana-del-bosque-negro": {
+   "id": "05.6",
+   "nombre": "Araña del Bosque Negro",
+   "alto": 22
+  },
+  "06-1-rey-brujo": {
+   "id": "06.1",
+   "nombre": "Rey Brujo",
+   "alto": 31
+  },
+  "06-2-guardia-de-carn-dum": {
+   "id": "06.2",
+   "nombre": "Guardia de Carn Dûm",
+   "alto": 31
+  },
+  "06-3-cazadora-lossoth": {
+   "id": "06.3",
+   "nombre": "Cazadora Lossoth",
+   "alto": 31
+  },
+  "06-4-guia-lossoth": {
+   "id": "06.4",
+   "nombre": "Guía Lossoth",
+   "alto": 31
+  },
+  "06-5-lobo-blanco": {
+   "id": "06.5",
+   "nombre": "Lobo blanco",
+   "alto": 22
+  },
+  "06-6-espiritu-de-angmar": {
+   "id": "06.6",
+   "nombre": "Espíritu de Angmar",
+   "alto": 31
+  },
+  "07-1-theoden": {
+   "id": "07.1",
+   "nombre": "Théoden",
+   "alto": 31
+  },
+  "07-2-eowyn": {
+   "id": "07.2",
+   "nombre": "Éowyn",
+   "alto": 31
+  },
+  "07-3-jinete-rohirrim": {
+   "id": "07.3",
+   "nombre": "Jinete rohirrim",
+   "alto": 31
+  },
+  "07-4-saruman": {
+   "id": "07.4",
+   "nombre": "Saruman",
+   "alto": 31
+  },
+  "07-5-uruk-hai-de-isengard": {
+   "id": "07.5",
+   "nombre": "Uruk-hai de Isengard",
+   "alto": 31
+  },
+  "07-6-barbol": {
+   "id": "07.6",
+   "nombre": "Bárbol",
+   "alto": 44
+  },
+  "08-1-denethor": {
+   "id": "08.1",
+   "nombre": "Denethor",
+   "alto": 31
+  },
+  "08-2-faramir": {
+   "id": "08.2",
+   "nombre": "Faramir",
+   "alto": 31
+  },
+  "08-3-guardia-de-la-ciudadela": {
+   "id": "08.3",
+   "nombre": "Guardia de la Ciudadela",
+   "alto": 31
+  },
+  "08-4-sanadora-de-las-casas-de-curacion": {
+   "id": "08.4",
+   "nombre": "Sanadora de las Casas de Curación",
+   "alto": 31
+  },
+  "08-5-estibador-de-pelargir": {
+   "id": "08.5",
+   "nombre": "Estibador de Pelargir",
+   "alto": 31
+  },
+  "08-6-rey-de-los-muertos": {
+   "id": "08.6",
+   "nombre": "Rey de los Muertos",
+   "alto": 31
+  },
+  "09-1-dain": {
+   "id": "09.1",
+   "nombre": "Dáin",
+   "alto": 31
+  },
+  "09-2-enana-artesana-de-erebor": {
+   "id": "09.2",
+   "nombre": "Enana artesana de Erebor",
+   "alto": 31
+  },
+  "09-3-mercader-de-valle": {
+   "id": "09.3",
+   "nombre": "Mercader de Valle",
+   "alto": 31
+  },
+  "09-4-barquera-de-esgaroth": {
+   "id": "09.4",
+   "nombre": "Barquera de Esgaroth",
+   "alto": 31
+  },
+  "09-5-beorn": {
+   "id": "09.5",
+   "nombre": "Beorn",
+   "alto": 31
+  },
+  "09-6-gollum": {
+   "id": "09.6",
+   "nombre": "Gollum",
+   "alto": 27
+  },
+  "10-1-jefa-de-caravana-haradrim": {
+   "id": "10.1",
+   "nombre": "Jefa de caravana haradrim",
+   "alto": 31
+  },
+  "10-2-cuidador-de-mumakil": {
+   "id": "10.2",
+   "nombre": "Cuidador de mûmakil",
+   "alto": 31
+  },
+  "10-3-mumak": {
+   "id": "10.3",
+   "nombre": "Mûmak",
+   "alto": 44
+  },
+  "10-4-corsaria-de-umbar": {
+   "id": "10.4",
+   "nombre": "Corsaria de Umbar",
+   "alto": 31
+  },
+  "10-5-mercader-de-rhun": {
+   "id": "10.5",
+   "nombre": "Mercader de Rhûn",
+   "alto": 31
+  },
+  "10-6-guardia-oriental-de-rhun": {
+   "id": "10.6",
+   "nombre": "Guardia oriental de Rhûn",
+   "alto": 31
+  },
+  "11-1-orco-de-patrulla-de-gorgoroth": {
+   "id": "11.1",
+   "nombre": "Orco de patrulla de Gorgoroth",
+   "alto": 31
+  },
+  "11-2-orco-guardia-del-morannon": {
+   "id": "11.2",
+   "nombre": "Orco guardia del Morannon",
+   "alto": 31
+  },
+  "11-3-boca-de-sauron": {
+   "id": "11.3",
+   "nombre": "Boca de Sauron",
+   "alto": 31
+  },
+  "11-4-nazgul-de-minas-morgul": {
+   "id": "11.4",
+   "nombre": "Nazgûl de Minas Morgul",
+   "alto": 31
+  },
+  "11-5-ella-larana": {
+   "id": "11.5",
+   "nombre": "Ella-Laraña",
+   "alto": 36
+  },
+  "11-6-espectro-de-las-cienagas": {
+   "id": "11.6",
+   "nombre": "Espectro de las Ciénagas",
+   "alto": 31
+  },
+  "12-1-montaraz-de-ithilien": {
+   "id": "12.1",
+   "nombre": "Montaraz de Ithilien",
+   "alto": 31
+  },
+  "12-2-caballo-de-rohan": {
+   "id": "12.2",
+   "nombre": "Caballo de Rohan",
+   "alto": 36
+  },
+  "12-3-aguila-de-las-montanas-pardas": {
+   "id": "12.3",
+   "nombre": "Águila de las Montañas Pardas",
+   "alto": 36
+  },
+  "12-4-oso-del-anduin": {
+   "id": "12.4",
+   "nombre": "Oso del Anduin",
+   "alto": 36
+  },
+  "12-5-dragon-de-erebor": {
+   "id": "12.5",
+   "nombre": "Dragón de Erebor",
+   "alto": 44
+  },
+  "12-6-trol-de-las-colinas": {
+   "id": "12.6",
+   "nombre": "Trol de las colinas",
+   "alto": 36
+  },
+  "13-1-recolectora-elfa-del-bosque-negro": {
+   "id": "13.1",
+   "nombre": "Recolectora elfa del Bosque Negro",
+   "alto": 31
+  },
+  "13-2-campesina-de-rohan": {
+   "id": "13.2",
+   "nombre": "Campesina de Rohan",
+   "alto": 31
+  },
+  "13-3-herrero-de-minas-tirith": {
+   "id": "13.3",
+   "nombre": "Herrero de Minas Tirith",
+   "alto": 31
+  },
+  "13-4-pescadora-de-umbar": {
+   "id": "13.4",
+   "nombre": "Pescadora de Umbar",
+   "alto": 31
+  },
+  "13-5-pastor-de-rhun": {
+   "id": "13.5",
+   "nombre": "Pastor de Rhûn",
+   "alto": 31
+  },
+  "13-6-viajera-de-esgaroth": {
+   "id": "13.6",
+   "nombre": "Viajera de Esgaroth",
+   "alto": 31
+  },
+  "14-1-frodo": {
+   "id": "14.1",
+   "nombre": "Frodo",
+   "alto": 27
+  },
+  "14-2-sam": {
+   "id": "14.2",
+   "nombre": "Sam",
+   "alto": 27
+  },
+  "14-3-merry": {
+   "id": "14.3",
+   "nombre": "Merry",
+   "alto": 27
+  },
+  "14-4-pippin": {
+   "id": "14.4",
+   "nombre": "Pippin",
+   "alto": 27
+  },
+  "14-5-legolas": {
+   "id": "14.5",
+   "nombre": "Legolas",
+   "alto": 31
+  },
+  "14-6-gimli": {
+   "id": "14.6",
+   "nombre": "Gimli",
+   "alto": 31
+  },
+  "15-1-boromir": {
+   "id": "15.1",
+   "nombre": "Boromir",
+   "alto": 31
+  },
+  "15-2-eomer": {
+   "id": "15.2",
+   "nombre": "Éomer",
+   "alto": 31
+  },
+  "15-3-grima": {
+   "id": "15.3",
+   "nombre": "Gríma",
+   "alto": 31
+  },
+  "15-4-gandalf-el-blanco": {
+   "id": "15.4",
+   "nombre": "Gandalf el Blanco",
+   "alto": 31
+  },
+  "15-5-radagast": {
+   "id": "15.5",
+   "nombre": "Radagast",
+   "alto": 31
+  },
+  "15-6-bardo": {
+   "id": "15.6",
+   "nombre": "Bardo",
+   "alto": 31
+  },
+  "16-1-zapador-orco-de-isengard": {
+   "id": "16.1",
+   "nombre": "Zapador orco de Isengard",
+   "alto": 31
+  },
+  "16-2-guerrero-de-los-muertos": {
+   "id": "16.2",
+   "nombre": "Guerrero de los Muertos",
+   "alto": 31
+  },
+  "16-3-aparicion-de-las-cienagas": {
+   "id": "16.3",
+   "nombre": "Aparición de las Ciénagas",
+   "alto": 31
+  },
+  "16-4-orco-de-cirith-ungol": {
+   "id": "16.4",
+   "nombre": "Orco de Cirith Ungol",
+   "alto": 31
+  },
+  "16-5-soldado-de-osgiliath": {
+   "id": "16.5",
+   "nombre": "Soldado de Osgiliath",
+   "alto": 31
+  },
+  "16-6-crebain": {
+   "id": "16.6",
+   "nombre": "Crebain",
+   "alto": 22
+  },
+  "oveja": {
+   "id": "oveja",
+   "nombre": "Oveja de la Comarca",
+   "alto": 20
+  }
+ }
+}

@@ -1,0 +1,9 @@
+Rhûn y el mar de Rhûn
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-salon-del-jefe-de-rhun.png · Salón del jefe de Rhûn
+02-caravasar-y-bazar.png · Caravasar y bazar
+03-almacen-del-muelle.png · Almacén del muelle

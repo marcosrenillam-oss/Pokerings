@@ -1,0 +1,9 @@
+Cercano Harad y Umbar
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-corte-del-harad.png · Corte del Harad
+02-establo-de-mumakil.png · Establo de mûmakil
+03-camara-de-cartas-de-umbar.png · Cámara de cartas de Umbar

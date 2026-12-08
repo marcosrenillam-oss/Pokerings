@@ -1,0 +1,21 @@
+TIERRA MEDIA · MAPAS Y ZOOMS COMPLETOS
+
+W arriba, A izquierda, S abajo y D derecha. Las vistas son recursos gráficos para el motor.
+
+Rohan, Edoras y Abismo de Helm · 6 vistas exteriores · 7 interiores
+Accesos previstos: Fangorn · Isengard · Sagrario · Gondor
+
+Isengard y Fangorn · 9 vistas exteriores · 3 interiores
+Accesos previstos: Rohan · Vado del Isen · Fangorn
+
+Anduin, Argonath y Emyn Muil · 6 vistas exteriores · 3 interiores
+Accesos previstos: Lothlórien · Parth Galen · Fangorn · Ciénagas
+
+Sagrario y Senderos de los Muertos · 6 vistas exteriores · 3 interiores
+Accesos previstos: Edoras · Dimholt · Erech
+
+Minas Tirith y Pelennor · 9 vistas exteriores · 7 interiores
+Accesos previstos: Rohan · Osgiliath · Ithilien · Pelargir
+
+Osgiliath, Pelargir y Gondor del Sur · 6 vistas exteriores · 3 interiores
+Accesos previstos: Minas Tirith · Erech · Harad

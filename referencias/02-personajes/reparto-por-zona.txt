@@ -1,0 +1,218 @@
+TIERRA MEDIA · REPARTO POR ZONA
+
+Hobbiton y la Comarca
+  01.1 · Jardinero hobbit
+  01.2 · Granjera hobbit
+  01.3 · Tabernera hobbit
+  14.1 · Frodo
+  14.2 · Sam
+  14.3 · Merry
+  14.4 · Pippin
+
+Bosque Viejo y los Túmulos
+  02.1 · Tom Bombadil
+  02.2 · Baya de Oro
+  02.3 · Tumulario
+  02.6 · Lobo gris de Eriador
+  14.1 · Frodo
+  14.2 · Sam
+
+Bree y Amon Sûl
+  01.4 · Cebadilla Mantecona
+  01.5 · Viajera de Bree
+  01.6 · Guardia de Bree
+  02.4 · Montaraz dúnadan
+  02.5 · Aragorn · Trancos
+  11.4 · Nazgûl de Minas Morgul
+
+Camino del Este y Eregion
+  01.5 · Viajera de Bree
+  02.4 · Montaraz dúnadan
+  02.6 · Lobo gris de Eriador
+  03.4 · Sanadora elfa
+  04.1 · Gandalf el Gris
+  12.6 · Trol de las colinas
+
+Arnor, Fornost y Annúminas
+  02.4 · Montaraz dúnadan
+  02.5 · Aragorn · Trancos
+  02.6 · Lobo gris de Eriador
+  12.6 · Trol de las colinas
+
+Angmar, Forochel y Forodwaith
+  06.1 · Rey Brujo
+  06.2 · Guardia de Carn Dûm
+  06.3 · Cazadora Lossoth
+  06.4 · Guía Lossoth
+  06.5 · Lobo blanco
+  06.6 · Espíritu de Angmar
+
+Lindon, Forlond y Puertos Grises
+  03.5 · Círdan
+  03.6 · Carpintera naval elfa
+  03.4 · Sanadora elfa
+  05.3 · Guardabosques galadhrim
+  04.1 · Gandalf el Gris
+
+Rivendel y el Bruinen
+  03.1 · Elrond
+  03.2 · Arwen
+  03.3 · Bibliotecaria elfa
+  03.4 · Sanadora elfa
+  04.1 · Gandalf el Gris
+  14.1 · Frodo
+  14.5 · Legolas
+  14.6 · Gimli
+  15.1 · Boromir
+
+Moria y Caradhras
+  04.1 · Gandalf el Gris
+  04.2 · Exploradora enana
+  04.3 · Orco de Moria
+  04.4 · Trol de las cavernas
+  04.5 · Balrog
+  04.6 · Huargo de montaña
+  14.6 · Gimli
+  02.5 · Aragorn · Trancos
+
+Lothlórien
+  05.1 · Galadriel
+  05.2 · Celeborn
+  05.3 · Guardabosques galadhrim
+  03.4 · Sanadora elfa
+  14.1 · Frodo
+  14.5 · Legolas
+
+Bosque Negro
+  05.4 · Thranduil
+  05.5 · Elfo tonelero
+  05.6 · Araña del Bosque Negro
+  13.1 · Recolectora elfa del Bosque Negro
+  14.5 · Legolas
+  15.5 · Radagast
+
+Valles del norte del Anduin
+  09.5 · Beorn
+  12.3 · Águila de las Montañas Pardas
+  12.4 · Oso del Anduin
+  15.5 · Radagast
+  13.1 · Recolectora elfa del Bosque Negro
+
+Erebor, Valle y Esgaroth
+  09.1 · Dáin
+  09.2 · Enana artesana de Erebor
+  09.3 · Mercader de Valle
+  09.4 · Barquera de Esgaroth
+  12.5 · Dragón de Erebor
+  13.6 · Viajera de Esgaroth
+  14.6 · Gimli
+  15.6 · Bardo
+
+Rohan, Edoras y Abismo de Helm
+  07.1 · Théoden
+  07.2 · Éowyn
+  07.3 · Jinete rohirrim
+  12.2 · Caballo de Rohan
+  13.2 · Campesina de Rohan
+  15.2 · Éomer
+  15.3 · Gríma
+  15.4 · Gandalf el Blanco
+  07.5 · Uruk-hai de Isengard
+
+Isengard y Fangorn
+  07.4 · Saruman
+  07.5 · Uruk-hai de Isengard
+  07.6 · Bárbol
+  15.4 · Gandalf el Blanco
+  15.3 · Gríma
+  16.1 · Zapador orco de Isengard
+  16.6 · Crebain
+
+Anduin, Argonath y Emyn Muil
+  09.6 · Gollum
+  02.5 · Aragorn · Trancos
+  14.1 · Frodo
+  14.2 · Sam
+  14.5 · Legolas
+  15.1 · Boromir
+  07.5 · Uruk-hai de Isengard
+
+Sagrario y Senderos de los Muertos
+  07.3 · Jinete rohirrim
+  08.6 · Rey de los Muertos
+  16.2 · Guerrero de los Muertos
+  02.5 · Aragorn · Trancos
+  14.5 · Legolas
+  14.6 · Gimli
+
+Minas Tirith y Pelennor
+  08.1 · Denethor
+  08.2 · Faramir
+  08.3 · Guardia de la Ciudadela
+  08.4 · Sanadora de las Casas de Curación
+  13.3 · Herrero de Minas Tirith
+  07.2 · Éowyn
+  15.4 · Gandalf el Blanco
+
+Osgiliath, Pelargir y Gondor del Sur
+  08.2 · Faramir
+  08.5 · Estibador de Pelargir
+  10.4 · Corsaria de Umbar
+  12.1 · Montaraz de Ithilien
+  16.5 · Soldado de Osgiliath
+
+Rhûn y el mar de Rhûn
+  10.5 · Mercader de Rhûn
+  10.6 · Guardia oriental de Rhûn
+  13.5 · Pastor de Rhûn
+  09.3 · Mercader de Valle
+
+Cercano Harad y Umbar
+  10.1 · Jefa de caravana haradrim
+  10.2 · Cuidador de mûmakil
+  10.3 · Mûmak
+  10.4 · Corsaria de Umbar
+  13.4 · Pescadora de Umbar
+
+Ithilien y Henneth Annûn
+  08.2 · Faramir
+  09.6 · Gollum
+  12.1 · Montaraz de Ithilien
+  14.1 · Frodo
+  14.2 · Sam
+  16.5 · Soldado de Osgiliath
+
+Dagorlad y Ciénagas de los Muertos
+  09.6 · Gollum
+  11.6 · Espectro de las Ciénagas
+  14.1 · Frodo
+  14.2 · Sam
+  16.3 · Aparición de las Ciénagas
+
+Morannon y Gorgoroth
+  11.1 · Orco de patrulla de Gorgoroth
+  11.2 · Orco guardia del Morannon
+  11.3 · Boca de Sauron
+  16.4 · Orco de Cirith Ungol
+
+Barad-dûr y Monte del Destino
+  11.1 · Orco de patrulla de Gorgoroth
+  11.3 · Boca de Sauron
+  11.4 · Nazgûl de Minas Morgul
+  09.6 · Gollum
+  14.1 · Frodo
+  14.2 · Sam
+
+Minas Morgul
+  06.1 · Rey Brujo
+  11.1 · Orco de patrulla de Gorgoroth
+  11.4 · Nazgûl de Minas Morgul
+  16.4 · Orco de Cirith Ungol
+
+Cirith Ungol y la guarida
+  09.6 · Gollum
+  11.5 · Ella-Laraña
+  16.4 · Orco de Cirith Ungol
+  14.1 · Frodo
+  14.2 · Sam
+

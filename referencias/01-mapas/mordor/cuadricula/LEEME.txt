@@ -1,0 +1,16 @@
+MORDOR, MINAS MORGUL Y CIRITH UNGOL
+Revisión visual para movimiento en cuatro direcciones
+
+mapas/ contiene los 11 fondos completos: exteriores, interiores y rutas.
+zoom/ contiene nueve láminas de cámara 4:3 (544 × 408 px por vista), generadas
+con los fondos de esta revisión y el sprite del hobbit aprobado.
+
+Las calzadas, escaleras y corredores se redibujaron en tramos ortogonales,
+con descansillos y cambios de dirección. La forma de riscos, flores, agua y lava
+puede ser irregular. Las fachadas conservan su proyección elevada.
+
+El PNG unido de Minas Morgul y Cirith Ungol es una única superficie exterior.
+Su nuevo tamaño es 809 × 1942 px. Gorgoroth occidental queda en 1040 × 1512 px.
+conexiones.json localiza los pasos de borde en esta revisión.
+Son referencias visuales aproximadas. El motor debe usar movimiento en cuatro
+direcciones, definir las colisiones y activar las transiciones de borde y puertas.

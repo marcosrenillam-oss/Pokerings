@@ -1,0 +1,1 @@
+{"tempo": 138, "raiz": 57, "escala": [0, 2, 3, 5, 7, 8, 10], "onda": "square", "ondaBajo": "sawtooth", "melodia": [0, null, 0, 2, 3, null, 2, 0, 4, null, 3, 2, 3, null, null, null, 0, null, 0, 2, 3, null, 4, 6, 7, null, 6, 4, 6, null, null, null], "bajo": [0, 0, 7, 0, 0, 0, 7, 0, -2, -2, 5, -2, -1, -1, 6, -1], "percusion": "o.x.o.xxo.x.o.xx"}

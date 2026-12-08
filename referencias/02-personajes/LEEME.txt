@@ -1,0 +1,13 @@
+TIERRA MEDIA · SPRITES DEL REPARTO
+
+Cada carpeta de personaje tiene cuatro PNG transparentes individuales y una tira
+cuatro-direcciones.png. Orden: sur, oeste, este, norte. Cada celda es de 80 × 80 px.
+Punto de apoyo común: x=40, y=70. Los sprites comunes rondan 42 px de alto,
+con tamaños distintos para criaturas grandes y pequeñas, listos para usar como
+poses estáticas. W apunta al norte, A al oeste, S al sur y D al este.
+
+atlas/ agrupa 6 personajes por hoja con 4 orientaciones por fila.
+fichas-visuales/ identifica cada fila y cada dirección para revisarlas.
+reparto-por-zona.txt asigna los personajes a las localizaciones del juego.
+personajes.csv permite encontrar los ficheros individuales.
+Las nuevas asignaciones y los habitantes sin nombre son diseños del juego.

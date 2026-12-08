@@ -1,0 +1,9 @@
+Sagrario y Senderos de los Muertos
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-refugio-del-sagrario.png · Refugio del Sagrario
+02-umbral-de-los-muertos.png · Umbral de los Muertos
+03-caverna-de-los-muertos.png · Caverna de los Muertos

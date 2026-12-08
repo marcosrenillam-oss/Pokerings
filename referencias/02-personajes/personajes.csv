@@ -1,0 +1,97 @@
+﻿id,personaje,carpeta PNG,atlas,fila
+01.1,Jardinero hobbit,por-personaje/01-1-jardinero-hobbit,01-comarca-y-bree,1
+01.2,Granjera hobbit,por-personaje/01-2-granjera-hobbit,01-comarca-y-bree,2
+01.3,Tabernera hobbit,por-personaje/01-3-tabernera-hobbit,01-comarca-y-bree,3
+01.4,Cebadilla Mantecona,por-personaje/01-4-cebadilla-mantecona,01-comarca-y-bree,4
+01.5,Viajera de Bree,por-personaje/01-5-viajera-de-bree,01-comarca-y-bree,5
+01.6,Guardia de Bree,por-personaje/01-6-guardia-de-bree,01-comarca-y-bree,6
+02.1,Tom Bombadil,por-personaje/02-1-tom-bombadil,02-eriador-y-tumulos,1
+02.2,Baya de Oro,por-personaje/02-2-baya-de-oro,02-eriador-y-tumulos,2
+02.3,Tumulario,por-personaje/02-3-tumulario,02-eriador-y-tumulos,3
+02.4,Montaraz dúnadan,por-personaje/02-4-montaraz-dunadan,02-eriador-y-tumulos,4
+02.5,Aragorn · Trancos,por-personaje/02-5-aragorn-trancos,02-eriador-y-tumulos,5
+02.6,Lobo gris de Eriador,por-personaje/02-6-lobo-gris-de-eriador,02-eriador-y-tumulos,6
+03.1,Elrond,por-personaje/03-1-elrond,03-rivendel-y-lindon,1
+03.2,Arwen,por-personaje/03-2-arwen,03-rivendel-y-lindon,2
+03.3,Bibliotecaria elfa,por-personaje/03-3-bibliotecaria-elfa,03-rivendel-y-lindon,3
+03.4,Sanadora elfa,por-personaje/03-4-sanadora-elfa,03-rivendel-y-lindon,4
+03.5,Círdan,por-personaje/03-5-cirdan,03-rivendel-y-lindon,5
+03.6,Carpintera naval elfa,por-personaje/03-6-carpintera-naval-elfa,03-rivendel-y-lindon,6
+04.1,Gandalf el Gris,por-personaje/04-1-gandalf-el-gris,04-moria-y-las-montanas,1
+04.2,Exploradora enana,por-personaje/04-2-exploradora-enana,04-moria-y-las-montanas,2
+04.3,Orco de Moria,por-personaje/04-3-orco-de-moria,04-moria-y-las-montanas,3
+04.4,Trol de las cavernas,por-personaje/04-4-trol-de-las-cavernas,04-moria-y-las-montanas,4
+04.5,Balrog,por-personaje/04-5-balrog,04-moria-y-las-montanas,5
+04.6,Huargo de montaña,por-personaje/04-6-huargo-de-montana,04-moria-y-las-montanas,6
+05.1,Galadriel,por-personaje/05-1-galadriel,05-los-bosques-elficos,1
+05.2,Celeborn,por-personaje/05-2-celeborn,05-los-bosques-elficos,2
+05.3,Guardabosques galadhrim,por-personaje/05-3-guardabosques-galadhrim,05-los-bosques-elficos,3
+05.4,Thranduil,por-personaje/05-4-thranduil,05-los-bosques-elficos,4
+05.5,Elfo tonelero,por-personaje/05-5-elfo-tonelero,05-los-bosques-elficos,5
+05.6,Araña del Bosque Negro,por-personaje/05-6-arana-del-bosque-negro,05-los-bosques-elficos,6
+06.1,Rey Brujo,por-personaje/06-1-rey-brujo,06-norte-y-forochel,1
+06.2,Guardia de Carn Dûm,por-personaje/06-2-guardia-de-carn-dum,06-norte-y-forochel,2
+06.3,Cazadora Lossoth,por-personaje/06-3-cazadora-lossoth,06-norte-y-forochel,3
+06.4,Guía Lossoth,por-personaje/06-4-guia-lossoth,06-norte-y-forochel,4
+06.5,Lobo blanco,por-personaje/06-5-lobo-blanco,06-norte-y-forochel,5
+06.6,Espíritu de Angmar,por-personaje/06-6-espiritu-de-angmar,06-norte-y-forochel,6
+07.1,Théoden,por-personaje/07-1-theoden,07-rohan-fangorn-isengard,1
+07.2,Éowyn,por-personaje/07-2-eowyn,07-rohan-fangorn-isengard,2
+07.3,Jinete rohirrim,por-personaje/07-3-jinete-rohirrim,07-rohan-fangorn-isengard,3
+07.4,Saruman,por-personaje/07-4-saruman,07-rohan-fangorn-isengard,4
+07.5,Uruk-hai de Isengard,por-personaje/07-5-uruk-hai-de-isengard,07-rohan-fangorn-isengard,5
+07.6,Bárbol,por-personaje/07-6-barbol,07-rohan-fangorn-isengard,6
+08.1,Denethor,por-personaje/08-1-denethor,08-gondor-y-los-muertos,1
+08.2,Faramir,por-personaje/08-2-faramir,08-gondor-y-los-muertos,2
+08.3,Guardia de la Ciudadela,por-personaje/08-3-guardia-de-la-ciudadela,08-gondor-y-los-muertos,3
+08.4,Sanadora de las Casas de Curación,por-personaje/08-4-sanadora-de-las-casas-de-curacion,08-gondor-y-los-muertos,4
+08.5,Estibador de Pelargir,por-personaje/08-5-estibador-de-pelargir,08-gondor-y-los-muertos,5
+08.6,Rey de los Muertos,por-personaje/08-6-rey-de-los-muertos,08-gondor-y-los-muertos,6
+09.1,Dáin,por-personaje/09-1-dain,09-erebor-y-el-anduin,1
+09.2,Enana artesana de Erebor,por-personaje/09-2-enana-artesana-de-erebor,09-erebor-y-el-anduin,2
+09.3,Mercader de Valle,por-personaje/09-3-mercader-de-valle,09-erebor-y-el-anduin,3
+09.4,Barquera de Esgaroth,por-personaje/09-4-barquera-de-esgaroth,09-erebor-y-el-anduin,4
+09.5,Beorn,por-personaje/09-5-beorn,09-erebor-y-el-anduin,5
+09.6,Gollum,por-personaje/09-6-gollum,09-erebor-y-el-anduin,6
+10.1,Jefa de caravana haradrim,por-personaje/10-1-jefa-de-caravana-haradrim,10-oriente-y-sur,1
+10.2,Cuidador de mûmakil,por-personaje/10-2-cuidador-de-mumakil,10-oriente-y-sur,2
+10.3,Mûmak,por-personaje/10-3-mumak,10-oriente-y-sur,3
+10.4,Corsaria de Umbar,por-personaje/10-4-corsaria-de-umbar,10-oriente-y-sur,4
+10.5,Mercader de Rhûn,por-personaje/10-5-mercader-de-rhun,10-oriente-y-sur,5
+10.6,Guardia oriental de Rhûn,por-personaje/10-6-guardia-oriental-de-rhun,10-oriente-y-sur,6
+11.1,Orco de patrulla de Gorgoroth,por-personaje/11-1-orco-de-patrulla-de-gorgoroth,11-mordor,1
+11.2,Orco guardia del Morannon,por-personaje/11-2-orco-guardia-del-morannon,11-mordor,2
+11.3,Boca de Sauron,por-personaje/11-3-boca-de-sauron,11-mordor,3
+11.4,Nazgûl de Minas Morgul,por-personaje/11-4-nazgul-de-minas-morgul,11-mordor,4
+11.5,Ella-Laraña,por-personaje/11-5-ella-larana,11-mordor,5
+11.6,Espectro de las Ciénagas,por-personaje/11-6-espectro-de-las-cienagas,11-mordor,6
+12.1,Montaraz de Ithilien,por-personaje/12-1-montaraz-de-ithilien,12-rutas-y-bestias,1
+12.2,Caballo de Rohan,por-personaje/12-2-caballo-de-rohan,12-rutas-y-bestias,2
+12.3,Águila de las Montañas Pardas,por-personaje/12-3-aguila-de-las-montanas-pardas,12-rutas-y-bestias,3
+12.4,Oso del Anduin,por-personaje/12-4-oso-del-anduin,12-rutas-y-bestias,4
+12.5,Dragón de Erebor,por-personaje/12-5-dragon-de-erebor,12-rutas-y-bestias,5
+12.6,Trol de las colinas,por-personaje/12-6-trol-de-las-colinas,12-rutas-y-bestias,6
+13.1,Recolectora elfa del Bosque Negro,por-personaje/13-1-recolectora-elfa-del-bosque-negro,13-habitantes-secundarios,1
+13.2,Campesina de Rohan,por-personaje/13-2-campesina-de-rohan,13-habitantes-secundarios,2
+13.3,Herrero de Minas Tirith,por-personaje/13-3-herrero-de-minas-tirith,13-habitantes-secundarios,3
+13.4,Pescadora de Umbar,por-personaje/13-4-pescadora-de-umbar,13-habitantes-secundarios,4
+13.5,Pastor de Rhûn,por-personaje/13-5-pastor-de-rhun,13-habitantes-secundarios,5
+13.6,Viajera de Esgaroth,por-personaje/13-6-viajera-de-esgaroth,13-habitantes-secundarios,6
+14.1,Frodo,por-personaje/14-1-frodo,14-la-compania,1
+14.2,Sam,por-personaje/14-2-sam,14-la-compania,2
+14.3,Merry,por-personaje/14-3-merry,14-la-compania,3
+14.4,Pippin,por-personaje/14-4-pippin,14-la-compania,4
+14.5,Legolas,por-personaje/14-5-legolas,14-la-compania,5
+14.6,Gimli,por-personaje/14-6-gimli,14-la-compania,6
+15.1,Boromir,por-personaje/15-1-boromir,15-aliados-y-rivales,1
+15.2,Éomer,por-personaje/15-2-eomer,15-aliados-y-rivales,2
+15.3,Gríma,por-personaje/15-3-grima,15-aliados-y-rivales,3
+15.4,Gandalf el Blanco,por-personaje/15-4-gandalf-el-blanco,15-aliados-y-rivales,4
+15.5,Radagast,por-personaje/15-5-radagast,15-aliados-y-rivales,5
+15.6,Bardo,por-personaje/15-6-bardo,15-aliados-y-rivales,6
+16.1,Zapador orco de Isengard,por-personaje/16-1-zapador-orco-de-isengard,16-patrullas-y-apariciones,1
+16.2,Guerrero de los Muertos,por-personaje/16-2-guerrero-de-los-muertos,16-patrullas-y-apariciones,2
+16.3,Aparición de las Ciénagas,por-personaje/16-3-aparicion-de-las-cienagas,16-patrullas-y-apariciones,3
+16.4,Orco de Cirith Ungol,por-personaje/16-4-orco-de-cirith-ungol,16-patrullas-y-apariciones,4
+16.5,Soldado de Osgiliath,por-personaje/16-5-soldado-de-osgiliath,16-patrullas-y-apariciones,5
+16.6,Crebain,por-personaje/16-6-crebain,16-patrullas-y-apariciones,6

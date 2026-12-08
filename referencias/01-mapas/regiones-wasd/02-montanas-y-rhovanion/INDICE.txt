@@ -1,0 +1,21 @@
+TIERRA MEDIA · MAPAS Y ZOOMS COMPLETOS
+
+W arriba, A izquierda, S abajo y D derecha. Las vistas son recursos gráficos para el motor.
+
+Rivendel y el Bruinen · 9 vistas exteriores · 3 interiores
+Accesos previstos: Camino del Este · Eregion · Paso Alto
+
+Moria y Caradhras · 6 vistas exteriores · 5 interiores
+Accesos previstos: Eregion · Acebeda · Valle del Arroyo Sombrío · Lothlórien
+
+Lothlórien · 9 vistas exteriores · 3 interiores
+Accesos previstos: Moria · Bosque Negro · Anduin
+
+Bosque Negro · 6 vistas exteriores · 4 interiores
+Accesos previstos: Valles del Anduin · Reino del Bosque · Esgaroth
+
+Valles del norte del Anduin · 6 vistas exteriores · 3 interiores
+Accesos previstos: Paso Alto · Carroca · Bosque Negro
+
+Erebor, Valle y Esgaroth · 9 vistas exteriores · 6 interiores
+Accesos previstos: Bosque Negro · Valle · Erebor · Rhûn

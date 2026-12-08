@@ -1,0 +1,9 @@
+Angmar, Forochel y Forodwaith
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-trono-de-carn-dum.png · Trono de Carn Dûm
+02-vivienda-de-los-lossoth.png · Vivienda de los Lossoth
+03-refugio-de-hielo.png · Refugio de hielo

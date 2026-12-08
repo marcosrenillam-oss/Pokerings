@@ -1,0 +1,9 @@
+TIERRA MEDIA · MAPAS Y ZOOMS COMPLETOS
+
+W arriba, A izquierda, S abajo y D derecha. Las vistas son recursos gráficos para el motor.
+
+Rhûn y el mar de Rhûn · 9 vistas exteriores · 3 interiores
+Accesos previstos: Rhovanion · Mar de Rhûn · Caravanas del Este
+
+Cercano Harad y Umbar · 9 vistas exteriores · 3 interiores
+Accesos previstos: Gondor · Camino de Harad · Umbar

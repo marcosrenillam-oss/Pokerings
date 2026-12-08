@@ -1,0 +1,723 @@
+{
+"anduin-interior-1": {
+"json": "escenas/anduin/anduin-interior-1.json",
+"zona": "anduin",
+"tipo": "interior",
+"nombre": "Refugio del sitial de la vista",
+"verificada": false
+},
+"anduin-interior-2": {
+"json": "escenas/anduin/anduin-interior-2.json",
+"zona": "anduin",
+"tipo": "interior",
+"nombre": "Puesto fluvial",
+"verificada": false
+},
+"anduin-interior-3": {
+"json": "escenas/anduin/anduin-interior-3.json",
+"zona": "anduin",
+"tipo": "interior",
+"nombre": "Cueva de emyn muil",
+"verificada": false
+},
+"angmar-forodwaith-interior-1": {
+"json": "escenas/angmar-forodwaith/angmar-forodwaith-interior-1.json",
+"zona": "angmar-forodwaith",
+"tipo": "interior",
+"nombre": "Trono de carn dum",
+"verificada": false
+},
+"angmar-forodwaith-interior-2": {
+"json": "escenas/angmar-forodwaith/angmar-forodwaith-interior-2.json",
+"zona": "angmar-forodwaith",
+"tipo": "interior",
+"nombre": "Vivienda de los lossoth",
+"verificada": false
+},
+"angmar-forodwaith-interior-3": {
+"json": "escenas/angmar-forodwaith/angmar-forodwaith-interior-3.json",
+"zona": "angmar-forodwaith",
+"tipo": "interior",
+"nombre": "Refugio de hielo",
+"verificada": false
+},
+"arnor-interior-1": {
+"json": "escenas/arnor/arnor-interior-1.json",
+"zona": "arnor",
+"tipo": "interior",
+"nombre": "Galeria de annuminas",
+"verificada": false
+},
+"arnor-interior-2": {
+"json": "escenas/arnor/arnor-interior-2.json",
+"zona": "arnor",
+"tipo": "interior",
+"nombre": "Torre de fornost",
+"verificada": false
+},
+"arnor-interior-3": {
+"json": "escenas/arnor/arnor-interior-3.json",
+"zona": "arnor",
+"tipo": "interior",
+"nombre": "Refugio de montaraces",
+"verificada": false
+},
+"bosque-negro-interior-1": {
+"json": "escenas/bosque-negro/bosque-negro-interior-1.json",
+"zona": "bosque-negro",
+"tipo": "interior",
+"nombre": "Salon de thranduil",
+"verificada": false
+},
+"bosque-negro-interior-2": {
+"json": "escenas/bosque-negro/bosque-negro-interior-2.json",
+"zona": "bosque-negro",
+"tipo": "interior",
+"nombre": "Bodega de los barriles",
+"verificada": false
+},
+"bosque-negro-interior-3": {
+"json": "escenas/bosque-negro/bosque-negro-interior-3.json",
+"zona": "bosque-negro",
+"tipo": "interior",
+"nombre": "Guarida del bosque",
+"verificada": false
+},
+"bosque-negro-interior-4": {
+"json": "escenas/bosque-negro/bosque-negro-interior-4.json",
+"zona": "bosque-negro",
+"tipo": "interior",
+"nombre": "Cuerpo de guardia del reino del bosque",
+"verificada": false
+},
+"bree-amon-sul-interior-1": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-1.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Sala del poney pisador",
+"verificada": false
+},
+"bree-amon-sul-interior-2": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-2.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Habitaciones de la posada",
+"verificada": false
+},
+"bree-amon-sul-interior-3": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-3.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Vivienda de bree",
+"verificada": false
+},
+"bree-amon-sul-interior-4": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-4.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Refugio de amon sul",
+"verificada": false
+},
+"bree-amon-sul-interior-5": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-5.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Casa del porton oeste",
+"verificada": false
+},
+"bree-amon-sul-interior-6": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-6.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Casa del camino del norte",
+"verificada": false
+},
+"bree-amon-sul-interior-7": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-7.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Casa junto a la plaza",
+"verificada": false
+},
+"bree-amon-sul-interior-8": {
+"json": "escenas/bree-amon-sul/bree-amon-sul-interior-8.json",
+"zona": "bree-amon-sul",
+"tipo": "interior",
+"nombre": "Casa junto al puente",
+"verificada": false
+},
+"erebor-esgaroth-interior-1": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-1.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Tesoro de erebor",
+"verificada": false
+},
+"erebor-esgaroth-interior-2": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-2.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Casa del gobernador de esgaroth",
+"verificada": false
+},
+"erebor-esgaroth-interior-3": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-3.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Casa gremial de valle",
+"verificada": false
+},
+"erebor-esgaroth-interior-4": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-4.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Forja de erebor",
+"verificada": false
+},
+"erebor-esgaroth-interior-5": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-5.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Casa de valle",
+"verificada": false
+},
+"erebor-esgaroth-interior-6": {
+"json": "escenas/erebor-esgaroth/erebor-esgaroth-interior-6.json",
+"zona": "erebor-esgaroth",
+"tipo": "interior",
+"nombre": "Almacen de esgaroth",
+"verificada": false
+},
+"eriador-este-interior-1": {
+"json": "escenas/eriador-este/eriador-este-interior-1.json",
+"zona": "eriador-este",
+"tipo": "interior",
+"nombre": "Refugio de montaraces",
+"verificada": false
+},
+"eriador-este-interior-2": {
+"json": "escenas/eriador-este/eriador-este-interior-2.json",
+"zona": "eriador-este",
+"tipo": "interior",
+"nombre": "Forja de eregion",
+"verificada": false
+},
+"eriador-este-interior-3": {
+"json": "escenas/eriador-este/eriador-este-interior-3.json",
+"zona": "eriador-este",
+"tipo": "interior",
+"nombre": "Puesto del camino",
+"verificada": false
+},
+"eriador-este-interior-4": {
+"json": "escenas/eriador-este/eriador-este-interior-4.json",
+"zona": "eriador-este",
+"tipo": "interior",
+"nombre": "Puesto del ultimo puente",
+"verificada": false
+},
+"gondor-sur-interior-1": {
+"json": "escenas/gondor-sur/gondor-sur-interior-1.json",
+"zona": "gondor-sur",
+"tipo": "interior",
+"nombre": "Guarnicion de osgiliath",
+"verificada": false
+},
+"gondor-sur-interior-2": {
+"json": "escenas/gondor-sur/gondor-sur-interior-2.json",
+"zona": "gondor-sur",
+"tipo": "interior",
+"nombre": "Capitania de pelargir",
+"verificada": false
+},
+"gondor-sur-interior-3": {
+"json": "escenas/gondor-sur/gondor-sur-interior-3.json",
+"zona": "gondor-sur",
+"tipo": "interior",
+"nombre": "Cripta de erech",
+"verificada": false
+},
+"harad-umbar-interior-1": {
+"json": "escenas/harad-umbar/harad-umbar-interior-1.json",
+"zona": "harad-umbar",
+"tipo": "interior",
+"nombre": "Corte del harad",
+"verificada": false
+},
+"harad-umbar-interior-2": {
+"json": "escenas/harad-umbar/harad-umbar-interior-2.json",
+"zona": "harad-umbar",
+"tipo": "interior",
+"nombre": "Establo de mumakil",
+"verificada": false
+},
+"harad-umbar-interior-3": {
+"json": "escenas/harad-umbar/harad-umbar-interior-3.json",
+"zona": "harad-umbar",
+"tipo": "interior",
+"nombre": "Camara de cartas de umbar",
+"verificada": false
+},
+"hobbiton-interior-1": {
+"json": "escenas/hobbiton/hobbiton-interior-1.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Bolsón Cerrado",
+"verificada": false
+},
+"hobbiton-interior-10": {
+"json": "escenas/hobbiton/hobbiton-interior-10.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa del jardín",
+"verificada": false
+},
+"hobbiton-interior-11": {
+"json": "escenas/hobbiton/hobbiton-interior-11.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa crema del puente",
+"verificada": false
+},
+"hobbiton-interior-12": {
+"json": "escenas/hobbiton/hobbiton-interior-12.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa azul del canal",
+"verificada": false
+},
+"hobbiton-interior-13": {
+"json": "escenas/hobbiton/hobbiton-interior-13.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa del huerto",
+"verificada": false
+},
+"hobbiton-interior-14": {
+"json": "escenas/hobbiton/hobbiton-interior-14.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa dorada de la ribera",
+"verificada": false
+},
+"hobbiton-interior-15": {
+"json": "escenas/hobbiton/hobbiton-interior-15.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa ámbar del vado",
+"verificada": false
+},
+"hobbiton-interior-16": {
+"json": "escenas/hobbiton/hobbiton-interior-16.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Almacén de la ribera",
+"verificada": false
+},
+"hobbiton-interior-17": {
+"json": "escenas/hobbiton/hobbiton-interior-17.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Molino de agua",
+"verificada": false
+},
+"hobbiton-interior-18": {
+"json": "escenas/hobbiton/hobbiton-interior-18.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Taberna del Dragón Verde",
+"verificada": false
+},
+"hobbiton-interior-2": {
+"json": "escenas/hobbiton/hobbiton-interior-2.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa verde del noroeste",
+"verificada": false
+},
+"hobbiton-interior-3": {
+"json": "escenas/hobbiton/hobbiton-interior-3.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa turquesa del norte",
+"verificada": false
+},
+"hobbiton-interior-4": {
+"json": "escenas/hobbiton/hobbiton-interior-4.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa dorada del norte",
+"verificada": false
+},
+"hobbiton-interior-5": {
+"json": "escenas/hobbiton/hobbiton-interior-5.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa ocre del norte",
+"verificada": false
+},
+"hobbiton-interior-6": {
+"json": "escenas/hobbiton/hobbiton-interior-6.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa azul del noreste",
+"verificada": false
+},
+"hobbiton-interior-7": {
+"json": "escenas/hobbiton/hobbiton-interior-7.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa roja del noreste",
+"verificada": false
+},
+"hobbiton-interior-8": {
+"json": "escenas/hobbiton/hobbiton-interior-8.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa roja del Árbol",
+"verificada": false
+},
+"hobbiton-interior-9": {
+"json": "escenas/hobbiton/hobbiton-interior-9.json",
+"zona": "hobbiton",
+"tipo": "interior",
+"nombre": "Casa azul del Árbol",
+"verificada": false
+},
+"hobbiton": {
+"json": "escenas/hobbiton/hobbiton.json",
+"zona": "hobbiton",
+"tipo": "exterior",
+"nombre": "Hobbiton",
+"verificada": true
+},
+"isengard-fangorn-interior-1": {
+"json": "escenas/isengard-fangorn/isengard-fangorn-interior-1.json",
+"zona": "isengard-fangorn",
+"tipo": "interior",
+"nombre": "Camara de saruman",
+"verificada": false
+},
+"isengard-fangorn-interior-2": {
+"json": "escenas/isengard-fangorn/isengard-fangorn-interior-2.json",
+"zona": "isengard-fangorn",
+"tipo": "interior",
+"nombre": "Forja de isengard",
+"verificada": false
+},
+"isengard-fangorn-interior-3": {
+"json": "escenas/isengard-fangorn/isengard-fangorn-interior-3.json",
+"zona": "isengard-fangorn",
+"tipo": "interior",
+"nombre": "Claro de las raices",
+"verificada": false
+},
+"lindon-interior-1": {
+"json": "escenas/lindon/lindon-interior-1.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Camara de cirdan",
+"verificada": false
+},
+"lindon-interior-2": {
+"json": "escenas/lindon/lindon-interior-2.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Santuario del puerto blanco",
+"verificada": false
+},
+"lindon-interior-3": {
+"json": "escenas/lindon/lindon-interior-3.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Taller naval",
+"verificada": false
+},
+"lindon-interior-4": {
+"json": "escenas/lindon/lindon-interior-4.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Aduana de forlond",
+"verificada": false
+},
+"lindon-interior-5": {
+"json": "escenas/lindon/lindon-interior-5.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Almacen de harlond",
+"verificada": false
+},
+"lindon-interior-6": {
+"json": "escenas/lindon/lindon-interior-6.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Faro de mithlond",
+"verificada": false
+},
+"lindon-interior-7": {
+"json": "escenas/lindon/lindon-interior-7.json",
+"zona": "lindon",
+"tipo": "interior",
+"nombre": "Camarote del navio cisne",
+"verificada": false
+},
+"lothlorien-interior-1": {
+"json": "escenas/lothlorien/lothlorien-interior-1.json",
+"zona": "lothlorien",
+"tipo": "interior",
+"nombre": "Corte de galadriel y celeborn",
+"verificada": false
+},
+"lothlorien-interior-2": {
+"json": "escenas/lothlorien/lothlorien-interior-2.json",
+"zona": "lothlorien",
+"tipo": "interior",
+"nombre": "Aposentos en el mallorn",
+"verificada": false
+},
+"lothlorien-interior-3": {
+"json": "escenas/lothlorien/lothlorien-interior-3.json",
+"zona": "lothlorien",
+"tipo": "interior",
+"nombre": "Embarcadero galadhrim",
+"verificada": false
+},
+"minas-tirith-interior-1": {
+"json": "escenas/minas-tirith/minas-tirith-interior-1.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Salon del trono",
+"verificada": false
+},
+"minas-tirith-interior-2": {
+"json": "escenas/minas-tirith/minas-tirith-interior-2.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Casas de curacion",
+"verificada": false
+},
+"minas-tirith-interior-3": {
+"json": "escenas/minas-tirith/minas-tirith-interior-3.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Archivo real",
+"verificada": false
+},
+"minas-tirith-interior-4": {
+"json": "escenas/minas-tirith/minas-tirith-interior-4.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Cuerpo de guardia de la gran puerta",
+"verificada": false
+},
+"minas-tirith-interior-5": {
+"json": "escenas/minas-tirith/minas-tirith-interior-5.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Vivienda de minas tirith",
+"verificada": false
+},
+"minas-tirith-interior-6": {
+"json": "escenas/minas-tirith/minas-tirith-interior-6.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Torre del senescal",
+"verificada": false
+},
+"minas-tirith-interior-7": {
+"json": "escenas/minas-tirith/minas-tirith-interior-7.json",
+"zona": "minas-tirith",
+"tipo": "interior",
+"nombre": "Sala de rath dinen",
+"verificada": false
+},
+"moria-caradhras-interior-1": {
+"json": "escenas/moria-caradhras/moria-caradhras-interior-1.json",
+"zona": "moria-caradhras",
+"tipo": "interior",
+"nombre": "Camara de mazarbul",
+"verificada": false
+},
+"moria-caradhras-interior-2": {
+"json": "escenas/moria-caradhras/moria-caradhras-interior-2.json",
+"zona": "moria-caradhras",
+"tipo": "interior",
+"nombre": "Gran forja",
+"verificada": false
+},
+"moria-caradhras-interior-3": {
+"json": "escenas/moria-caradhras/moria-caradhras-interior-3.json",
+"zona": "moria-caradhras",
+"tipo": "interior",
+"nombre": "Guardia de la puerta este",
+"verificada": false
+},
+"moria-caradhras-interior-4": {
+"json": "escenas/moria-caradhras/moria-caradhras-interior-4.json",
+"zona": "moria-caradhras",
+"tipo": "interior",
+"nombre": "Refugio de caradhras",
+"verificada": false
+},
+"moria-caradhras-interior-5": {
+"json": "escenas/moria-caradhras/moria-caradhras-interior-5.json",
+"zona": "moria-caradhras",
+"tipo": "interior",
+"nombre": "Entrada oeste de moria",
+"verificada": false
+},
+"oeste-comarca-interior-1": {
+"json": "escenas/oeste-comarca/oeste-comarca-interior-1.json",
+"zona": "oeste-comarca",
+"tipo": "interior",
+"nombre": "Casa de tom bombadil",
+"verificada": false
+},
+"oeste-comarca-interior-2": {
+"json": "escenas/oeste-comarca/oeste-comarca-interior-2.json",
+"zona": "oeste-comarca",
+"tipo": "interior",
+"nombre": "Camara del tumulo",
+"verificada": false
+},
+"oeste-comarca-interior-3": {
+"json": "escenas/oeste-comarca/oeste-comarca-interior-3.json",
+"zona": "oeste-comarca",
+"tipo": "interior",
+"nombre": "Refugio del barquero",
+"verificada": false
+},
+"rhun-interior-1": {
+"json": "escenas/rhun/rhun-interior-1.json",
+"zona": "rhun",
+"tipo": "interior",
+"nombre": "Salon del jefe de rhun",
+"verificada": false
+},
+"rhun-interior-2": {
+"json": "escenas/rhun/rhun-interior-2.json",
+"zona": "rhun",
+"tipo": "interior",
+"nombre": "Caravasar y bazar",
+"verificada": false
+},
+"rhun-interior-3": {
+"json": "escenas/rhun/rhun-interior-3.json",
+"zona": "rhun",
+"tipo": "interior",
+"nombre": "Almacen del muelle",
+"verificada": false
+},
+"rivendel-bruinen-interior-1": {
+"json": "escenas/rivendel-bruinen/rivendel-bruinen-interior-1.json",
+"zona": "rivendel-bruinen",
+"tipo": "interior",
+"nombre": "Biblioteca de elrond",
+"verificada": false
+},
+"rivendel-bruinen-interior-2": {
+"json": "escenas/rivendel-bruinen/rivendel-bruinen-interior-2.json",
+"zona": "rivendel-bruinen",
+"tipo": "interior",
+"nombre": "Salon del fuego",
+"verificada": false
+},
+"rivendel-bruinen-interior-3": {
+"json": "escenas/rivendel-bruinen/rivendel-bruinen-interior-3.json",
+"zona": "rivendel-bruinen",
+"tipo": "interior",
+"nombre": "Aposentos elficos",
+"verificada": false
+},
+"rohan-interior-1": {
+"json": "escenas/rohan/rohan-interior-1.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Meduseld",
+"verificada": false
+},
+"rohan-interior-2": {
+"json": "escenas/rohan/rohan-interior-2.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Guarnicion de cuernavilla",
+"verificada": false
+},
+"rohan-interior-3": {
+"json": "escenas/rohan/rohan-interior-3.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Cavernas de aglarond",
+"verificada": false
+},
+"rohan-interior-4": {
+"json": "escenas/rohan/rohan-interior-4.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Establos de edoras",
+"verificada": false
+},
+"rohan-interior-5": {
+"json": "escenas/rohan/rohan-interior-5.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Cuerpo de guardia de edoras",
+"verificada": false
+},
+"rohan-interior-6": {
+"json": "escenas/rohan/rohan-interior-6.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Despensa del abismo de helm",
+"verificada": false
+},
+"rohan-interior-7": {
+"json": "escenas/rohan/rohan-interior-7.json",
+"zona": "rohan",
+"tipo": "interior",
+"nombre": "Refugio de aglarond",
+"verificada": false
+},
+"sendero-muertos-interior-1": {
+"json": "escenas/sendero-muertos/sendero-muertos-interior-1.json",
+"zona": "sendero-muertos",
+"tipo": "interior",
+"nombre": "Refugio del sagrario",
+"verificada": false
+},
+"sendero-muertos-interior-2": {
+"json": "escenas/sendero-muertos/sendero-muertos-interior-2.json",
+"zona": "sendero-muertos",
+"tipo": "interior",
+"nombre": "Umbral de los muertos",
+"verificada": false
+},
+"sendero-muertos-interior-3": {
+"json": "escenas/sendero-muertos/sendero-muertos-interior-3.json",
+"zona": "sendero-muertos",
+"tipo": "interior",
+"nombre": "Caverna de los muertos",
+"verificada": false
+},
+"valle-anduin-norte-interior-1": {
+"json": "escenas/valle-anduin-norte/valle-anduin-norte-interior-1.json",
+"zona": "valle-anduin-norte",
+"tipo": "interior",
+"nombre": "Salon de beorn",
+"verificada": false
+},
+"valle-anduin-norte-interior-2": {
+"json": "escenas/valle-anduin-norte/valle-anduin-norte-interior-2.json",
+"zona": "valle-anduin-norte",
+"tipo": "interior",
+"nombre": "Refugio del vado",
+"verificada": false
+},
+"valle-anduin-norte-interior-3": {
+"json": "escenas/valle-anduin-norte/valle-anduin-norte-interior-3.json",
+"zona": "valle-anduin-norte",
+"tipo": "interior",
+"nombre": "Puesto de dol guldur",
+"verificada": false
+}
+}

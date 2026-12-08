@@ -1,0 +1,19 @@
+﻿id,edificio,sector,acceso_exterior,referencia_x_px,referencia_y_px,imagen
+01,Bolsón Cerrado,Norte,"Casa principal, puerta verde en la colina",442,119,interiores/01-bolson-cerrado.png
+02,Casa verde del noroeste,Norte,Puerta verde en el extremo noroeste,125,201,interiores/02-casa-verde-noroeste.png
+03,Casa turquesa del norte,Norte,Puerta turquesa debajo de la verde,97,348,interiores/03-casa-turquesa-norte.png
+04,Casa dorada del norte,Norte,Puerta dorada al oeste del camino central,300,278,interiores/04-casa-dorada-norte.png
+05,Casa ocre del norte,Norte,Puerta ocre al este del camino central,522,284,interiores/05-casa-ocre-norte.png
+06,Casa azul del noreste,Norte,Puerta azul entre la ocre y la roja,683,282,interiores/06-casa-azul-noreste.png
+07,Casa roja del noreste,Norte,Puerta roja al este de la azul,806,281,interiores/07-casa-roja-noreste.png
+08,Casa roja del Árbol,Centro,Primera casa al oeste del Árbol de la Fiesta,149,736,interiores/08-casa-roja-del-arbol.png
+09,Casa azul del Árbol,Centro,Casa azul al oeste del Árbol de la Fiesta,113,875,interiores/09-casa-azul-del-arbol.png
+10,Casa del jardín,Centro,"Puerta turquesa bajo la azul, junto a los cultivos",139,1021,interiores/10-casa-del-jardin.png
+11,Casa crema del puente,Centro,Puerta crema junto al puente del noreste,667,729,interiores/11-casa-crema-del-puente.png
+12,Casa azul del canal,Sur,Puerta azul en la orilla alta del canal oeste,239,1328,interiores/12-casa-azul-del-canal.png
+13,Casa del huerto,Sur,Puerta azul junto al huerto del suroeste,205,1536,interiores/13-casa-del-huerto.png
+14,Casa dorada de la ribera,Sur,Puerta dorada a la derecha del almacén,665,1391,interiores/14-casa-dorada-de-la-ribera.png
+15,Casa ámbar del vado,Sur,Casa de puerta ámbar al sur del vado,381,1720,interiores/15-casa-ambar-del-vado.png
+16,Almacén de la ribera,Sur,Puerta marrón adosada a la casa dorada,534,1396,interiores/16-almacen.png
+17,Molino de agua,Centro,Entrada de piedra al final del puente del molino,699,972,interiores/17-molino.png
+18,Taberna del Dragón Verde,Sur,Edificio de madera junto al acceso oeste,177,1662,interiores/18-dragon-verde.png

@@ -1,0 +1,16 @@
+RUTAS EXTERIORES DE MORDOR
+Revisión con espacios abiertos y movimiento cardinal
+
+Dagorlad y Ciénagas: sendero elevado ortogonal en el humedal, llanura sin
+calzada central, hitos de salida hacia la Puerta Negra e Ithilien.
+Ithilien: senderos ortogonales bajo el bosque y claro abierto alrededor
+del Rey Caído. La estatua ocupa el centro y se rodea por cualquiera de los lados.
+Gorgoroth occidental: terreno de ceniza abierto y campamento, con pavimento
+en el paso estrecho de Isenmouthe y en los umbrales de enlace.
+Morannon a Barad-dûr y Minas Morgul a Cirith Ungol: fondos de enlace de la
+revisión rectilínea, incluidos para mantener el circuito exterior completo.
+
+El JSON señala los puntos aproximados de transición. El motor deberá aplicar
+colisiones de obstáculos y limitar el desplazamiento a arriba, abajo, izquierda
+y derecha. El suelo abierto está dibujado para admitir desplazamiento libre
+en esas cuatro direcciones.

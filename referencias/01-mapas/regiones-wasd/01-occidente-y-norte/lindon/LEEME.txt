@@ -1,0 +1,13 @@
+Lindon y Puertos Grises
+
+Exterior: 9 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-camara-de-cirdan.png · Cámara de Círdan
+02-santuario-del-puerto-blanco.png · Santuario del Puerto Blanco
+03-taller-naval.png · Taller naval
+04-aduana-de-forlond.png · Aduana de Forlond
+05-almacen-de-harlond.png · Almacén de Harlond
+06-faro-de-mithlond.png · Faro de Mithlond
+07-camarote-del-navio-cisne.png · Camarote del navío cisne

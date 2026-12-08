@@ -1,0 +1,11 @@
+Moria y Caradhras
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-camara-de-mazarbul.png · Cámara de Mazarbul
+02-gran-forja.png · Gran Forja
+03-guardia-de-la-puerta-este.png · Guardia de la Puerta Este
+04-refugio-de-caradhras.png · Refugio de Caradhras
+05-entrada-oeste-de-moria.png · Entrada oeste de Moria

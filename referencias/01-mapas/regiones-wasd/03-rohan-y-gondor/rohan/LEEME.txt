@@ -1,0 +1,13 @@
+Rohan, Edoras y Abismo de Helm
+
+Exterior: 6 encuadres consecutivos de 544 × 408, con solape y cobertura del fondo entero.
+La lámina 03 conserva las escenas de ejemplo con el hobbit. Los recortes exteriores de cobertura son limpios.
+Cada interior tiene su PNG limpio y su vista 4:3 con el hobbit.
+
+01-meduseld.png · Meduseld
+02-guarnicion-de-cuernavilla.png · Guarnición de Cuernavilla
+03-cavernas-de-aglarond.png · Cavernas de Aglarond
+04-establos-de-edoras.png · Establos de Edoras
+05-cuerpo-de-guardia-de-edoras.png · Cuerpo de guardia de Edoras
+06-despensa-del-abismo-de-helm.png · Despensa del Abismo de Helm
+07-refugio-de-aglarond.png · Refugio de Aglarond
