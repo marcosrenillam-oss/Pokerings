@@ -185,3 +185,46 @@ def redimensionar(data, w, h):
     struct.pack_into('<I', out, t + 0x38, pal_data)                   # paleta
     struct.pack_into('<I', out, 0x08, len(out))                       # tamaño del archivo
     return bytes(out)
+
+
+def crear(texturas, paletas):
+    """BTX0 nuevo. texturas: [(nombre, fmt, w, h, c0, bytes)], paletas: [(nombre, bytes BGR555)].
+    Disposición igual a la de los tilesets del juego: cabecera, dicc. de texturas, dicc. de paletas,
+    píxeles, paletas."""
+    from nitro import dict_bytes
+    sbits = {8: 0, 16: 1, 32: 2, 64: 3, 128: 4, 256: 5, 512: 6, 1024: 7}
+    tex = b''
+    ent_t = []
+    vistos = {}
+    for nombre, fmt, w, h, c0, raw in texturas:
+        assert len(raw) == w * h * FMT_BPP[fmt] // 8
+        param = (sbits[w] << 4) | (sbits[h] << 7) | (fmt << 10) | (c0 << 13)
+        if raw not in vistos:                       # bloques idénticos se comparten, como en el juego
+            vistos[raw] = len(tex)
+            tex += raw
+            tex += b'\0' * (-len(tex) % 8)
+        ent_t.append(struct.pack('<HHI', vistos[raw] >> 3, param, 0x80000000 | (h << 11) | w))
+    pal = b''
+    ent_p = []
+    vistos = {}
+    for p in paletas:
+        nombre, raw = p[0], p[1]
+        flag = p[2] if len(p) > 2 else 0          # 1 = paleta de 4 colores (texturas de formato 2)
+        if raw not in vistos:
+            vistos[raw] = len(pal)
+            pal += raw
+            pal += b'\0' * (-len(pal) % 8)
+        ent_p.append(struct.pack('<HH', vistos[raw] >> 3, flag))
+    dt = dict_bytes([x[0] for x in texturas], ent_t, 8)
+    dp = dict_bytes([x[0] for x in paletas], ent_p, 4)
+    tex_info = 0x3C
+    pal_info = tex_info + len(dt)
+    tex_data = pal_info + len(dp)
+    pal_data = tex_data + len(tex)
+    size = pal_data + len(pal)
+    h = (b'TEX0' + struct.pack('<IIHHIIIHHIIIIHHII', size, 0, len(tex) >> 3, tex_info, 0, tex_data, 0, 0,
+                                tex_info, 0, pal_data, pal_data, 0, len(pal) >> 3, 0x8000 if any(len(p) > 2 and p[2] for p in paletas) else 0,
+                                pal_info, pal_data))
+    assert len(h) == 0x3C
+    tex0 = h + dt + dp + tex + pal
+    return b'BTX0' + struct.pack('<HHIHH', 0xFEFF, 1, 0x14 + len(tex0), 0x10, 1) + struct.pack('<I', 0x14) + tex0
