@@ -5,3 +5,11 @@ __pycache__
 *.pyc
 .DS_Store
 test-results
+# ROMs y derivados: nunca al repositorio
+*.nds
+*.sav
+*.dsv
+rom/base/
+rom/build/
+rom/work/
+rom/capturas/
