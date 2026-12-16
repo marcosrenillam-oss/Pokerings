@@ -70,6 +70,17 @@ instalación `npm ci`, construcción `npm run build`, salida `dist`, y `no-cache
 - Con la CLI: `npx vercel deploy --prod` desde la raíz.
 - En otro alojamiento: subir el contenido de `dist/` tal cual, en la raíz o en una subcarpeta.
 
+### Estado de la publicación
+
+- URL pública: https://cronicas-tierra-media-mrm24.vercel.app/ (proyecto Vercel `cronicas-tierra-media`,
+  despliegue de producción desde la rama `claude/stoic-hopper-0fpel7`, protección de acceso desactivada).
+- Comprobado sin sesión: `/`, `recursos.json`, `sw.js`, el manifiesto web y los iconos responden 200;
+  `sw.js` se sirve con `no-cache`.
+- Prueba automatizada contra la URL de producción (Chromium): descarga completa de 446 archivos (11,5 MB) →
+  «Listo para jugar sin conexión» → sin conexión → cerrar y reabrir → continuar → interior de Hobbiton →
+  Rivendel, Morannon, Barad-dûr (planta 2) y Minas Morgul sin visitar → guardar → reabrir sin conexión en
+  Rivendel. Sin errores de consola.
+
 ## Pruebas manuales recomendadas
 
 1. Portada → «Descargar juego completo…» → esperar a «Listo para jugar sin conexión».
