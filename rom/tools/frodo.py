@@ -5,10 +5,11 @@ direcciones sur, oeste, este, norte; 4 poses por dirección: reposo, paso A, rep
 Destino: BTX0 del protagonista (archivo 69 «hero» y 70 «heroine»): 32 texturas de 32x32 en 16 colores.
   0-3 norte · 4-7 sur · 8-11 oeste · 12-15 este (andar)   16-31 mismo orden (correr)
 Dos modos (variable FRODO_MODO):
-  original (por defecto): los píxeles del kit tal cual, a escala 1:1 (27x38 px). Como no caben en 32x32,
+  hgss (por defecto, el aprobado): redibujado a la altura del Eco original (23 px, pies en la fila 29),
+    con paso al estilo de HGSS.
+  original: los píxeles del kit tal cual, a escala 1:1 (27x38 px). Como no caben en 32x32,
     el protagonista pasa a texturas de 64x64 (pies en la fila 61, como los Pokémon acompañantes) y a cartel
     de 64x64 en la tabla de gráficos del overlay 1. Solo se reducen los colores a los 15 que admite la DS.
-  hgss: redibujado a la altura del Eco original (23 px, pies en la fila 29), con paso al estilo de HGSS.
 La cámara y el zoom no se tocan en ninguno de los dos.
 """
 import json
@@ -151,7 +152,7 @@ def aplicar_btx(data, frames_idx, pal, lado=32):
     return bytes(b.d)
 
 
-MODO = os.environ.get('FRODO_MODO', 'original')
+MODO = os.environ.get('FRODO_MODO', 'hgss')
 
 
 def datos(modo=None):
