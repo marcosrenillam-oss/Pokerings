@@ -4,8 +4,12 @@ Fuente: referencias/03-kit-jugable/arte/marcha.png, fila «14-1-frodo» (celdas 
 direcciones sur, oeste, este, norte; 4 poses por dirección: reposo, paso A, reposo, paso B).
 Destino: BTX0 del protagonista (archivo 69 «hero» y 70 «heroine»): 32 texturas de 32x32 en 16 colores.
   0-3 norte · 4-7 sur · 8-11 oeste · 12-15 este (andar)   16-31 mismo orden (correr)
-Se conserva la escala del motor: la figura mide lo mismo que el protagonista original (23 px de alto,
-pies en la fila 29) y la cámara no se toca.
+Dos modos (variable FRODO_MODO):
+  original (por defecto): los píxeles del kit tal cual, a escala 1:1 (27x38 px). Como no caben en 32x32,
+    el protagonista pasa a texturas de 64x64 (pies en la fila 61, como los Pokémon acompañantes) y a cartel
+    de 64x64 en la tabla de gráficos del overlay 1. Solo se reducen los colores a los 15 que admite la DS.
+  hgss: redibujado a la altura del Eco original (23 px, pies en la fila 29), con paso al estilo de HGSS.
+La cámara y el zoom no se tocan en ninguno de los dos.
 """
 import json
 import os
@@ -16,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from btx import BTX  # noqa: E402
+from btx import BTX, redimensionar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ARTE = os.path.join(ROOT, 'referencias', '03-kit-jugable', 'arte')
@@ -109,31 +113,95 @@ def paso(reposo, lado):
     return f
 
 
-def aplicar_btx(data, frames_idx, pal):
+def original_1a1(personaje=PERSONAJE):
+    """Las 16 poses del kit sin reescalar: cada celda de 80 px (ancla 40,70) se recorta a 64x64 de modo que
+    el apoyo cae en (32, 61). Solo se cambian los colores al más parecido de una paleta de 15 (Lab)."""
+    from pixelart import _lab, paleta
+    meta = json.load(open(os.path.join(ARTE, 'marcha.json')))
+    atlas = Image.open(os.path.join(ARTE, 'marcha.png')).convert('RGBA')
+    fila, cel = meta['filas'][personaje], meta['celda']
+    ax, ay = meta['ancla']
+    x0, y0 = ax - 32, ay - 1 - 61               # la fila de los pies (ancla-1) va a la 61
+    celdas = {}
+    for d, di in DIR_SRC.items():
+        celdas[d] = [np.array(atlas.crop(((di * 4 + k) * cel + x0, fila * cel + y0,
+                                          (di * 4 + k) * cel + x0 + 64, fila * cel + y0 + 64))) for k in range(4)]
+    orden = [c for d in DIR_HGSS for c in celdas[d]]
+    px = np.concatenate([c[:, :, :3][c[:, :, 3] > 128] for c in orden])
+    P = paleta(px, 15)
+    LP = _lab(P)
+    frames = []
+    for c in orden:
+        rgb = c[:, :, :3].reshape(-1, 3)
+        ix = ((_lab(rgb)[:, None] - LP[None]) ** 2).sum(-1).argmin(1) + 1
+        ix[c[:, :, 3].reshape(-1) <= 128] = 0
+        frames.append(ix.tolist())
+    pal = [(255, 0, 255)] + [tuple(int(v) for v in c) for c in P]
+    pal += [(0, 0, 0)] * (16 - len(pal))
+    return pal, frames + frames
+
+
+def aplicar_btx(data, frames_idx, pal, lado=32):
     b = BTX(data)
     order = sorted(range(len(b.textures)), key=lambda k: int(b.textures[k]['name'].rsplit('.', 1)[1]))
-    assert len(order) == 32 and all(b.textures[k]['w'] == 32 and b.textures[k]['fmt'] == 3 for k in order)
+    assert len(order) == 32 and all(b.textures[k]['w'] == lado and b.textures[k]['fmt'] == 3 for k in order)
     for j, k in enumerate(order):
         b.set_indices(k, frames_idx[j])
     b.set_palette(0, pal)
     return bytes(b.d)
 
 
-def apply(rom):
-    pal, idx = cuantizar(fotogramas())
+MODO = os.environ.get('FRODO_MODO', 'original')
+
+
+def datos(modo=None):
+    modo = modo or MODO
+    if modo == 'original':
+        return 64, *original_1a1()
+    return 32, *cuantizar(fotogramas())
+
+
+def apply(rom, modo=None):
+    lado, pal, idx = datos(modo)
+    import owtable
     narc = ndspy.narc.NARC(rom.getFileByName('a/0/8/1'))
+    if lado == 64:
+        # La clase 7 (rutina y animaciones del protagonista) pasa a cartel de 64x64. Todos los archivos de
+        # esa clase (andar, bici, surf, etc.) se pasan a 64x64; los que aún no son Frodo conservan su
+        # dibujo de 32x32 centrado y con los pies en la misma fila (29 -> 61).
+        for f in owtable.archivos_de_clase(rom, CLASE_PROTA):
+            if f in ARCHIVOS:
+                continue
+            narc.files[f] = incrustar_64(narc.files[f])
+        owtable.poner_cartel(rom, CLASE_PROTA, 0x0A)
     for f in ARCHIVOS:
-        narc.files[f] = aplicar_btx(narc.files[f], idx, pal)
+        base = narc.files[f] if lado == 32 else redimensionar(narc.files[f], lado, lado)
+        narc.files[f] = aplicar_btx(base, idx, pal, lado)
     rom.setFileByName('a/0/8/1', narc.save())
 
 
-def preview(path):
-    pal, idx = cuantizar(fotogramas())
-    sheet = Image.new('RGBA', (32 * 16, 64), (72, 120, 72, 255))
+CLASE_PROTA = 7
+
+
+def incrustar_64(data):
+    """Pasa un BTX de 32x32 a 64x64 con el mismo dibujo en (16, 32): pies de la fila 29 a la 61."""
+    b = BTX(data)
+    nuevo = BTX(redimensionar(data, 64, 64))
+    for i, t in enumerate(b.textures):
+        src = np.array(b.indices(i)).reshape(t['h'], t['w'])
+        dst = np.zeros((64, 64), int)
+        dst[32:32 + t['h'], 16:16 + t['w']] = src
+        nuevo.set_indices(i, dst.flatten().tolist())
+    return bytes(nuevo.d)
+
+
+def preview(path, modo=None):
+    lado, pal, idx = datos(modo)
+    sheet = Image.new('RGBA', (lado * 16, lado * 2), (72, 120, 72, 255))
     for j in range(32):
-        im = Image.new('RGBA', (32, 32))
+        im = Image.new('RGBA', (lado, lado))
         im.putdata([pal[v] + ((0,) if v == 0 else (255,)) for v in idx[j]])
-        sheet.alpha_composite(im, ((j % 16) * 32, (j // 16) * 32))
+        sheet.alpha_composite(im, ((j % 16) * lado, (j // 16) * lado))
     sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save(path)
 
 

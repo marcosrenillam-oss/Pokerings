@@ -85,23 +85,26 @@ ninguna aplicación gráfica.
 El banner dice «The Lord of the Rings / Tierra Media» y la cabecera `LOTR TIERRA`, con los CRC correctos.
 Comprobado en DeSmuME: arranca y llega a la pantalla de título.
 
-### Prueba 2: Frodo protagonista · **superada (pendiente de tu aprobación visual)**
+### Prueba 2: Frodo protagonista · **rehecha con tu sprite a escala 1:1 (pendiente de tu aprobación)**
 
-Archivo `a/0/8/1`, entradas 69 (`hero`) y 70 (`heroine`). Tienen 32 texturas de 32×32 a 16 colores; por
-número de nombre, `hero.1-4` son el norte, `5-8` el sur, `9-12` el oeste y `13-16` el este, y `17-32` repiten
-ese orden para correr.
+Primera versión (rechazada): redibujado a 23 px, la altura de Eco. Perdía el parecido con tu sprite.
 
-- **Escala del motor:** Frodo mide 23 px, como Eco, con los pies en la fila 29. La cámara y el zoom no se tocan.
-- **Este:** es el oeste reflejado, con los pasos cruzados. Así está hecho Eco en el original: `hero.13 = espejo(hero.9)`.
-- **Pasos:** siguen el patrón de Eco: el tronco sube 1 px y las piernas se alternan. Las poses de paso del arte
-  fuente apenas separan las piernas y a 23 px se perdían (Frodo «patinaba»).
-- **Paleta:** 15 colores y el transparente, calculados en Lab para que el rojo del chaleco, el verde de la capa
-  y el broche dorado no desaparezcan entre los marrones.
-- **Verificación en el emulador** con la misma partida y el mismo fotograma en la ROM base y en la modificada
-  (`intro.py`, después `emu.py`): las cuatro direcciones y la animación al andar hacia el oeste y hacia el sur.
-  Se guardan en `rom/capturas/prueba2-frodo-vs-eco.png` y `prueba2-frodo-andando.gif`.
-- **Aún es Eco** en otros estados: bici (71/72), surf y buceo (73-78), pesca (79/80), escalera (81/82) y otros.
-  Se cambiarán con la misma herramienta cuando apruebes el aspecto.
+Versión actual (`FRODO_MODO=original`, por defecto):
+- **Píxeles:** los de `marcha.png` (fila `14-1-frodo`) sin reescalar ni redibujar: 27x38 px, las 4 direcciones
+  y las 4 poses de paso de tu kit. Solo se reducen los colores a los 15 que admite la DS (paleta Lab, color
+  más cercano por píxel).
+- **64x64:** como no cabe en 32x32, el protagonista usa texturas de 64x64 con los pies en la fila 61, como
+  los Pokémon acompañantes. `btx.redimensionar` rehace el BTX0 conservando nombres y diccionarios.
+- **Clase de gráfico 7:** es la rutina y las animaciones del protagonista (tabla de 8 bytes en `0x02207338`
+  del overlay 1, indexada por los bits 10-15 de la tabla de gráficos). Ahora usa el cartel de 64x64 (byte 2 =
+  `0x0A`, el mismo de la clase 20). Los demás archivos de esa clase (estados aún sin convertir: bici, surf…)
+  se incrustan en 64x64 sin cambiar su dibujo.
+- **Verificación en el emulador:** sur, norte, oeste, este y paso hacia el oeste y hacia el sur, en
+  `rom/capturas/prueba2-frodo-vs-eco.png` y `prueba2-frodo-andando.gif`. La cámara y el zoom no cambian.
+- **Consecuencia:** Frodo mide 38 px y los personajes de HGSS 23 px. Para que el mundo sea coherente, los
+  NPC deberán convertirse igual, a 1:1 con sus sprites del kit.
+
+El modo anterior sigue disponible con `FRODO_MODO=hgss`.
 
 ### Prueba 3: Hobbiton · en curso
 

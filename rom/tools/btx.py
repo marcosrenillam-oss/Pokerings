@@ -150,3 +150,38 @@ if __name__ == '__main__':
         print(t)
     for p in b.palettes:
         print(p)
+
+
+def redimensionar(data, w, h):
+    """Rehace un BTX0 de una sola paleta con todas sus texturas a w x h (mismo formato y mismos nombres).
+
+    Conserva tal cual los diccionarios (nombres y árbol de búsqueda) y solo cambia en cada entrada el
+    tamaño y el desplazamiento; el bloque de píxeles se recrea vacío (índice 0 = transparente) y la paleta
+    se copia. Sirve para pasar el protagonista de 32x32 a 64x64 y poner el sprite del kit a escala 1:1."""
+    b = BTX(data)
+    d = b.d
+    t = b.t
+    assert d[:4] == b'BTX0' and t == 0x14
+    assert b.tex_info < b.pal_info < b.tex_data < b.pal_data, 'disposición inesperada'
+    fmt = b.textures[0]['fmt']
+    assert all(x['fmt'] == fmt for x in b.textures)
+    bpp = FMT_BPP[fmt]
+    size = w * h * bpp // 8
+    sbits = {8: 0, 16: 1, 32: 2, 64: 3, 128: 4, 256: 5, 512: 6, 1024: 7}
+    out = bytearray(d[:t + b.tex_data])            # cabeceras + diccionarios
+    _, pos = _dict(d, t + b.tex_info, 8)
+    for i, p in enumerate(pos):
+        off, param = struct.unpack_from('<HH', out, p)
+        param = (param & ~(0x3F << 4)) | (sbits[w] << 4) | (sbits[h] << 7)
+        struct.pack_into('<HHHH', out, p, (i * size) >> 3, param, w, 0x8000 | (h // 32 if h >= 32 else 0))
+    texdata = bytes(size * len(pos))
+    pal = bytes(d[t + b.pal_data:t + b.pal_data + b.pal_size])
+    pal_data = b.tex_data + len(texdata)
+    out += texdata + pal
+    struct.pack_into('<I', out, t + 0x04, len(out) - t)               # tamaño del bloque TEX0
+    struct.pack_into('<H', out, t + 0x0C, len(texdata) >> 3)          # tamaño de los píxeles
+    struct.pack_into('<I', out, t + 0x24, pal_data)                   # (comprimidas: vacío)
+    struct.pack_into('<I', out, t + 0x28, pal_data)
+    struct.pack_into('<I', out, t + 0x38, pal_data)                   # paleta
+    struct.pack_into('<I', out, 0x08, len(out))                       # tamaño del archivo
+    return bytes(out)
