@@ -52,7 +52,7 @@ def fotogramas(personaje=PERSONAJE):
     return [p for d in DIR_HGSS for p in poses[d]]
 
 
-def cuantizar(poses, n=15, luz=1.0):
+def cuantizar(poses, n=15, luz=1.0, alto=ALTO):
     """Paleta común de 15 colores (k-means) + transparente; reducción por color dominante y contorno.
 
     Devuelve (paleta, 32 fotogramas de 32x32 en índices) en el orden de HGSS."""
@@ -70,11 +70,11 @@ def cuantizar(poses, n=15, luz=1.0):
         P[j] = (r * 255, g * 255, b * 255)
     frames = []
     for c in poses:
-        w = round(c.width * ALTO / c.height)
-        ix = reduce_mode(c, (w, ALTO), P, dark=dark, w_dark=0.4)
+        w = round(c.width * alto / c.height)
+        ix = reduce_mode(c, (w, alto), P, dark=dark, w_dark=0.4)
         full = np.full((32, 32), -1)
-        ox, oy = CENTRO_X - w // 2, PIE_Y + 1 - ALTO
-        full[oy:oy + ALTO, ox:ox + w] = ix
+        ox, oy = CENTRO_X - w // 2, PIE_Y + 1 - alto
+        full[oy:oy + alto, ox:ox + w] = ix
         frames.append(full)
     # Pasos al estilo del Eco: el tronco sube 1 px y las piernas se alternan (una apoyada y estirada
     # hasta la fila 30, la otra levantada). Las poses de paso del arte fuente apenas separan las

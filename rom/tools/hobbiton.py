@@ -400,6 +400,9 @@ class Cabeceras:
         self.data[o + 1] = area
         struct.pack_into('<H', self.data, o + 4, matriz)
 
+    def poner_guiones(self, n, guiones, niveles, textos):
+        struct.pack_into('<HHH', self.data, TABLA_CAB + 24 * n + 6, guiones, niveles, textos)
+
     def guardar(self):
         self.arm9.sections[0].data = bytes(self.data)
         self.rom.arm9 = self.arm9.save(compress=False)

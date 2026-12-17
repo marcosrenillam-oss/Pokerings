@@ -1,0 +1,158 @@
+"""Personajes no jugadores de la demo de Hobbiton: sprites, guiones y textos propios.
+
+Sprites: cada personaje del kit (referencias/03-kit-jugable/arte/marcha.png) se convierte con el mismo proceso
+que Frodo (frodo.fotogramas + frodo.cuantizar) a un BTX de 16 texturas de 32x32 (norte, sur, oeste, este; 4 poses).
+El BTX se AÑADE al NARC a/0/8/1 y la entrada del sprite en la tabla de gráficos del overlay 1 pasa a apuntar
+a él: el archivo original sigue en la ROM, sin tocar.
+
+Guiones: archivo nuevo en a/0/1/2 por mapa (tabla de desplazamientos relativos + 0xFD13 + órdenes de 16 bits),
+con cabecera de guiones de nivel vacía (00000000, la que usan 176 mapas del juego). Textos: archivo nuevo en
+a/0/2/7 (msgtext). Las cabeceras 60 y 63 apuntan a ellos.
+"""
+import os
+import struct
+import sys
+
+import ndspy.narc
+
+sys.path.insert(0, os.path.dirname(__file__))
+import frodo  # noqa: E402
+import owtable  # noqa: E402
+from btx import BTX  # noqa: E402
+import msgtext  # noqa: E402
+
+# sprite de la tabla (id) -> (fila del kit, altura en píxeles). Los hobbits miden como Frodo (23 px).
+SPRITES = {
+    365: ('04-1-gandalf-el-gris', 28),     # antes gsmama (la madre): Gandalf en Bolsón Cerrado
+    328: ('14-2-sam', 23),                 # antes gsmiddleman1
+    332: ('01-1-jardinero-hobbit', 23),    # antes gsbigman
+    325: ('01-2-granjera-hobbit', 22),     # antes gswoman1
+    317: ('14-4-pippin', 22),              # antes gsboy2
+}
+
+SE_SELECCION = 1500     # SEQ_SE_DP_SELECT
+FIN_TABLA = 0xFD13
+NORTE, SUR, OESTE, ESTE = 0, 1, 2, 3
+QUIETO, MIRA_ALREDEDOR = 0, 2
+
+# Textos: \n salto de línea, \r nueva caja.
+TEXTOS_HOBBITON = [
+    # 0 Sam
+    '¡Señor Frodo! Estaba podando\nlos setos de Bolsón Cerrado.\r'
+    'Mi padre dice que un jardín\nbien cuidado es media vida.',
+    # 1 jardinero
+    'Las coles de este año van\ncrecidas como nunca.\r'
+    'Si sigue el buen tiempo, habrá\nfiesta en el Campo de la Fiesta.',
+    # 2 granjera
+    '¿Vienes del molino? Dicen que\nel agua baja con fuerza.\r'
+    'Ten cuidado en el puente,\nque los tablones resbalan.',
+    # 3 Pippin
+    '¿Has visto a Merry? Quedamos\nen ir al Dragón Verde.\r'
+    '¡Una cerveza y una buena\ncena, que ya es casi la hora!',
+]
+TEXTOS_BOLSON = [
+    # 0 Gandalf
+    '¡Ah, Frodo! He venido a ver\na Bilbo y a sus fuegos artificiales.\r'
+    'La Comarca sigue tan tranquila\ncomo siempre... por ahora.',
+]
+
+# (sprite, x, y en casillas del arte, orientación, movimiento, nº de texto)
+PNJ_HOBBITON = [
+    (328, 18, 8, OESTE, QUIETO, 0),            # Sam, en el sendero bajo Bolsón Cerrado
+    (332, 10, 15, SUR, MIRA_ALREDEDOR, 1),     # jardinero, en el camino de las casas del norte
+    (325, 25, 15, SUR, MIRA_ALREDEDOR, 2),     # granjera
+    (317, 15, 28, ESTE, QUIETO, 3),            # Pippin, en el cruce del sur
+]
+PNJ_BOLSON = [(365, None, None, OESTE, QUIETO, 0)]   # Gandalf, en BOLSON_NPC
+
+
+def sprite_btx(plantilla, personaje, alto):
+    pal, idx = frodo.cuantizar(frodo.fotogramas(personaje), alto=alto)
+    b = BTX(plantilla)
+    orden = sorted(range(len(b.textures)), key=lambda k: int(b.textures[k]['name'].rsplit('.', 1)[1]))
+    assert len(orden) == 16 and all(b.textures[k]['w'] == 32 and b.textures[k]['fmt'] == 3 for k in orden)
+    for j, k in enumerate(orden):
+        b.set_indices(k, idx[j])
+    b.set_palette(0, pal)
+    return bytes(b.d)
+
+
+def aplicar_sprites(rom):
+    narc = ndspy.narc.NARC(rom.getFileByName('a/0/8/1'))
+    tabla = {e['id']: e for e in owtable.leer(rom)}
+    nuevos = {}
+    for sid, (personaje, alto) in SPRITES.items():
+        nuevos[sid] = len(narc.files)
+        narc.files.append(sprite_btx(narc.files[tabla[sid]['archivo']], personaje, alto))
+    rom.setFileByName('a/0/8/1', narc.save())
+    owtable.poner_archivos(rom, nuevos)
+    return nuevos
+
+
+def guion_hablar(n_texto):
+    """Lo que hace SimpleNPCMsg: sonido, bloquear, mirar al jugador, texto, esperar botón, cerrar, soltar."""
+    return struct.pack('<HH', 73, SE_SELECCION) + struct.pack('<HH', 96, 104) + struct.pack('<HB', 45, n_texto) + \
+        struct.pack('<HHHH', 50, 53, 97, 2)     # NPCMsg ocupa 3 bytes; la orden siguiente va a continuación
+
+
+def archivo_guiones(guiones):
+    """guiones: lista de bytes (cada uno ya terminado en End). Los números de guion empiezan en 1."""
+    tabla = 4 * len(guiones) + 2
+    cuerpo = b''
+    offs = []
+    for g in guiones:
+        if len(cuerpo) % 2:
+            cuerpo += b'\x00'
+        offs.append(tabla + len(cuerpo))
+        cuerpo += g
+    out = b''.join(struct.pack('<I', o - (4 * i + 4)) for i, o in enumerate(offs))
+    return out + struct.pack('<H', FIN_TABLA) + cuerpo
+
+
+def objeto(i, sid, x, z, cara, mov, guion):
+    return struct.pack('<HHHHHHHHHHHHHHi', i, sid, mov, 0, 0, guion, cara, 0, 0, 0, 0, 0, x, z, 0)
+
+
+def _anadir(rom, ruta, datos):
+    n = ndspy.narc.NARC(rom.getFileByName(ruta))
+    i = len(n.files)
+    n.files.append(datos)
+    rom.setFileByName(ruta, n.save())
+    return i
+
+
+def _textos(lista):
+    return msgtext.escribir(0x5A3C, [msgtext.de_texto(t) for t in lista])
+
+
+def aplicar(rom):
+    """Tras hobbiton.aplicar: sprites, guiones, textos y objetos de Hobbiton (cab. 60) y Bolsón (cab. 63)."""
+    import hobbiton as hb
+    sprites = aplicar_sprites(rom)
+    cab = hb.Cabeceras(rom)
+    ev = ndspy.narc.NARC(rom.getFileByName('a/0/3/2'))
+    vacio = _anadir(rom, 'a/0/1/2', b'\x00\x00\x00\x00')
+    hechos = {}
+    for n_cab, esc, pnjs, textos in ((hb.CAB_HOBBITON, hb.HOBBITON, PNJ_HOBBITON, TEXTOS_HOBBITON),
+                                     (hb.CAB_BOLSON, hb.BOLSON, PNJ_BOLSON, TEXTOS_BOLSON)):
+        guiones = _anadir(rom, 'a/0/1/2', archivo_guiones([guion_hablar(p[5]) for p in pnjs]))
+        msg = _anadir(rom, 'a/0/2/7', _textos(textos))
+        cab.poner_guiones(n_cab, guiones, vacio, msg)
+        n_ev = cab.leer(n_cab)['eventos']
+        d = ev.files[n_ev]
+        nb = struct.unpack_from('<I', d, 0)[0]
+        o = 4 + 20 * nb
+        no = struct.unpack_from('<I', d, o)[0]
+        resto = d[o + 4 + 32 * no:]           # warps y casillas de activación, tal cual
+        objs = []
+        for i, (sid, x, y, cara, mov, _t) in enumerate(pnjs):
+            if x is None:
+                x, y = hb.BOLSON_NPC
+            dd = esc.datos()
+            assert dd['col'][y * dd['w'] + x] != '#', (esc.id, x, y)
+            objs.append(objeto(i, sid, esc.ox + x, esc.oy + y, cara, mov, i + 1))
+        ev.files[n_ev] = d[:o] + struct.pack('<I', len(objs)) + b''.join(objs) + resto
+        hechos[n_cab] = dict(guiones=guiones, textos=msg, objetos=len(objs))
+    rom.setFileByName('a/0/3/2', ev.save())
+    cab.guardar()
+    return dict(sprites=sprites, cabecera_niveles=vacio, mapas=hechos)

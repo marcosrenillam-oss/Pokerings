@@ -72,3 +72,22 @@ def poner_cartel(rom, k, valor):
 
 def archivos_de_clase(rom, k):
     return sorted({e['archivo'] for e in leer(rom) if e['props'] >> 10 == k})
+
+
+def poner_archivos(rom, cambios):
+    """cambios: {id de sprite: archivo de a/0/8/1}. Cambia el archivo de esas entradas de la tabla."""
+    ovs, o1 = _ov1(rom)
+    d = bytearray(o1.data)
+    off = struct.unpack_from('<I', d, PUNTERO_ES - o1.ramAddress)[0] - o1.ramAddress
+    pend = dict(cambios)
+    while True:
+        i, s, p = struct.unpack_from('<HHH', d, off)
+        if i == 0xFFFF:
+            break
+        if i in pend:
+            struct.pack_into('<H', d, off + 2, pend.pop(i))
+        off += 6
+    assert not pend, pend
+    o1.data = bytes(d)
+    rom.files[o1.fileID] = o1.save(compress=True)
+    rom.arm9OverlayTable = ndspy.code.saveOverlayTable(ovs)
