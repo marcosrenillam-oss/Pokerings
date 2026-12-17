@@ -52,7 +52,42 @@ def fotogramas(personaje=PERSONAJE):
     return [p for d in DIR_HGSS for p in poses[d]]
 
 
-def cuantizar(poses, n=15, luz=1.0, alto=ALTO):
+def cuello(c):
+    """Fila más estrecha entre el 20 % y el 45 % de la altura: separa la cabeza del cuerpo."""
+    w = (np.array(c)[:, :, 3] > 100).sum(1)
+    lo, hi = int(len(w) * 0.2), int(len(w) * 0.45)
+    return lo + int(np.argmin(w[lo:hi]))
+
+
+def _ancho_contenido(img):
+    a = np.array(img)[:, :, 3] > 100
+    xs = np.where(a.any(0))[0]
+    return (xs.max() - xs.min() + 1) if len(xs) else img.width
+
+
+def proporcion_hgss(c, P, dark, alto, cabeza, ancho_cabeza, ancho_cuerpo, corte=None):
+    """Cabeza grande y cuerpo corto, como los personajes de HGSS (Eco: 23 px = 13 de cabeza + 10 de cuerpo,
+    17 px de ancho). La cabeza se reduce poco (conserva el detalle) y el cuerpo se acorta y se estrecha."""
+    from pixelart import reduce_mode
+    y = round(corte * c.height) if corte else cuello(c)
+    cab, cue = c.crop((0, 0, c.width, y)), c.crop((0, y, c.width, c.height))
+    hw = max(1, round(c.width * ancho_cabeza / _ancho_contenido(cab)))
+    bw = max(1, round(c.width * ancho_cuerpo / _ancho_contenido(cue)))
+    ih = reduce_mode(cab, (hw, cabeza), P, dark=dark, w_dark=0.4)
+    ib = reduce_mode(cue, (bw, alto - cabeza), P, dark=dark, w_dark=0.4)
+    full = np.full((32, 32), -1)
+    oy = PIE_Y + 1 - alto
+    for ix, y0, w in ((ih, oy, hw), (ib, oy + cabeza, bw)):
+        ox = CENTRO_X - w // 2
+        x0, x1 = max(0, ox), min(32, ox + w)
+        reg = ix[:, x0 - ox:x1 - ox]
+        dst = full[y0:y0 + ix.shape[0], x0:x1]
+        dst[reg >= 0] = reg[reg >= 0]
+    return full
+
+
+def cuantizar(poses, n=15, luz=1.0, alto=ALTO, chibi=None):
+    """chibi: None (escala uniforme) o dict(cabeza=, ancho_cabeza=, ancho_cuerpo=) -> proporciones de HGSS."""
     """Paleta común de 15 colores (k-means) + transparente; reducción por color dominante y contorno.
 
     Devuelve (paleta, 32 fotogramas de 32x32 en índices) en el orden de HGSS."""
@@ -70,6 +105,9 @@ def cuantizar(poses, n=15, luz=1.0, alto=ALTO):
         P[j] = (r * 255, g * 255, b * 255)
     frames = []
     for c in poses:
+        if chibi:
+            frames.append(proporcion_hgss(c, P, dark, alto, **chibi))
+            continue
         w = round(c.width * alto / c.height)
         ix = reduce_mode(c, (w, alto), P, dark=dark, w_dark=0.4)
         full = np.full((32, 32), -1)
@@ -155,13 +193,15 @@ def aplicar_btx(data, frames_idx, pal, lado=32):
 
 
 MODO = os.environ.get('FRODO_MODO', 'hgss')
+# Proporciones de HGSS (cabeza de 12 de 23 px y 19 de ancho, cuerpo de 15 de ancho), pedidas tras la Prueba 4.
+CHIBI = dict(cabeza=12, ancho_cabeza=19, ancho_cuerpo=15)
 
 
 def datos(modo=None):
     modo = modo or MODO
     if modo == 'original':
         return 64, *original_1a1()
-    return 32, *cuantizar(fotogramas())
+    return 32, *cuantizar(fotogramas(), chibi=CHIBI)
 
 
 def apply(rom, modo=None):

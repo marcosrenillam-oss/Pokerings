@@ -139,11 +139,14 @@ def edificio(modelo_id, x, z, y=1.0):
             bytes(12) + struct.pack('<3i', 4096, 4096, 4096) + bytes(8))
 
 
-def modelo_quads(grupos, nombre='hobbiton'):
+def modelo_quads(grupos, nombre='hobbiton', corto=False):
     """Modelo de bloque general: un material y una forma por grupo.
     grupos: [(material, raw_material, textura, paleta, tw, th, normal, quads)] con quads = [[(X, Y, Z, s, t) x 4]]
     en unidades del mundo relativas al centro del bloque (Y absoluta: el suelo está en 16) y téxeles.
-    normal: True -> normal hacia arriba (suelo con luz); False -> color blanco (objetos sin luz)."""
+    normal: True -> normal hacia arriba (suelo con luz); False -> color blanco (objetos sin luz);
+    'c' -> color por vértice: cada vértice lleva un sexto elemento (r, g, b) en 0..31.
+    corto: vértices con VTX_10 (4 bytes) cuando las coordenadas, redondeadas a la unidad, caben en 10 bits.
+    Un elemento ('tira', [v0, v1, ...]) de quads es una tira de cuadriláteros (pares norte/sur hacia el este)."""
     mats, formas, tex_mat, pal_mat = [], [], {}, {}
     nv = nq = 0
     xs, ys, zs = [], [], []
@@ -154,22 +157,48 @@ def modelo_quads(grupos, nombre='hobbiton'):
         tex_mat.setdefault(tname, []).append(i)
         pal_mat.setdefault(pname, []).append(i)
         dl = DL()
-        dl.add(0x40, 1)
-        if normal:
+        if normal == 'c':
+            pass
+        elif normal:
             dl.add(0x21, 0x7FC00)
         else:
             dl.add(0x20, 0x7FFF)
-        for q in quads:
-            for (X, Y, Z, s, t) in q:
-                dl.add(0x22, _s16(s * 16) | _s16(t * 16) << 16)
+        ultimo = [None]
+
+        def vertice(v):
+            X, Y, Z, s, t = v[:5]
+            if normal == 'c' and v[5] != ultimo[0]:
+                r, g, b = v[5]
+                dl.add(0x20, r | g << 5 | b << 10)
+                ultimo[0] = v[5]
+            dl.add(0x22, _s16(s * 16) | _s16(t * 16) << 16)
+            if corto and all(-512 <= round(c) <= 511 for c in (X, Y, Z)):
+                # VTX_10: 4.6 en unidades del modelo = unidades del mundo con escala 64 (precisión 1)
+                dl.add(0x24, (round(X) & 0x3FF) | (round(Y) & 0x3FF) << 10 | (round(Z) & 0x3FF) << 20)
+            else:
                 dl.add(0x23, _s16(X * 4096 / VTX_SCALE) | _s16(Y * 4096 / VTX_SCALE) << 16,
                        _s16(Z * 4096 / VTX_SCALE))
-                xs.append(X)
-                ys.append(Y)
-                zs.append(Z)
-            nv += 4
-            nq += 1
-        dl.add(0x41)
+            xs.append(X)
+            ys.append(Y)
+            zs.append(Z)
+        sueltos = [q for q in quads if not (isinstance(q, tuple) and q and q[0] == 'tira')]
+        tiras = [q[1] for q in quads if isinstance(q, tuple) and q and q[0] == 'tira']
+        if sueltos:
+            dl.add(0x40, 1)
+            for q in sueltos:
+                for v in q:
+                    vertice(v)
+                nv += 4
+                nq += 1
+            dl.add(0x41)
+        for tira in tiras:
+            # tira de cuadriláteros (QUAD_STRIP): pares (norte, sur) de oeste a este
+            dl.add(0x40, 3)
+            for v in tira:
+                vertice(v)
+            dl.add(0x41)
+            nv += len(tira)
+            nq += len(tira) // 2 - 1
         formas.append(('polygon%d' % i, 5, dl.bytes()))
     assert len(mats) < 256
     sbc = bytes.fromhex('26000000000200010b')

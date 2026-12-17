@@ -22,12 +22,13 @@ from btx import BTX  # noqa: E402
 import msgtext  # noqa: E402
 
 # sprite de la tabla (id) -> (fila del kit, altura en píxeles). Los hobbits miden como Frodo (23 px).
+GANDALF = dict(cabeza=16, ancho_cabeza=21, ancho_cuerpo=17, corte=0.5)   # sombrero + cara + barba
 SPRITES = {
-    365: ('04-1-gandalf-el-gris', 28),     # antes gsmama (la madre): Gandalf en Bolsón Cerrado
-    328: ('14-2-sam', 23),                 # antes gsmiddleman1
-    332: ('01-1-jardinero-hobbit', 23),    # antes gsbigman
-    325: ('01-2-granjera-hobbit', 22),     # antes gswoman1
-    317: ('14-4-pippin', 22),              # antes gsboy2
+    365: ('04-1-gandalf-el-gris', 27, GANDALF),   # antes gsmama (la madre): Gandalf en Bolsón Cerrado
+    328: ('14-2-sam', 23, frodo.CHIBI),           # antes gsmiddleman1
+    332: ('01-1-jardinero-hobbit', 23, frodo.CHIBI),   # antes gsbigman
+    325: ('01-2-granjera-hobbit', 23, frodo.CHIBI),    # antes gswoman1
+    317: ('14-4-pippin', 23, frodo.CHIBI),        # antes gsboy2
 }
 
 SE_SELECCION = 1500     # SEQ_SE_DP_SELECT
@@ -75,8 +76,8 @@ PNJ_HOBBITON = [
 PNJ_BOLSON = [(365, None, None, OESTE, QUIETO, 0)]   # Gandalf, en BOLSON_NPC
 
 
-def sprite_btx(plantilla, personaje, alto):
-    pal, idx = frodo.cuantizar(frodo.fotogramas(personaje), alto=alto)
+def sprite_btx(plantilla, personaje, alto, chibi=None):
+    pal, idx = frodo.cuantizar(frodo.fotogramas(personaje), alto=alto, chibi=chibi)
     b = BTX(plantilla)
     orden = sorted(range(len(b.textures)), key=lambda k: int(b.textures[k]['name'].rsplit('.', 1)[1]))
     assert len(orden) == 16 and all(b.textures[k]['w'] == 32 and b.textures[k]['fmt'] == 3 for k in orden)
@@ -90,9 +91,9 @@ def aplicar_sprites(rom):
     narc = ndspy.narc.NARC(rom.getFileByName('a/0/8/1'))
     tabla = {e['id']: e for e in owtable.leer(rom)}
     nuevos = {}
-    for sid, (personaje, alto) in SPRITES.items():
+    for sid, (personaje, alto, chibi) in SPRITES.items():
         nuevos[sid] = len(narc.files)
-        narc.files.append(sprite_btx(narc.files[tabla[sid]['archivo']], personaje, alto))
+        narc.files.append(sprite_btx(narc.files[tabla[sid]['archivo']], personaje, alto, chibi))
     rom.setFileByName('a/0/8/1', narc.save())
     owtable.poner_archivos(rom, nuevos)
     return nuevos

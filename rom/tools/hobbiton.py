@@ -428,7 +428,7 @@ def _mapa(rom, esc, d, perm, area_base, id_ed, cab, cabecera_en_matriz):
     rom.setFileByName('a/0/4/2', ar.save())
     lm = _narc(rom, 'a/0/6/5')
     primero = len(lm.files)
-    lm.files += bloques(esc, modelos_bloques(esc, d), perm)
+    lm.files += bloques(esc, d['modelos'] if 'modelos' in d else modelos_bloques(esc, d), perm)
     rom.setFileByName('a/0/6/5', lm.save())
     mx = _narc(rom, 'a/0/4/1')
     id_mx = len(mx.files)
@@ -438,7 +438,7 @@ def _mapa(rom, esc, d, perm, area_base, id_ed, cab, cabecera_en_matriz):
     rom.setFileByName('a/0/4/1', mx.save())
     return dict(tileset=id_tex, area=id_area, mapas=(primero, primero + esc.mw * esc.mh - 1), matriz=id_mx,
                 bytes_texturas=sum(len(t[5]) for t in d['texturas']), texturas=len(d['texturas']),
-                piezas_altas=len(d['altos']))
+                piezas_altas=len(d.get('altos', ())), **{k: v for k, v in d.get('info', {}).items() if k != 'bytes_texturas'})
 
 
 def aplicar(rom):
@@ -462,7 +462,8 @@ def aplicar(rom):
     dh = HOBBITON.datos()
     pos = {e['id']: (e['x'], e['y']) for e in dh['eventos']}
     puertas = [(e['x'], e['y'], P_PUERTA) for e in dh['eventos'] if e.get('t') == 'puerta']
-    r_h = _mapa(rom, HOBBITON, construir(HOBBITON), rejilla_permisos(HOBBITON, puertas), 2, id_ed,
+    import comarca
+    r_h = _mapa(rom, HOBBITON, comarca.construir(rom), rejilla_permisos(HOBBITON, puertas), 2, id_ed,
                 CAB_HOBBITON, True)
     ev.files[h60['eventos']] = archivo_eventos(
         warps=[(HOBBITON.ox + pos[p][0], HOBBITON.oy + pos[p][1], c, 0) for p, c in PUERTAS])

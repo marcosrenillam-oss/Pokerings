@@ -79,7 +79,8 @@ ninguna aplicación gráfica.
 | `intro.py` | Recorre sola la introducción (tutorial, discurso, nombre) hasta el cuarto del jugador. Funciona con la ROM base y con la modificada. |
 | `nitro.py`, `nsbmd.py`, `bdhc.py` | Lectura y escritura de NARC, modelos NSBMD y alturas BDHC. |
 | `terreno.py` | Generador propio de NSBMD (quads texturizados con display lists de la GPU), mapas (permisos + modelo + BDHC). |
-| `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63) a partir del arte aprobado. |
+| `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63): cabeceras, puertas, eventos, interior a partir del arte. |
+| `comarca.py` | Exterior de Hobbiton al estilo de HGSS: suelo, caminos con borde ondulado, agua, puentes, árboles, setos, jardines con valla y smials 3D. |
 | `pnj.py` | Personajes de la demo: sprites del kit, guiones y textos propios, escena de bienvenida. |
 | `msgtext.py` | Archivos de texto de la 4.ª generación (cifrado, órdenes, tabla de caracteres). |
 | `owtable.py` | Tabla de gráficos de personajes del overlay 1 (cartel, archivo de cada sprite). |
@@ -106,23 +107,37 @@ pero no respeta las proporciones de HGSS.
 La pose de guardar (`savehero`/`saveheroine`) también es Frodo. Aún es Eco en otros estados: bici, surf,
 pesca, escalera, celebración…
 
-### Prueba 3: Hobbiton · lista para tu aprobación visual
+### Prueba 3: Hobbiton · rediseño al estilo de HGSS, pendiente de tu aprobación visual
 
-Evidencias: `rom/capturas/prueba3_hobbiton.png` (todas sacadas del emulador con la ROM construida).
+Evidencias: `rom/capturas/prueba4_rediseno.png` (sacadas del emulador con la ROM construida).
 
-**Cómo está hecho.** El suelo de Hobbiton es el arte aprobado (`public/assets/escenas/hobbiton/`) a su
-resolución nativa (288x576, el arte está ampliado x2), cortado en bloques de 32x32 con 16 colores cada uno:
-164 texturas indexadas (124 KB de VRAM) sobre una malla de 2x3 bloques de mapa generada con `terreno.py`.
-Encima van 505 «piezas altas» (copas, tejados, setos) como planos inclinados 10° que tapan a Frodo cuando
-pasa por detrás, con la misma geometría de cámara de HGSS (alineación medida: escala 1,00, desplazamiento 0).
-Las colisiones salen de la rejilla del escenario. **Aclaración honesta:** no es una imagen de fondo con
-personajes encima (no existe ninguna capa 2D: todo es geometría 3D del motor con texturas DS), pero el
-dibujo sí es el de tu arte, no casillas reutilizables al estilo de HGSS.
+**Rediseño (tras tu revisión: «las casas son más 3D en Pokémon, los caminos no se ven igual, las cabezas
+son más grandes»).** El exterior ya no pinta tu arte como textura: `comarca.py` lo reconstruye con los
+elementos del propio motor y conserva el trazado aprobado (caminos, río, puertas y colisiones de la rejilla
+del escenario):
+
+- Suelo a la resolución de HGSS (16 téxeles por casilla) con la hierba y la tierra del tileset de Pueblo
+  Primavera. El borde ondulado de los caminos sigue el perfil de la tira `road01_r` del juego: se calcula la
+  distancia de cada téxel al camino. Hay esquinas redondeadas, diagonales suavizadas, agua con orilla y
+  puentes de tablones. Las casillas de suelo iguales se comparten (790 únicas en 3 atlas de 16 colores) y las
+  lisas van en tiras sin uniones en T, que en la DS dejan grietas.
+- Árboles de HGSS (`tree01gs`, con la geometría medida en el mapa 0) donde tu arte tiene copas, y un
+  Árbol de la Fiesta al doble de tamaño. Los huecos de una casilla llevan arbustos (`etc_a`).
+- Jardines donde el arte tiene césped o huertos: flores de HGSS, surcos de huerto y valla de troncos
+  (`fence_b`) en los lados que dan al camino. Así ninguna casilla bloqueada parece transitable.
+- Smials en 3D: una loma de hierba con forma de semielipsoide y sombreado por vértice, y una fachada vertical
+  en arco con la puerta redonda del color de tu arte y dos ventanas. Delante de cada puerta no hay árboles.
+- Personajes con proporciones de HGSS: la cabeza ocupa la mitad del sprite (12-16 px de 23-27), como Eco
+  (13 de 23). Afecta a Frodo, Sam, Pippin, el jardinero, la granjera y Gandalf.
+
+Límites del motor medidos y respetados: modelo de cada bloque por debajo de 61 440 bytes (el máximo de los
+mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. Las texturas del exterior ocupan
+160 KB y se ven bien en el emulador.
 
 | Requisito | Estado (verificado en DeSmuME) |
 |---|---|
 | Protagonista | Frodo en 4 direcciones; cámara y zoom de HGSS sin tocar. |
-| Casas, caminos, vegetación | Las de tu arte; tejados y árboles con profundidad (Frodo pasa por detrás). |
+| Casas, caminos, vegetación | Smials 3D, caminos y árboles de HGSS en el trazado de tu arte (Frodo pasa por detrás de árboles y lomas). |
 | Colisiones | De la rejilla del escenario; las casillas sobre las puertas, bloqueadas. |
 | Bolsón Cerrado | Puerta → interior (arte `hobbiton-interior-1`), salida por el felpudo, escalera a la planta de arriba. |
 | Interior accesible | Sí: entrar, salir y volver a entrar. |
@@ -137,14 +152,15 @@ textos del juego (introducción, menús) sigue siendo el original.
 
 ### Prueba 4: comparación visual con HGSS · hecha
 
-`rom/capturas/prueba4_comparacion.png`: la ROM original y la modificada en el mismo emulador, en el mismo sitio
-(casa / Bolsón, puerta de casa / puerta de Bolsón).
+`rom/capturas/prueba4_rediseno.png`: Pueblo Primavera original junto al Hobbiton rediseñado, en el mismo
+emulador y con la misma cámara. La comparación de la versión anterior (`prueba4_comparacion.png`) es la que
+motivó el rediseño; sus conclusiones fueron:
 
 - Iguales: cámara, ángulo, zoom, tamaño de casilla en pantalla, interfaz y transiciones. Sprites de 32x32 con
   los pies en la fila 29: Eco 23 px de alto / Frodo 23 px; la madre 25 px / Gandalf 28 px; el vecino 24 px / Sam 23 px.
-- Diferentes: HGSS usa edificios 3D con tejados en perspectiva y casillas limpias de pocos colores; Hobbiton es
-  una ilustración más detallada y oscura, con las casas pintadas en planta y la profundidad simulada con planos.
-  Las cabezas de los personajes del kit son más pequeñas que las de HGSS (estilo menos «chibi»).
+- Diferentes (versión anterior, ya corregido): HGSS usa edificios 3D y casillas limpias de pocos colores; Hobbiton
+  era una ilustración pintada en planta, con la profundidad simulada con planos, y los personajes del kit
+  tenían la cabeza más pequeña que los de HGSS.
 
 ## Límites reales conocidos
 
