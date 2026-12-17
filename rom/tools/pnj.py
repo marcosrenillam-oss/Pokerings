@@ -54,7 +54,16 @@ TEXTOS_BOLSON = [
     # 0 Gandalf
     '¡Ah, Frodo! He venido a ver\na Bilbo y a sus fuegos artificiales.\r'
     'La Comarca sigue tan tranquila\ncomo siempre... por ahora.',
+    # 1 bienvenida de Gandalf al bajar por primera vez (partida nueva)
+    '¡Buenos días, Frodo! Bilbo me\npidió que te diera tu mochila.\r'
+    'Guárdala bien: nunca se sabe\nadónde puede llevarte el camino.',
 ]
+
+# La escena de la madre al bajar por primera vez (guion de nivel de la cabecera 63 cuando
+# VAR_SCENE_PLAYERS_HOUSE_1F = 0) daba la Bolsa, la Ficha de Entrenador y los botones de Guardar y Opciones.
+# Sin esos indicadores el menú no tiene Guardar: Gandalf hace lo mismo.
+VAR_CASA_1F = 0x4106
+INDICADORES_MENU = (0x11B, 0x11C, 0x11D, 0x11E)    # FLAG_GOT_BAG, _TRAINER_CARD, _SAVE_BUTTON, _OPTIONS_BUTTON
 
 # (sprite, x, y en casillas del arte, orientación, movimiento, nº de texto)
 PNJ_HOBBITON = [
@@ -95,6 +104,21 @@ def guion_hablar(n_texto):
         struct.pack('<HHHH', 50, 53, 97, 2)     # NPCMsg ocupa 3 bytes; la orden siguiente va a continuación
 
 
+def guion_bienvenida(n_texto):
+    g = struct.pack('<H', 96) + struct.pack('<HB', 45, n_texto) + struct.pack('<H', 50)
+    for f in INDICADORES_MENU:
+        g += struct.pack('<HH', 30, f)
+    return g + struct.pack('<HHH', 41, VAR_CASA_1F, 1) + struct.pack('<HHH', 53, 97, 2)
+
+
+def cabecera_niveles(tabla):
+    """Guiones de nivel con solo una tabla «en cada fotograma»: [(variable, valor, nº de guion)]."""
+    if not tabla:
+        return b'\x00\x00\x00\x00'
+    return b'\x01' + struct.pack('<I', 1) + b'\x00' + \
+        b''.join(struct.pack('<HHH', v, x, g) for v, x, g in tabla) + struct.pack('<H', 0)
+
+
 def archivo_guiones(guiones):
     """guiones: lista de bytes (cada uno ya terminado en End). Los números de guion empiezan en 1."""
     tabla = 4 * len(guiones) + 2
@@ -133,11 +157,14 @@ def aplicar(rom):
     ev = ndspy.narc.NARC(rom.getFileByName('a/0/3/2'))
     vacio = _anadir(rom, 'a/0/1/2', b'\x00\x00\x00\x00')
     hechos = {}
-    for n_cab, esc, pnjs, textos in ((hb.CAB_HOBBITON, hb.HOBBITON, PNJ_HOBBITON, TEXTOS_HOBBITON),
-                                     (hb.CAB_BOLSON, hb.BOLSON, PNJ_BOLSON, TEXTOS_BOLSON)):
-        guiones = _anadir(rom, 'a/0/1/2', archivo_guiones([guion_hablar(p[5]) for p in pnjs]))
+    bienvenida = len(PNJ_BOLSON) + 1     # nº del guion de bienvenida en el archivo de Bolsón
+    for n_cab, esc, pnjs, textos, extra, niveles in (
+            (hb.CAB_HOBBITON, hb.HOBBITON, PNJ_HOBBITON, TEXTOS_HOBBITON, [], vacio),
+            (hb.CAB_BOLSON, hb.BOLSON, PNJ_BOLSON, TEXTOS_BOLSON, [guion_bienvenida(1)],
+             _anadir(rom, 'a/0/1/2', cabecera_niveles([(VAR_CASA_1F, 0, bienvenida)])))):
+        guiones = _anadir(rom, 'a/0/1/2', archivo_guiones([guion_hablar(p[5]) for p in pnjs] + extra))
         msg = _anadir(rom, 'a/0/2/7', _textos(textos))
-        cab.poner_guiones(n_cab, guiones, vacio, msg)
+        cab.poner_guiones(n_cab, guiones, niveles, msg)
         n_ev = cab.leer(n_cab)['eventos']
         d = ev.files[n_ev]
         nb = struct.unpack_from('<I', d, 0)[0]
