@@ -73,17 +73,18 @@ class Johto:
 LIBRE, AGUA, PUENTE, CASA, VEG = 0, 1, 2, 3, 4
 
 
-def trazado():
-    """Rejillas de la matriz (casillas): clase de cada casilla, permisos y puertas."""
-    esc = H.HOBBITON
+def trazado(esc=None, agua_arte=None, especiales=()):
+    """Rejillas de la matriz (casillas): clase de cada casilla, permisos y puertas.
+    agua_arte: casillas de agua del arte (por defecto las de fx.agua); especiales: permisos extra."""
+    esc = esc or H.HOBBITON
     d = esc.datos()
     puertas = [(e['x'], e['y'], H.P_PUERTA) for e in d['eventos'] if e.get('t') == 'puerta']
-    perm = np.array(H.rejilla_permisos(esc, puertas))
+    perm = np.array(H.rejilla_permisos(esc, puertas + list(especiales)))
     MH, MW = perm.shape
     agua = np.zeros_like(perm, bool)
-    for x, y in d['fx'].get('agua', []):
+    for x, y in (d['fx'].get('agua', []) if agua_arte is None else agua_arte):
         agua[esc.oy + y, esc.ox + x] = True
-    libre = perm == H.P_LIBRE
+    libre = (perm & 0x8000) == 0           # libres y salidas (alfombras, bordes)
     clase = np.full(perm.shape, VEG)
     clase[libre] = LIBRE
     clase[agua & ~libre] = AGUA
@@ -115,9 +116,10 @@ def trazado():
 
 # ---------------------------------------------------------------- casas
 
-def color_puerta(d, x, y):
+def color_puerta(d, x, y, esc=None):
     """Color medio del centro de la puerta en el arte (casillas del arte)."""
-    a = np.asarray(Image.open(os.path.join(H.DIR, 'hobbiton.webp')).convert('RGB')).astype(np.float32)
+    esc = esc or H.HOBBITON
+    a = np.asarray(Image.open(os.path.join(esc.dir, esc.id + '.webp')).convert('RGB')).astype(np.float32)
     n = a.shape[1] // d['w']
     c = a[y * n + n // 4:y * n + 3 * n // 4, x * n + n // 4:x * n + 3 * n // 4].reshape(-1, 3)
     # el color más saturado de la puerta (no el marco)
@@ -772,7 +774,7 @@ def arte_clases(t):
     """Qué dibuja el arte en cada casilla de la matriz: 'T' copas de árbol (verde oscuro), 'd' tierra, huerto o
     piedra (oscuro, poco verde), 'g' / 'o' césped claro. Fuera del arte, bosque ('T')."""
     esc, d = t['esc'], t['datos']
-    a = np.asarray(Image.open(os.path.join(H.DIR, 'hobbiton.webp')).convert('RGB')).astype(np.float32)
+    a = np.asarray(Image.open(os.path.join(esc.dir, esc.id + '.webp')).convert('RGB')).astype(np.float32)
     n = a.shape[1] // d['w']
     m = a.reshape(d['h'], n, d['w'], n, 3).mean((1, 3))
     L = m.sum(2) / 3
@@ -783,21 +785,22 @@ def arte_clases(t):
     return out
 
 
-def vegetacion(t, ocupado, bajo):
+def vegetacion(t, ocupado, bajo, fiesta=FIESTA, arte=None):
     """Lo que llena las casillas bloqueadas que no son casa ni agua, según el arte: árboles (2 x 2 casillas)
     donde hay copas, arbustos en las sueltas, y jardines (césped con flores o huerto) con valla de madera
     en los lados que dan a un camino."""
     clase = t['clase']
     esc = t['esc']
-    arte = arte_clases(t)
+    arte = arte_clases(t) if arte is None else arte
     veg = (clase == VEG) & ~ocupado
     arbolado = veg & (arte == 'T') & ~bajo
     jardin = veg & ~arbolado
     arboles, arbustos = [], []
-    fx, fy, fe = FIESTA
-    fx, fy = fx + esc.ox, fy + esc.oy
     libre = arbolado.copy()
-    if veg[fy:fy + 2 * fe, fx:fx + 2 * fe].all():
+    if fiesta:
+        fx, fy, fe = fiesta
+        fx, fy = fx + esc.ox, fy + esc.oy
+    if fiesta and veg[fy:fy + 2 * fe, fx:fx + 2 * fe].all():
         libre[fy:fy + 2 * fe, fx:fx + 2 * fe] = False
         jardin[fy:fy + 2 * fe, fx:fx + 2 * fe] = False
         arboles.append((fx, fy, fe))

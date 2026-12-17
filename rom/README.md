@@ -80,9 +80,10 @@ ninguna aplicación gráfica.
 | `nitro.py`, `nsbmd.py`, `bdhc.py` | Lectura y escritura de NARC, modelos NSBMD y alturas BDHC. |
 | `terreno.py` | Generador propio de NSBMD (quads texturizados con display lists de la GPU), mapas (permisos + modelo + BDHC). |
 | `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63): cabeceras, puertas, eventos, interior a partir del arte. |
+| `bree.py` | Bree y Amon Sûl: pueblo de entramado, Poney Pisador, seto, torres, farolas, colina con terrazas y escaleras (modelo + BDHC propio), túmulo, 8 interiores y salidas a Hobbiton. |
 | `comarca.py` | Exterior de Hobbiton al estilo de HGSS: suelo, caminos con borde ondulado, agua, puentes, árboles, setos, jardines con valla, smials 3D y edificios propios (molino, posada, almacén). |
 | `frodo_eco.py` | Frodo dibujado sobre los fotogramas de Eco (todos los estados del protagonista). |
-| `musica.py` | Música propia de Hobbiton (SSEQ nueva en el archivo de sonido). |
+| `musica.py` | Músicas propias de Hobbiton (vals) y Bree (giga), como SSEQ nuevas en el archivo de sonido. |
 | `pnj.py` | Personajes de la demo: sprites del kit, guiones y textos propios, escena de bienvenida. |
 | `msgtext.py` | Archivos de texto de la 4.ª generación (cifrado, órdenes, tabla de caracteres). |
 | `owtable.py` | Tabla de gráficos de personajes del overlay 1 (cartel, archivo de cada sprite). |
@@ -180,6 +181,36 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
   Pueblo Primavera: voz, acompañamiento de vals, bajo y adorno. Hobbiton, sus interiores y el cuarto la usan
   de día y de noche. Verificado capturando el audio del emulador (controlador de disco de SDL): se oye la
   melodía re-mi-fa♯ / mi-re / mi-fa♯-la… La captura está en `hobbiton_musica.wav`.
+
+**Bree y Amon Sûl** (`bree.py`; cabecera 67, antes Ciudad Cerezo, con el nombre de lugar «Bree»):
+
+- **Conexión**: se llega por la salida este de Hobbiton, una casilla de borde que te pasa de mapa al
+  empujar hacia el este (comportamiento 0x62, el de las salidas laterales de las garitas de HGSS). Apareces
+  en la puerta oeste de Bree (0x63) y por ahí vuelves a Hobbiton. Probado en los dos sentidos.
+- **Pueblo** con los elementos del motor, sobre el trazado de tu arte. Hay plaza de adoquines de HGSS
+  (`roadkk_01`) dentro del seto, caminos de tierra fuera, y el arroyo nace al pie de la colina y pasa bajo
+  el puente del camino del este.
+- **Casas de entramado** montadas por módulos de una casilla: pared, ventana con postigos y jardinera,
+  puerta, piso alto y cartel del Poney. Llevan zócalo de piedra, tejado de pizarra azul y chimenea.
+- **El Poney Pisador** tiene tres plantas y un ala más baja, cada uno con su puerta: la sala y las
+  habitaciones.
+- **Alrededor del pueblo**: seto, puerta oeste entre dos torres de piedra y farolas.
+- **Amon Sûl con relieve real**: cuatro terrazas con paredes de roca (`wall01_d`) y escaleras (`slope`).
+  `bree.py` escribe un archivo de alturas (BDHC) por bloque con placas planas y rampas, así que Frodo sube
+  de verdad por las escaleras hasta la cima, donde están la torre en ruinas (puerta del refugio) y los
+  arcos caídos. Comprobado en el emulador con la posición del personaje en cada tramo.
+- **Túmulo del noroeste**: una loma con fachada de piedra, como los smials.
+- **8 interiores** con su arte (`bree-amon-sul-interior-N`): sala y habitaciones del Poney, casas, túmulo y
+  refugio de Amon Sûl. Usan las cabeceras 68-72, 82, 84 y 85, copiadas de la plantilla de casa y con el
+  nombre de Bree. Probado en el emulador: entrar en cada una de las 8 puertas y salir por la misma.
+- **Habitantes** con diálogos propios. En el emulador se abre el cuadro de cada uno al hablarle:
+  - en la calle, el guardia de la puerta, una viajera y un montaraz dúnadan;
+  - en la sala del Poney, Cebadilla Mantecona y Trancos, sentado en un rincón.
+- **Música propia**: una giga de taberna original en mi menor y 6/8 (`SEQ_LOTR_BREE`) para Bree y sus
+  interiores. Verificado igual que la de Hobbiton: la transcripción del audio capturado al llegar a Bree da
+  si-mi-mi-fa♯-sol / fa♯-re-la-re / mi-fa♯-sol-la-sol / fa♯-re♯-si, que es el tema escrito
+  (`bree_musica.wav`).
+- Capturas: `rom/capturas/bree.png` (exterior, Poney, diálogos y los 8 interiores).
 
 Fuera de la demo: la introducción (el profesor Oak, la elección de Eco/Lira, el nombre) y la pantalla de
 título siguen siendo las de HGSS, igual que el resto de textos y menús del juego.

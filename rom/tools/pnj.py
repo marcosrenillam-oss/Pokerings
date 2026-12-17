@@ -31,6 +31,12 @@ SPRITES = {
     317: ('14-4-pippin', 23, frodo.CHIBI),        # antes gsboy2
     326: ('01-3-tabernera-hobbit', 23, frodo.CHIBI),   # antes gswoman2: la tabernera del Dragón Verde
     318: ('14-3-merry', 23, frodo.CHIBI),         # antes gsboy3
+    # Bree y el Poney Pisador (los hombres son más altos que los hobbits)
+    319: ('01-4-cebadilla-mantecona', 26, frodo.CHIBI),
+    320: ('01-5-viajera-de-bree', 26, frodo.CHIBI),
+    321: ('01-6-guardia-de-bree', 27, frodo.CHIBI),
+    322: ('02-4-montaraz-dunadan', 27, frodo.CHIBI),
+    323: ('02-5-aragorn-trancos', 27, frodo.CHIBI),
 }
 
 SE_SELECCION = 1500     # SEQ_SE_DP_SELECT
@@ -87,6 +93,30 @@ TEXTOS_POSADA = [
     'Dicen que Bilbo prepara la\nmayor fiesta de la Comarca.',
 ]
 PNJ_POSADA = [(326, 7, 4, SUR, QUIETO, 0), (318, 10, 9, OESTE, MIRA_ALREDEDOR, 1)]
+
+# Bree (cabecera 67) y la sala del Poney Pisador (cabecera 68)
+TEXTOS_BREE = [
+    # 0 guardia de la puerta oeste
+    '¡Alto! ¿Quién va? Ah, un\nhobbit de la Comarca.\r'
+    'Pasa, pero no salgas del\ncamino al caer la noche.',
+    # 1 viajera
+    'Bree se llena de forasteros\nestos días.\r'
+    'En el Poney siempre se oyen\nnoticias del Este.',
+    # 2 montaraz
+    'En Bree nos llaman\nmontaraces, y desconfían.\r'
+    'Pero vigilamos los caminos\npara que ellos duerman.',
+]
+PNJ_BREE = [(321, 14, 19, SUR, QUIETO, 0), (320, 20, 17, SUR, MIRA_ALREDEDOR, 1),
+            (322, 34, 18, OESTE, QUIETO, 2)]
+TEXTOS_PONEY = [
+    # 0 Cebadilla Mantecona
+    '¡Bienvenido al Poney\nPisador! Soy Mantecona.\r'
+    '¿Cama? ¿Cena? Aquí hay\nde todo. ¡Nob, atiende!',
+    # 1 Trancos
+    'Un hobbit de la Comarca...\nNo llames la atención.\r'
+    'Me llaman Trancos. Si vas\nal Este, te hará falta guía.',
+]
+PNJ_PONEY = [(319, 12, 4, SUR, QUIETO, 0), (323, 2, 11, ESTE, QUIETO, 1)]
 
 
 def sprite_btx(plantilla, personaje, alto, chibi=None):
@@ -185,6 +215,7 @@ def _libre(esc, x, y):
 def aplicar(rom):
     """Tras hobbiton.aplicar: sprites, guiones, textos y objetos de Hobbiton (cab. 60) y Bolsón (cab. 63)."""
     import hobbiton as hb
+    import bree
     sprites = aplicar_sprites(rom)
     cab = hb.Cabeceras(rom)
     ev = ndspy.narc.NARC(rom.getFileByName('a/0/3/2'))
@@ -195,7 +226,9 @@ def aplicar(rom):
             (hb.CAB_HOBBITON, hb.HOBBITON, PNJ_HOBBITON, TEXTOS_HOBBITON, [], vacio),
             (hb.CAB_BOLSON, hb.BOLSON, PNJ_BOLSON, TEXTOS_BOLSON, [guion_bienvenida(1)],
              _anadir(rom, 'a/0/1/2', cabecera_niveles([(VAR_CASA_1F, 0, bienvenida)]))),
-            (CAB_POSADA, hb.interior(18), PNJ_POSADA, TEXTOS_POSADA, [], vacio)):
+            (CAB_POSADA, hb.interior(18), PNJ_POSADA, TEXTOS_POSADA, [], vacio),
+            (bree.CAB_BREE, bree.BREE, PNJ_BREE, TEXTOS_BREE, [], vacio),
+            (bree.PUERTAS[0][1], bree.interior(1), PNJ_PONEY, TEXTOS_PONEY, [], vacio)):
         guiones = _anadir(rom, 'a/0/1/2', archivo_guiones([guion_hablar(p[5]) for p in pnjs] + extra))
         msg = _anadir(rom, 'a/0/2/7', _textos(textos))
         cab.poner_guiones(n_cab, guiones, niveles, msg)
@@ -209,7 +242,7 @@ def aplicar(rom):
         for i, (sid, x, y, cara, mov, _t) in enumerate(pnjs):
             if x is None:
                 x, y = hb.BOLSON_NPC
-            elif n_cab == CAB_POSADA:
+            elif esc.suelo == 0 and n_cab != hb.CAB_BOLSON:      # interiores: la casilla libre más cercana
                 x, y = _libre(esc, x, y)
             dd = esc.datos()
             assert dd['col'][y * dd['w'] + x] != '#', (esc.id, x, y)

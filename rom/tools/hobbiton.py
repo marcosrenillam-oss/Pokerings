@@ -24,7 +24,8 @@ import numpy as np
 from PIL import Image
 
 RAIZ = os.path.join(os.path.dirname(__file__), '..', '..')
-DIR = os.path.join(RAIZ, 'public/assets/escenas/hobbiton')
+ESCENAS = os.path.join(RAIZ, 'public/assets/escenas')
+DIR = os.path.join(ESCENAS, 'hobbiton')
 
 BLK = 32                 # téxeles por lado de cada textura de suelo
 # Inclinación de los planos altos respecto a la vertical. Con la cámara del campo (cabeceo ~50 grados,
@@ -53,8 +54,13 @@ class Escena:
     suelo: int = 16          # altura del suelo (exteriores 16, interiores 0, como en los mapas originales)
     voltear: bool = False    # el arte en espejo (izquierda <-> derecha)
 
+    @property
+    def dir(self):
+        """Carpeta de la zona ('bree-amon-sul-interior-3' -> escenas/bree-amon-sul)."""
+        return os.path.join(ESCENAS, self.id.split('-interior')[0])
+
     def datos(self):
-        d = json.load(open(os.path.join(DIR, self.id + '.json')))
+        d = json.load(open(os.path.join(self.dir, self.id + '.json')))
         if self.voltear:
             W = d['w']
             d['col'] = ''.join(d['col'][y * W:(y + 1) * W][::-1] for y in range(d['h']))
@@ -77,7 +83,7 @@ class Escena:
 
     def arte(self):
         """Arte a la resolución de las texturas (téxeles), con ancho y alto múltiplos de BLK."""
-        a = np.asarray(Image.open(os.path.join(DIR, self.id + '.webp')).convert('RGB')).astype(np.float32)
+        a = np.asarray(Image.open(os.path.join(self.dir, self.id + '.webp')).convert('RGB')).astype(np.float32)
         a = retoques(self.id, a)
         if self.voltear:
             a = a[:, ::-1]
@@ -94,7 +100,7 @@ class Escena:
         """Máscara de lo que tapa al personaje, a la resolución de las texturas."""
         d = self.datos()
         m = np.zeros(forma, bool)
-        ruta = os.path.join(DIR, self.id + '.alto.png')
+        ruta = os.path.join(self.dir, self.id + '.alto.png')
         if os.path.exists(ruta):
             a = np.asarray(Image.open(ruta).convert('RGBA'))[..., 3] > 0
             n = self.nat
@@ -458,6 +464,10 @@ PUERTAS = [('puerta-01', 63, 1), ('puerta-02', 203, 2), ('puerta-03', 204, 3), (
            ('puerta-13', 290, 13), ('puerta-14', 291, 14), ('puerta-15', 361, 15), ('puerta-16', 363, 16),
            ('puerta-17', 364, 17), ('puerta-18', 429, 18)]
 CAB_PLANTILLA = 65
+# salida este de Hobbiton (borde del camino): warp 18, lleva a la salida oeste de Bree
+SALIDA_ESTE = 'a-bree-amon-sul'
+WARP_ESTE = len(PUERTAS)
+P_SALIDA_ESTE = 0x62
 BOLSON_NPC = (10, 7)           # donde se coloca el personaje de la casa
 BOLSON_PUERTA_CUARTO = (4, 2)  # puerta pintada en la pared del fondo: lleva al cuarto de Frodo (cabecera 64)
 CAB_CUARTO = 64
@@ -550,11 +560,15 @@ def aplicar(rom):
     dh = HOBBITON.datos()
     pos = {e['id']: (e['x'], e['y']) for e in dh['eventos']}
     puertas = [(e['x'], e['y'], P_PUERTA) for e in dh['eventos'] if e.get('t') == 'puerta']
+    puertas.append(pos[SALIDA_ESTE] + (P_SALIDA_ESTE,))
     import comarca
+    import bree
     r_h = _mapa(rom, HOBBITON, comarca.construir(rom), rejilla_permisos(HOBBITON, puertas), 2, id_ed,
                 CAB_HOBBITON, True)
     ev.files[h60['eventos']] = archivo_eventos(
-        warps=[(HOBBITON.ox + pos[p][0], HOBBITON.oy + pos[p][1], c, 0) for p, c, _n in PUERTAS])
+        warps=[(HOBBITON.ox + pos[p][0], HOBBITON.oy + pos[p][1], c, 0) for p, c, _n in PUERTAS] +
+              [(HOBBITON.ox + pos[SALIDA_ESTE][0], HOBBITON.oy + pos[SALIDA_ESTE][1], bree.CAB_BREE,
+                bree.WARP_OESTE)])
     cab.poner(CAB_HOBBITON, r_h['area'], r_h['matriz'])
     interiores = {}
     for k, (p, c, n) in enumerate(PUERTAS):
@@ -589,7 +603,8 @@ def aplicar(rom):
     rom.setFileByName('a/0/3/2', ev.save())
     cab.guardar()
     nombre_lugar(rom, MAPSEC_HOBBITON, 'Hobbiton')
-    return dict(hobbiton=r_h, interiores=interiores, cuarto=r_c, tileset_edif=id_ed)
+    r_b = bree.aplicar(rom, id_ed)
+    return dict(hobbiton=r_h, interiores=interiores, cuarto=r_c, tileset_edif=id_ed, bree=r_b)
 
 
 MAPSEC_HOBBITON = 126     # sección de mapa de las cabeceras 60, 63 y 64 (antes «Pueblo Primavera»)
