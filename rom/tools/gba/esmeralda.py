@@ -226,6 +226,8 @@ def main():
     es = Escritor(rom)
     print('bolson', bolson(rom, es))
     print('cuarto', cuarto(rom, es))
+    import frodo_gba
+    print('frodo', frodo_gba.aplicar(rom))
     print('espacio usado', es.usado(), 'bytes')
     os.makedirs(a.salida, exist_ok=True)
     out = os.path.join(a.salida, 'The Lord of the Rings (GBA).gba')
