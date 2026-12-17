@@ -79,7 +79,8 @@ ninguna aplicación gráfica.
 | `intro.py` | Recorre sola la introducción (tutorial, discurso, nombre) hasta el cuarto del jugador. Funciona con la ROM base y con la modificada. |
 | `nitro.py`, `nsbmd.py`, `bdhc.py` | Lectura y escritura de NARC, modelos NSBMD y alturas BDHC. |
 | `terreno.py` | Generador propio de NSBMD (quads texturizados con display lists de la GPU), mapas (permisos + modelo + BDHC). |
-| `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63): cabeceras, puertas, eventos, interior a partir del arte. |
+| `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63): cabeceras, puertas, eventos, 18 interiores y el cuarto de Frodo. |
+| `interiores.py` | Kit de interiores 3D: suelo, paredes por módulos y muebles como objetos; disposición de los 26 interiores y su colisión. |
 | `bree.py` | Bree y Amon Sûl: pueblo de entramado, Poney Pisador, seto, torres, farolas, colina con terrazas y escaleras (modelo + BDHC propio), túmulo, 8 interiores y salidas a Hobbiton. |
 | `comarca.py` | Exterior de Hobbiton al estilo de HGSS: suelo, caminos con borde ondulado, agua, puentes, árboles, setos, jardines con valla, smials 3D y edificios propios (molino, posada, almacén). |
 | `frodo_eco.py` | Frodo dibujado sobre los fotogramas de Eco (todos los estados del protagonista). |
@@ -150,7 +151,7 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
 | Protagonista | Frodo en 4 direcciones; cámara y zoom de HGSS sin tocar. |
 | Casas, caminos, vegetación | Smials 3D, caminos y árboles de HGSS en el trazado de tu arte (Frodo pasa por detrás de árboles y lomas). |
 | Colisiones | De la rejilla del escenario; las casillas sobre las puertas, bloqueadas. |
-| Bolsón Cerrado | Puerta → interior (arte `hobbiton-interior-1`), salida por el felpudo, puerta al cuarto de Frodo. |
+| Bolsón Cerrado | Puerta → interior 3D (suelo, paredes y muebles como objetos del juego), salida por el felpudo, puerta redonda al cuarto de Frodo. |
 | Interior accesible | Sí: entrar, salir y volver a entrar. |
 | PNJ | Sam, jardinero, granjera y Pippin en Hobbiton; Gandalf en Bolsón. Diálogos propios comprobados con Sam y Gandalf. |
 | Transiciones | Las de HGSS (fundido y animación de puerta). |
@@ -165,14 +166,16 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
   ventanas con luz y cartel. El almacén es de tablas con tejado de tablillas. Todos llevan tejado a dos aguas
   con alero, hastiales y su sombra. Cada uno ocupa su propia huella rectangular, que no pisa caminos, y
   delante no hay árboles.
-- **Las 18 puertas tienen interior** (`hobbiton.py`, `PUERTAS`). Cada uno usa su arte
-  `hobbiton-interior-N`, sin el Frodo que venía pintado. Al salir vuelves a la puerta por la que entraste. Se
+- **Las 18 puertas tienen interior** (`hobbiton.py`, `PUERTAS`), construido con el kit 3D de
+  `interiores.py` (ver abajo). Tu arte `hobbiton-interior-N` solo sirve de guía para colocar los muebles. Al
+  salir vuelves a la puerta por la que entraste. Se
   usan las cabeceras 61-63 y 65-66 de Pueblo Primavera. Para el resto se reutilizan 13 cabeceras de casas de
   ciudades lejanas de Johto (sin centro Pokémon ni tienda), copiadas de la plantilla 65. Probado en el
-  emulador: casa ocre, molino, posada, almacén y Bolsón.
-- **Cuarto de Frodo** (cabecera 64, donde empieza la partida nueva). Es el dormitorio-estudio del arte 15 en
-  espejo, con cama, librerías, ajedrez y escritorio. Se llega por una puerta redonda nueva en la pared del
-  fondo de Bolsón Cerrado. Probado: partida nueva → cuarto → Bolsón → bienvenida de Gandalf.
+  emulador en las 18: entrar, caminar hasta el fondo y salir por la misma puerta.
+- **Cuarto de Frodo** (cabecera 64, donde empieza la partida nueva). Es el dormitorio-estudio del arte 15,
+  con cama, librerías, ajedrez y escritorio. Se llega por la puerta redonda de la pared del fondo de Bolsón
+  Cerrado (casilla 4,2). Probado: Bolsón → cuarto → vuelta a Bolsón por la misma puerta, y la bienvenida de
+  Gandalf.
 - **Habitantes**: en la posada, la tabernera tras la barra y Merry, con diálogos propios (probado hablando
   con Merry). Los demás interiores, salvo Bolsón (Gandalf), están vacíos de momento. En el arte de la posada
   hay parroquianos sentados pintados: son decorado.
@@ -200,8 +203,8 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
   de verdad por las escaleras hasta la cima, donde están la torre en ruinas (puerta del refugio) y los
   arcos caídos. Comprobado en el emulador con la posición del personaje en cada tramo.
 - **Túmulo del noroeste**: una loma con fachada de piedra, como los smials.
-- **8 interiores** con su arte (`bree-amon-sul-interior-N`): sala y habitaciones del Poney, casas, túmulo y
-  refugio de Amon Sûl. Usan las cabeceras 68-72, 82, 84 y 85, copiadas de la plantilla de casa y con el
+- **8 interiores** hechos con el kit 3D (`interiores.py`), con tu arte `bree-amon-sul-interior-N` como guía:
+  sala y habitaciones del Poney, casas, túmulo y refugio de Amon Sûl. Usan las cabeceras 68-72, 82, 84 y 85, copiadas de la plantilla de casa y con el
   nombre de Bree. Probado en el emulador: entrar en cada una de las 8 puertas y salir por la misma.
 - **Habitantes** con diálogos propios. En el emulador se abre el cuadro de cada uno al hablarle:
   - en la calle, el guardia de la puerta, una viajera y un montaraz dúnadan;
@@ -211,6 +214,24 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
   si-mi-mi-fa♯-sol / fa♯-re-la-re / mi-fa♯-sol-la-sol / fa♯-re♯-si, que es el tema escrito
   (`bree_musica.wav`).
 - Capturas: `rom/capturas/bree.png` (exterior, Poney, diálogos y los 8 interiores).
+
+**Interiores 3D** (`interiores.py`): ningún interior es ya una imagen. Cada uno es un modelo 3D del juego,
+montado con piezas:
+
+- **Suelo** de tablas o losas, como textura que se repite.
+- **Paredes** por módulos de una casilla: madera, piedra, yeso, entramado y smial (friso de madera y revoco
+  crema). Hay variantes con farol, ventana, cuadro y puerta redonda.
+- **Muebles** como objetos con volumen: mesas, mesas redondas, sillas, sillones, taburetes, camas, arcones,
+  barriles, tinas, mostradores, estanterías (botellas, libros, platos, tarros, verduras, armas), chimeneas
+  con fuego y escaleras.
+- **Adornos** como figuras de cara a la cámara: velas, candelabros, plantas, flores, globo terráqueo, rueca,
+  muelas, cestas, sacos y jarras.
+
+La colisión sale de la misma disposición que el modelo: se pisa el suelo libre y los muebles bloquean.
+`DISPOSICION` describe cada sala con su tamaño, módulos de pared y lista de muebles; `construir` genera
+texturas, paletas y modelo; `permisos` genera la rejilla. Los PNJ deben estar en casillas libres (lo
+comprueba `pnj.py`). Captura de los 18 interiores de Hobbiton, el cuarto y los diálogos:
+`rom/capturas/hobbiton_interiores_3d.png`.
 
 Fuera de la demo: la introducción (el profesor Oak, la elección de Eco/Lira, el nombre) y la pantalla de
 título siguen siendo las de HGSS, igual que el resto de textos y menús del juego.

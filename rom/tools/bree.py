@@ -693,6 +693,7 @@ def _bloques_bdhc(esc, modelos, perm, bdhcs):
 def aplicar(rom, id_ed=None):
     """Bree (cabecera 67) y sus interiores; la salida este de Hobbiton lleva aquí (warp 8)."""
     from btx import crear
+    import interiores as I
     cab = H.Cabeceras(rom)
     if id_ed is None:
         bt, cf = H._narc(rom, 'a/0/7/0'), H._narc(rom, 'a/0/4/3')
@@ -737,8 +738,12 @@ def aplicar(rom, id_ed=None):
         salida = [e for e in di['eventos'] if e.get('t') == 'salida'][0]
         cab.copiar(c, H.CAB_PLANTILLA)
         cab.data[H.TABLA_CAB + 24 * c + 18] = MAPSEC_BREE
-        ri = H._mapa(rom, esc, H.construir(esc), H.rejilla_permisos(esc, [(salida['x'], salida['y'], H.P_SALIDA_SUR)]),
-                     25, id_ed, c, False)
+        if I.tiene(esc):           # interior hecho con el kit de muebles 3D
+            dd = I.construir(esc)
+            ri = H._mapa(rom, esc, dd, I.permisos(esc, salida, dd), 25, id_ed, c, False)
+        else:
+            ri = H._mapa(rom, esc, H.construir(esc),
+                         H.rejilla_permisos(esc, [(salida['x'], salida['y'], H.P_SALIDA_SUR)]), 25, id_ed, c, False)
         ev.files[cab.leer(c)['eventos']] = H.archivo_eventos(
             warps=[(esc.ox + salida['x'], esc.oy + salida['y'], CAB_BREE, k)])
         cab.poner(c, ri['area'], ri['matriz'])

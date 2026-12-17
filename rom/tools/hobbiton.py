@@ -539,6 +539,16 @@ def _mapa(rom, esc, d, perm, area_base, id_ed, cab, cabecera_en_matriz):
                 piezas_altas=len(d.get('altos', ())), **{k: v for k, v in d.get('info', {}).items() if k != 'bytes_texturas'})
 
 
+def _mapa_interior(rom, esc, especiales, id_ed, cab):
+    """Interior: con el kit 3D (suelo, paredes y muebles como objetos) si tiene disposición; si no, el arte."""
+    import interiores as I
+    if I.tiene(esc):
+        salida = [e for e in esc.datos()['eventos'] if e.get('t') == 'salida'][0]
+        dd = I.construir(esc)
+        return _mapa(rom, esc, dd, I.permisos(esc, salida, dd, especiales), 25, id_ed, cab, False)
+    return _mapa(rom, esc, construir(esc), rejilla_permisos(esc, especiales), 25, id_ed, cab, False)
+
+
 def aplicar(rom):
     """Añade Hobbiton y Bolsón Cerrado a la ROM: solo añade archivos y cambia las cabeceras 60 y 63
     y sus archivos de eventos."""
@@ -582,7 +592,7 @@ def aplicar(rom):
             warps.append((esc.ox + BOLSON_PUERTA_CUARTO[0], esc.oy + BOLSON_PUERTA_CUARTO[1], CAB_CUARTO, 0))
         else:
             cab.copiar(c, CAB_PLANTILLA)
-        r = _mapa(rom, esc, construir(esc), rejilla_permisos(esc, especiales), 25, id_ed, c, False)
+        r = _mapa_interior(rom, esc, especiales, id_ed, c)
         objetos = []
         if c == CAB_BOLSON:
             for o in leer_objetos(ev.files[h63['eventos']]):
@@ -595,8 +605,7 @@ def aplicar(rom):
     # cuarto de Frodo: su salida lleva a la puerta del fondo de Bolsón Cerrado (warp 1 de la cabecera 63)
     d = CUARTO.datos()
     salida = [e for e in d['eventos'] if e.get('t') == 'salida'][0]
-    r_c = _mapa(rom, CUARTO, construir(CUARTO), rejilla_permisos(CUARTO, [(salida['x'], salida['y'], P_SALIDA_SUR)]),
-                25, id_ed, CAB_CUARTO, False)
+    r_c = _mapa_interior(rom, CUARTO, [(salida['x'], salida['y'], P_SALIDA_SUR)], id_ed, CAB_CUARTO)
     ev.files[cab.leer(CAB_CUARTO)['eventos']] = archivo_eventos(
         warps=[(CUARTO.ox + salida['x'], CUARTO.oy + salida['y'], CAB_BOLSON, 1)])
     cab.poner(CAB_CUARTO, r_c['area'], r_c['matriz'])

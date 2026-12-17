@@ -11,6 +11,8 @@ a/0/2/7 (msgtext). Las cabeceras 60 y 63 apuntan a ellos.
 """
 import os
 import struct
+
+import interiores
 import sys
 
 import ndspy.narc
@@ -116,7 +118,7 @@ TEXTOS_PONEY = [
     'Un hobbit de la Comarca...\nNo llames la atención.\r'
     'Me llaman Trancos. Si vas\nal Este, te hará falta guía.',
 ]
-PNJ_PONEY = [(319, 12, 4, SUR, QUIETO, 0), (323, 2, 11, ESTE, QUIETO, 1)]
+PNJ_PONEY = [(319, 12, 6, SUR, QUIETO, 0), (323, 2, 11, ESTE, QUIETO, 1)]
 
 
 def sprite_btx(plantilla, personaje, alto, chibi=None):
@@ -242,10 +244,13 @@ def aplicar(rom):
         for i, (sid, x, y, cara, mov, _t) in enumerate(pnjs):
             if x is None:
                 x, y = hb.BOLSON_NPC
+            if interiores.tiene(esc):                         # interior con muebles del kit: sitio fijo
+                assert interiores.libre(esc, x, y), (esc.id, x, y)
             elif esc.suelo == 0 and n_cab != hb.CAB_BOLSON:      # interiores: la casilla libre más cercana
                 x, y = _libre(esc, x, y)
-            dd = esc.datos()
-            assert dd['col'][y * dd['w'] + x] != '#', (esc.id, x, y)
+            else:
+                dd = esc.datos()
+                assert dd['col'][y * dd['w'] + x] != '#', (esc.id, x, y)
             objs.append(objeto(i, sid, esc.ox + x, esc.oy + y, cara, mov, i + 1))
         ev.files[n_ev] = d[:o] + struct.pack('<I', len(objs)) + b''.join(objs) + resto
         hechos[n_cab] = dict(guiones=guiones, textos=msg, objetos=len(objs))
