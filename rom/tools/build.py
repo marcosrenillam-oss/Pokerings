@@ -50,11 +50,12 @@ def main():
     check_base(a.base)
     rom = ndspy.rom.NintendoDSRom.fromFile(a.base)
     pasos = [prueba1]
-    try:
-        import frodo
+    if os.environ.get('FRODO_MODO') in ('hgss', 'original'):
+        import frodo        # Frodo cuantizado desde el kit (versiones anteriores)
         pasos.append(frodo.apply)
-    except ImportError:
-        pass
+    else:
+        import frodo_eco    # Frodo dibujado sobre los fotogramas del protagonista de HGSS, en todos sus estados
+        pasos.append(frodo_eco.apply)
     import hobbiton
     pasos.append(hobbiton.aplicar)
     import pnj

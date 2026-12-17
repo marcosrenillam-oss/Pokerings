@@ -51,9 +51,17 @@ class Escena:
     pref: str                # prefijo de los nombres de textura
     espejo: bool             # rellenar la matriz fuera del arte con el arte reflejado
     suelo: int = 16          # altura del suelo (exteriores 16, interiores 0, como en los mapas originales)
+    voltear: bool = False    # el arte en espejo (izquierda <-> derecha)
 
     def datos(self):
-        return json.load(open(os.path.join(DIR, self.id + '.json')))
+        d = json.load(open(os.path.join(DIR, self.id + '.json')))
+        if self.voltear:
+            W = d['w']
+            d['col'] = ''.join(d['col'][y * W:(y + 1) * W][::-1] for y in range(d['h']))
+            for e in d['eventos']:
+                e['x'] = W - 1 - e['x']
+            d['piezas'] = [[W * 16 - p[0] - p[2]] + list(p[1:]) for p in d.get('piezas', [])]
+        return d
 
     @property
     def w(self):
@@ -71,6 +79,8 @@ class Escena:
         """Arte a la resolución de las texturas (téxeles), con ancho y alto múltiplos de BLK."""
         a = np.asarray(Image.open(os.path.join(DIR, self.id + '.webp')).convert('RGB')).astype(np.float32)
         a = retoques(self.id, a)
+        if self.voltear:
+            a = a[:, ::-1]
         if self.nat > 1:
             n = self.nat
             a = a.reshape(a.shape[0] // n, n, a.shape[1] // n, n, 3).mean((1, 3))
@@ -98,15 +108,78 @@ class Escena:
 
 HOBBITON = Escena('hobbiton', nat=2, ox=12, oy=12, mw=2, mh=3, pref='h', espejo=True)
 BOLSON = Escena('hobbiton-interior-1', nat=1, ox=0, oy=0, mw=1, mh=1, pref='b', espejo=False, suelo=0)
+# Cuarto de Frodo (cabecera 64, donde empieza la partida nueva): el dormitorio-estudio del interior 15 en espejo
+CUARTO = Escena('hobbiton-interior-15', nat=1, ox=0, oy=0, mw=1, mh=1, pref='c', espejo=False, suelo=0,
+                voltear=True)
+
+
+def interior(n):
+    return Escena('hobbiton-interior-%d' % n, nat=1, ox=0, oy=0, mw=1, mh=1, pref='i', espejo=False, suelo=0)
+
+
+# Centro (píxeles del arte) del Frodo que traen pintado los interiores 2..18 (el personaje es el sprite del juego)
+FRODO_PINTADO = {2: (116, 137), 3: (109, 134), 4: (114, 140), 5: (109, 114), 6: (95, 109), 7: (131, 81),
+                 8: (151, 142), 9: (120, 142), 10: (121, 117), 11: (116, 149), 12: (115, 126), 13: (127, 143),
+                 14: (111, 146), 15: (111, 140), 16: (118, 129), 17: (113, 132), 18: (117, 151)}
+
+
+def tapar(a, x0, y0, x1, y1, margen=3):
+    """Tapa el rectángulo con el suelo de las mismas filas desplazado en horizontal: el desplazamiento cuyo
+    contorno encaja mejor con el que rodea al rectángulo (las tablas del suelo van por filas)."""
+    H, W = a.shape[:2]
+    ya, yb, xa, xb = y0 - margen, y1 + margen, x0 - margen, x1 + margen
+    anillo = np.ones((yb - ya, xb - xa), bool)
+    anillo[margen:-margen, margen:-margen] = False
+    ref = a[ya:yb, xa:xb]
+    mejor = None
+    for dx in list(range(-120, -(x1 - x0) - 4)) + list(range(x1 - x0 + 4, 121)):
+        if xa + dx < 0 or xb + dx > W:
+            continue
+        src = a[ya:yb, xa + dx:xb + dx]
+        dentro = src[margen:-margen, margen:-margen]
+        # que lo copiado sea suelo liso: poca variación entre píxeles vecinos de una misma fila
+        liso = float(((dentro[:, 1:] - dentro[:, :-1]) ** 2).sum(-1).mean())
+        err = float(((src - ref) ** 2).sum(-1)[anillo].mean()) + 0.5 * liso + 0.02 * abs(dx)
+        if mejor is None or err < mejor[0]:
+            mejor = (err, dx)
+    a[y0:y1, x0:x1] = a[y0:y1, x0 + mejor[1]:x1 + mejor[1]]
+    return a
+
+
+def puerta_interior(a, cx, pie, ancho=14, alto=27):
+    """Puerta redonda de madera pintada en una pared del arte (centro x, fila del pie)."""
+    r = ancho / 2
+    top = pie - alto
+    for y in range(top - 2, pie + 1):
+        for x in range(int(cx - r - 2), int(cx + r + 2)):
+            dx = x + 0.5 - cx
+            dy = max(0.0, top + r - (y + 0.5))
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > r + 1.6:
+                continue
+            if d > r:
+                c = (74, 50, 33) if d < r + 0.9 else (40, 28, 20)          # marco
+            else:
+                c = (156, 101, 52) if int(dx + r) % 4 else (118, 74, 38)   # tablas
+                if y == pie:
+                    c = (92, 60, 33)
+            a[y, x] = c
+    a[pie - 12:pie - 10, int(cx + r - 4):int(cx + r - 2)] = (232, 196, 90)     # pomo
+    return a
 
 
 def retoques(id_, a):
-    """Correcciones del arte: el interior de Bolsón Cerrado trae a Frodo pintado en el suelo; se tapa con
-    las tablas del suelo de al lado (el personaje es el sprite del juego)."""
+    """Correcciones del arte: los interiores traen a Frodo pintado en el suelo; se tapa con las tablas del
+    suelo de al lado (el personaje es el sprite del juego)."""
     if id_ == 'hobbiton-interior-1':
         a = a.copy()
         a[121:148, 108:130] = a[121:148, 142:164]
         a[116:121, 108:130] = a[116:121, 94:116]
+        x, y = BOLSON_PUERTA_CUARTO
+        puerta_interior(a, x * 16 + 8, y * 16 + 14)
+    elif id_.startswith('hobbiton-interior-'):
+        x, y = FRODO_PINTADO[int(id_.rsplit('-', 1)[1])]
+        a = tapar(a.copy(), x - 13, y - 19, x + 13, y + 25)
     return a
 
 
@@ -375,11 +448,19 @@ def leer_objetos(ev):
 # que empieza el jugador (cabecera 63; su salida lleva a la cabecera 60, warp 1, y su warp 1 son las
 # escaleras de la planta de arriba, cabecera 64).
 CAB_HOBBITON, CAB_BOLSON = 60, 63
-# puertas de Hobbiton con interior: (puerta del escenario, cabecera del interior). El orden fija el número
-# de warp, que es el que esperan las salidas de esos interiores (todas vuelven a la cabecera 60, warp 0..4).
-PUERTAS = [('puerta-04', 61), ('puerta-01', 63), ('puerta-05', 65), ('puerta-06', 66), ('puerta-07', 62)]
-BOLSON_ESCALERA = (3, 5)       # llegada desde la planta de arriba (junto a la cama)
+# Puertas de Hobbiton: (puerta del escenario, cabecera de su interior, número del arte del interior). La
+# posición en la lista es el número de warp de Hobbiton, al que vuelve la salida de cada interior. Las cabeceras
+# 61, 62, 65 y 66 son las casas de Pueblo Primavera; las demás, casas de ciudades lejanas de Johto (sin centro
+# Pokémon ni tienda), que se reescriben con la plantilla de la 65 (casa sin guiones de nivel).
+PUERTAS = [('puerta-01', 63, 1), ('puerta-02', 203, 2), ('puerta-03', 204, 3), ('puerta-04', 61, 4),
+           ('puerta-05', 65, 5), ('puerta-06', 66, 6), ('puerta-07', 62, 7), ('puerta-08', 205, 8),
+           ('puerta-09', 228, 9), ('puerta-10', 229, 10), ('puerta-11', 230, 11), ('puerta-12', 289, 12),
+           ('puerta-13', 290, 13), ('puerta-14', 291, 14), ('puerta-15', 361, 15), ('puerta-16', 363, 16),
+           ('puerta-17', 364, 17), ('puerta-18', 429, 18)]
+CAB_PLANTILLA = 65
 BOLSON_NPC = (10, 7)           # donde se coloca el personaje de la casa
+BOLSON_PUERTA_CUARTO = (4, 2)  # puerta pintada en la pared del fondo: lleva al cuarto de Frodo (cabecera 64)
+CAB_CUARTO = 64
 
 
 class Cabeceras:
@@ -399,6 +480,13 @@ class Cabeceras:
         assert area < 256
         self.data[o + 1] = area
         struct.pack_into('<H', self.data, o + 4, matriz)
+
+    def copiar(self, n, plantilla):
+        """La cabecera n pasa a ser como la plantilla, salvo su archivo de eventos."""
+        o, p = TABLA_CAB + 24 * n, TABLA_CAB + 24 * plantilla
+        ev = self.data[o + 16:o + 18]
+        self.data[o:o + 24] = self.data[p:p + 24]
+        self.data[o + 16:o + 18] = ev
 
     def poner_guiones(self, n, guiones, niveles, textos):
         struct.pack_into('<HHH', self.data, TABLA_CAB + 24 * n + 6, guiones, niveles, textos)
@@ -466,27 +554,42 @@ def aplicar(rom):
     r_h = _mapa(rom, HOBBITON, comarca.construir(rom), rejilla_permisos(HOBBITON, puertas), 2, id_ed,
                 CAB_HOBBITON, True)
     ev.files[h60['eventos']] = archivo_eventos(
-        warps=[(HOBBITON.ox + pos[p][0], HOBBITON.oy + pos[p][1], c, 0) for p, c in PUERTAS])
+        warps=[(HOBBITON.ox + pos[p][0], HOBBITON.oy + pos[p][1], c, 0) for p, c, _n in PUERTAS])
     cab.poner(CAB_HOBBITON, r_h['area'], r_h['matriz'])
-    # Bolsón Cerrado
-    db = BOLSON.datos()
-    salida = [e for e in db['eventos'] if e.get('t') == 'salida'][0]
-    r_b = _mapa(rom, BOLSON, construir(BOLSON), rejilla_permisos(BOLSON, [(salida['x'], salida['y'], P_SALIDA_SUR)]),
-                25, id_ed, CAB_BOLSON, False)
-    objetos = []
-    for o in leer_objetos(ev.files[h63['eventos']]):
-        o = bytearray(o)
-        struct.pack_into('<HH', o, 24, BOLSON.ox + BOLSON_NPC[0], BOLSON.oy + BOLSON_NPC[1])
-        objetos.append(bytes(o))
-    ev.files[h63['eventos']] = archivo_eventos(
-        objetos=objetos,
-        warps=[(BOLSON.ox + salida['x'], BOLSON.oy + salida['y'], CAB_HOBBITON, 1),
-               (BOLSON.ox + BOLSON_ESCALERA[0], BOLSON.oy + BOLSON_ESCALERA[1], 64, 0)])
-    cab.poner(CAB_BOLSON, r_b['area'], r_b['matriz'])
+    interiores = {}
+    for k, (p, c, n) in enumerate(PUERTAS):
+        esc = BOLSON if c == CAB_BOLSON else interior(n)
+        d = esc.datos()
+        salida = [e for e in d['eventos'] if e.get('t') == 'salida'][0]
+        especiales = [(salida['x'], salida['y'], P_SALIDA_SUR)]
+        warps = [(esc.ox + salida['x'], esc.oy + salida['y'], CAB_HOBBITON, k)]
+        if c == CAB_BOLSON:
+            especiales.append(BOLSON_PUERTA_CUARTO + (P_PUERTA,))
+            warps.append((esc.ox + BOLSON_PUERTA_CUARTO[0], esc.oy + BOLSON_PUERTA_CUARTO[1], CAB_CUARTO, 0))
+        else:
+            cab.copiar(c, CAB_PLANTILLA)
+        r = _mapa(rom, esc, construir(esc), rejilla_permisos(esc, especiales), 25, id_ed, c, False)
+        objetos = []
+        if c == CAB_BOLSON:
+            for o in leer_objetos(ev.files[h63['eventos']]):
+                o = bytearray(o)
+                struct.pack_into('<HH', o, 24, BOLSON.ox + BOLSON_NPC[0], BOLSON.oy + BOLSON_NPC[1])
+                objetos.append(bytes(o))
+        ev.files[cab.leer(c)['eventos']] = archivo_eventos(objetos=objetos, warps=warps)
+        cab.poner(c, r['area'], r['matriz'])
+        interiores[p] = dict(cabecera=c, arte=n, area=r['area'], matriz=r['matriz'], texturas=r['texturas'])
+    # cuarto de Frodo: su salida lleva a la puerta del fondo de Bolsón Cerrado (warp 1 de la cabecera 63)
+    d = CUARTO.datos()
+    salida = [e for e in d['eventos'] if e.get('t') == 'salida'][0]
+    r_c = _mapa(rom, CUARTO, construir(CUARTO), rejilla_permisos(CUARTO, [(salida['x'], salida['y'], P_SALIDA_SUR)]),
+                25, id_ed, CAB_CUARTO, False)
+    ev.files[cab.leer(CAB_CUARTO)['eventos']] = archivo_eventos(
+        warps=[(CUARTO.ox + salida['x'], CUARTO.oy + salida['y'], CAB_BOLSON, 1)])
+    cab.poner(CAB_CUARTO, r_c['area'], r_c['matriz'])
     rom.setFileByName('a/0/3/2', ev.save())
     cab.guardar()
     nombre_lugar(rom, MAPSEC_HOBBITON, 'Hobbiton')
-    return dict(hobbiton=r_h, bolson=r_b, tileset_edif=id_ed)
+    return dict(hobbiton=r_h, interiores=interiores, cuarto=r_c, tileset_edif=id_ed)
 
 
 MAPSEC_HOBBITON = 126     # sección de mapa de las cabeceras 60, 63 y 64 (antes «Pueblo Primavera»)
