@@ -125,12 +125,47 @@ def color_puerta(d, x, y):
     return tuple(int(v) for v in c[sat >= np.percentile(sat, 60)].mean(0))
 
 
+# Edificios que no son smials: (tipo, máximo de casillas a cada lado de la puerta, fondo máximo)
+EDIFICIOS = {'puerta-16': 'almacen', 'puerta-17': 'molino', 'puerta-18': 'posada'}
+TAM_EDIFICIO = {'almacen': (2, 3), 'molino': (3, 4), 'posada': (4, 4)}
+
+
 def smials(t):
-    """Medidas de cada smial: centro, semiejes y altura en unidades del mundo."""
+    """Medidas de cada casa: centro, semiejes y altura en unidades del mundo. Los edificios (molino, posada,
+    almacén) se colocan primero, con la mayor huella rectangular que no pisa caminos (puede quedar
+    descentrada respecto a la puerta)."""
     clase = t['clase'].copy()
     out = []
     ocupado = np.zeros(clase.shape, bool)
-    for (x, y, pid) in sorted(t['puertas'], key=lambda p: p[1]):
+    orden = sorted(t['puertas'], key=lambda p: (p[2] not in EDIFICIOS, p[1]))
+    for (x, y, pid) in orden:
+        if pid in EDIFICIOS:
+            tipo = EDIFICIOS[pid]
+            lado, fmax = TAM_EDIFICIO[tipo]
+            mejor = None
+            for L in range(lado + 1):
+                for R in range(lado + 1):
+                    if abs(L - R) > 2:
+                        continue
+                    for fondo in range(2, fmax + 1):
+                        x0, x1, y0 = x - L, x + R, y - fondo + 1
+                        zona = clase[y0:y + 1, x0:x1 + 1]
+                        if zona.shape != (fondo, L + R + 1):
+                            continue
+                        libres = (zona == LIBRE) | (zona == PUENTE) | (zona == AGUA)
+                        libres[-1, L] = False                       # la puerta
+                        if libres.any() or ocupado[y0:y + 1, x0:x1 + 1].any():
+                            continue
+                        area = (L + R + 1) * fondo - 0.5 * abs(L - R)
+                        if mejor is None or area > mejor[0]:
+                            mejor = (area, L, R, fondo)
+            _, L, R, fondo = mejor
+            ocupado[y - fondo + 1:y + 1, x - L:x + R + 1] = True
+            x0, x1 = 16 * (x - L), 16 * (x + R + 1)
+            out.append(dict(id=pid, tipo=tipo, x=x, y=y, x0=x0, x1=x1, cx=(x0 + x1) / 2, puerta_x=16 * x + 8,
+                            zf=16 * (y + 1), zn=16 * (y + 1 - fondo), rx=(x1 - x0) / 2, rz=16 * fondo * 0.6,
+                            alto=40, semi=max(L, R), fondo=fondo, L=L, R=R))
+            continue
         mejor = None
         for semi in (3, 2, 1):                    # casillas a cada lado de la puerta
             for fondo in (4, 3, 2):
@@ -139,7 +174,7 @@ def smials(t):
                 if zona.shape != (fondo, 2 * semi + 1):
                     continue
                 libres = (zona == LIBRE) | (zona == PUENTE)
-                if libres.any() or ocupado[y, x0:x1 + 1].any():
+                if libres.any() or ocupado[y0:y + 1, x0:x1 + 1].any():
                     continue
                 mejor = (semi, fondo)
                 break
@@ -149,7 +184,7 @@ def smials(t):
         ocupado[y - fondo + 1:y + 1, x - semi:x + semi + 1] = True
         rx = 16 * semi + 6
         alto = 24 + 4 * fondo + 2 * semi
-        out.append(dict(id=pid, x=x, y=y, cx=16 * x + 8, zf=16 * (y + 1), rx=rx, rz=16 * fondo * 0.6,
+        out.append(dict(id=pid, tipo='smial', x=x, y=y, cx=16 * x + 8, zf=16 * (y + 1), rx=rx, rz=16 * fondo * 0.6,
                         alto=alto, semi=semi, fondo=fondo))
     return out, ocupado
 
@@ -246,6 +281,11 @@ def suelo(J, t, sombras, casas=(), huerto=None):
         img[hm] = hu[hm]
     # sombra de contacto alrededor de la base de los smials
     for c in casas:
+        if c.get('tipo', 'smial') != 'smial':
+            # edificios: franja de sombra pegada al muro, por fuera de la huella
+            caja = (xx >= c['x0'] - 3) & (xx < c['x1'] + 3) & (yy >= c['zn'] - 3) & (yy < c['zf'] + 2)
+            img[caja & ~camino & ~agua] = (98, 189, 156)
+            continue
         zc = c['zf'] - c['rz'] * 0.55
         u = (xx - c['cx']) / (c['rx'] + 3.0)
         w = (yy - zc) / (c['rz'] + 3.0)
@@ -409,6 +449,220 @@ def fachada(color):
         # jardinera
         A[(yy >= wy + 8) & (yy <= wy + 10) & (np.abs(xx - wx) <= 8)] = 7
     return A, pal
+
+
+# ---------------------------------------------------------------- edificios (molino, posada, almacén)
+
+def _paleta16(cols):
+    return list(cols) + [(0, 0, 0)] * (16 - len(cols))
+
+
+def frente(tipo):
+    """Fachada de 256 x 64 téxeles (fila 63 = suelo) con la puerta centrada en u = 128 (1,5 téxeles por unidad).
+    Devuelve (índices, paleta RGB)."""
+    W, Hh = 256, 64
+    yy, xx = np.mgrid[0:Hh, 0:W]
+    rng = np.random.default_rng({'posada': 11, 'molino': 12, 'almacen': 13}[tipo])
+    cx = 128
+    if tipo == 'posada':
+        # entramado de madera sobre revoco blanco, zócalo de piedra
+        pal = _paleta16([(0, 0, 0), (236, 226, 198), (214, 202, 172), (110, 72, 44), (82, 52, 32),
+                         (150, 142, 132), (112, 104, 98), (156, 104, 56), (124, 80, 42), (255, 214, 120),
+                         (230, 160, 70), (60, 120, 60), (40, 84, 44), (238, 205, 82), (58, 44, 34), (196, 186, 160)])
+        A = np.where(rng.random((Hh, W)) < 0.1, 2, 1)
+        A[(xx % 32 < 3)] = 3
+        A[(yy % 22 < 2)] = 3
+        diag = ((xx % 32) - (yy % 22) * 32 / 22)
+        A[(np.abs(diag) < 1.5) & (yy < Hh - 14)] = 4
+        pie = yy >= Hh - 12
+        A[pie] = 5
+        A[pie & (((xx + (yy // 4) * 5) % 11 == 0) | (yy % 4 == 0))] = 6
+        puerta_w, puerta_h, color = 15, 34, (7, 8)
+        ventanas = [(cx - 52, 26), (cx + 52, 26), (cx - 96, 26), (cx + 96, 26)]
+        luz = (9, 10)
+    elif tipo == 'molino':
+        pal = _paleta16([(0, 0, 0), (168, 160, 150), (142, 134, 126), (114, 106, 100), (88, 82, 78),
+                         (196, 190, 180), (156, 104, 56), (124, 80, 42), (92, 60, 33), (74, 98, 123),
+                         (131, 172, 197), (49, 57, 74), (238, 205, 82), (200, 196, 186), (64, 60, 58), (0, 0, 0)])
+        # piedras irregulares
+        fila = yy // 7
+        des = (fila % 2) * 6
+        A = np.where(((xx + des) % 12 == 0) | (yy % 7 == 0), 4, 1)
+        A[(A == 1) & (rng.random((Hh, W)) < 0.25)] = 2
+        A[(A == 1) & (((xx + des) // 12 + fila) % 3 == 0)] = 3
+        A[(A == 1) & (((xx + des) // 12 * 7 + fila * 3) % 5 == 0)] = 5
+        puerta_w, puerta_h, color = 14, 36, (6, 7)
+        ventanas = [(cx - 50, 24), (cx + 50, 24), (cx + 92, 24)]
+        luz = (9, 10)
+    else:   # almacén: tablas verticales
+        pal = _paleta16([(0, 0, 0), (170, 116, 66), (150, 100, 56), (126, 82, 44), (98, 62, 33),
+                         (72, 46, 26), (196, 146, 92), (150, 142, 132), (112, 104, 98), (74, 98, 123),
+                         (131, 172, 197), (49, 57, 74), (238, 205, 82), (0, 0, 0), (0, 0, 0), (0, 0, 0)])
+        tabla = xx // 8
+        A = np.where(xx % 8 == 0, 5, 1 + (tabla * 7 + 3) % 3)
+        A[(xx % 8 == 1)] = 6
+        A[(yy % 21 == 0) & (xx % 8 != 0)] = 4
+        A[yy >= Hh - 4] = 7
+        A[yy == Hh - 4] = 8
+        puerta_w, puerta_h, color = 20, 40, (3, 4)
+        ventanas = [(cx - 52, 22), (cx + 52, 22)]
+        luz = (9, 10)
+    # puerta (arco de medio punto)
+    r = puerta_w
+    top = Hh - 1 - puerta_h
+    dx = xx - cx + 0.5
+    dy = np.maximum(0, top + r - yy)
+    d = np.hypot(dx, dy)
+    marco = (d <= r + 3) & (yy <= Hh - 2) & (yy >= top - 3)
+    A[marco] = color[1] if tipo != 'almacen' else 5
+    hoja = (d <= r) & (yy <= Hh - 2)
+    A[hoja] = color[0]
+    A[hoja & (xx % 5 == 0)] = color[1]
+    if tipo == 'almacen':
+        A[hoja & (np.abs(dx) < 1)] = 5                       # puerta doble
+        A[hoja & (np.abs((yy - top - r) - (np.abs(dx) * 1.2)) < 1.2)] = 5      # cruz de refuerzo
+    A[np.hypot(xx - cx - r + 5, yy - (Hh - 1 - puerta_h * 0.45)) <= 1.5] = 12 if tipo != 'posada' else 13
+    # ventanas con postigos y luz cálida (posada) o cristal
+    for wx, wy in ventanas:
+        if not (0 <= wx < W):
+            continue
+        cuad = (np.abs(xx - wx) <= 9) & (np.abs(yy - wy) <= 9)
+        A[cuad] = color[1] if tipo != 'almacen' else 5
+        vid = (np.abs(xx - wx) <= 7) & (np.abs(yy - wy) <= 7)
+        A[vid] = luz[0]
+        A[vid & ((xx - wx) + (yy - wy) > 2)] = luz[1]
+        A[vid & ((xx == wx) | (yy == wy))] = color[1] if tipo != 'almacen' else 5
+        if tipo == 'posada':                                 # jardinera con flores
+            A[(np.abs(xx - wx) <= 10) & (yy >= wy + 9) & (yy <= wy + 11)] = 8
+            A[(np.abs(xx - wx) <= 9) & (yy == wy + 8) & (xx % 3 != 0)] = 11
+    if tipo == 'posada':
+        # cartel del Dragón Verde colgado junto a la puerta
+        sx, sy = cx - 30, 14
+        A[(yy >= sy - 9) & (yy <= sy - 8) & (np.abs(xx - sx) <= 8)] = 4
+        tab = (np.abs(xx - sx) <= 8) & (yy >= sy - 6) & (yy <= sy + 7)
+        A[tab] = 14
+        A[(np.abs(xx - sx) <= 7) & (yy >= sy - 5) & (yy <= sy + 6)] = 15
+        dragon = tab & (np.hypot((xx - sx) * 0.9, (yy - sy) * 1.3) <= 5) & ((xx + yy) % 3 != 0)
+        A[dragon] = 11
+        A[dragon & (yy > sy + 1)] = 12
+    return A.astype(np.int32), pal
+
+
+def pared(tipo):
+    """Muro lateral 32 x 32 (se repite)."""
+    A, pal = frente(tipo)
+    return A[32:64, 0:32].copy() if tipo != 'posada' else A[20:52, 0:32].copy(), pal
+
+
+def tejado(tipo):
+    """Tejado 32 x 32 (se repite): paja (posada), pizarra (molino) o tablillas (almacén)."""
+    yy, xx = np.mgrid[0:32, 0:32]
+    rng = np.random.default_rng(5)
+    if tipo == 'posada':
+        pal = _paleta16([(0, 0, 0), (214, 176, 98), (190, 150, 76), (158, 120, 58), (232, 200, 124), (120, 90, 44)])
+        A = np.where(rng.random((32, 32)) < 0.5, 1, 2)
+        A[(xx + 3 * yy) % 7 == 0] = 3
+        A[(xx * 5 + yy) % 11 == 0] = 4
+        A[yy % 8 == 7] = 5
+        A[yy % 8 == 6] = 3
+    elif tipo == 'molino':
+        pal = _paleta16([(0, 0, 0), (148, 84, 66), (124, 66, 52), (98, 50, 40), (176, 108, 84), (70, 36, 30)])
+        fila = yy // 6
+        A = np.where((((xx + (fila % 2) * 5) % 10) == 0) | (yy % 6 == 5), 5, 1)
+        A[(A == 1) & (yy % 6 == 0)] = 4
+        A[(A == 1) & (yy % 6 == 4)] = 2
+        A[(A == 1) & (((xx + (fila % 2) * 5) // 10 + fila) % 4 == 0)] = 3
+    else:
+        pal = _paleta16([(0, 0, 0), (120, 88, 62), (100, 72, 50), (82, 58, 40), (144, 110, 80), (60, 42, 30)])
+        fila = yy // 8
+        A = np.where((((xx + (fila % 2) * 4) % 8) == 0) | (yy % 8 == 7), 5, 1)
+        A[(A == 1) & (yy % 8 == 0)] = 4
+        A[(A == 1) & (yy % 8 >= 5)] = 2
+        A[(A == 1) & (((xx + (fila % 2) * 4) // 8 * 3 + fila) % 5 == 0)] = 3
+    return A.astype(np.int32), pal
+
+
+def rueda():
+    """Rueda de molino de 64 x 64 (índice 0 transparente)."""
+    yy, xx = np.mgrid[0:64, 0:64]
+    pal = _paleta16([(0, 0, 0), (126, 82, 44), (92, 60, 33), (156, 104, 56), (64, 42, 24), (150, 142, 132)])
+    d = np.hypot(xx - 31.5, yy - 31.5)
+    ang = np.arctan2(yy - 31.5, xx - 31.5)
+    A = np.zeros((64, 64), np.int32)
+    A[(d <= 31) & (d >= 26)] = 1
+    A[(d <= 31) & (d >= 30)] = 4
+    A[(d <= 26.5) & (d >= 25.5)] = 2
+    palas = (d <= 31) & (d >= 22) & (np.abs(((ang * 12 / (2 * np.pi)) % 1) - 0.5) < 0.12)
+    A[palas] = 3
+    radios = (d <= 26) & (np.abs(((ang * 8 / (2 * np.pi)) % 1) - 0.5) < 0.05 + 1.2 / np.maximum(d, 1))
+    A[radios] = 2
+    A[d <= 5] = 4
+    A[d <= 3] = 5
+    return A, pal
+
+
+MEDIDAS = {'posada': (36, 24), 'molino': (40, 22), 'almacen': (28, 16)}   # alto del muro, alto del tejado
+
+
+def geo_edificio(s, m):
+    """Cuadriláteros de un edificio: fachada con la puerta en su casilla, muros laterales, tejado a dos aguas con
+    alero, hastiales, chimenea (posada) y rueda (molino). m: materiales {'frente', 'pared', 'tejado', 'rueda'}."""
+    tipo = s['tipo']
+    hw, hr = MEDIDAS[tipo]
+    x0, x1, zf, zn, xd = s['x0'], s['x1'], s['zf'], s['zn'], s['puerta_x']
+    zr = (zf + zn) / 2
+    Y0, Yw, Yr = SUELO, SUELO + hw, SUELO + hw + hr
+    o = 5                                                      # alero
+    k = 1.5                                                    # téxeles por unidad
+    out = []
+    luz_f = _col(0.5 + 0.55 * _sombra(np.array([0, 0, 1.0])))
+    # fachada: a cada lado de la puerta (u = 128 en la puerta)
+    for xa, xb in ((x0, xd), (xd, x1)):
+        ua, ub = 128 + (xa - xd) * k, 128 + (xb - xd) * k
+        out.append((m['frente'], [(xa, Y0, zf, ua, 64, luz_f), (xb, Y0, zf, ub, 64, luz_f),
+                                  (xb, Yw, zf, ub, 0, luz_f), (xa, Yw, zf, ua, 0, luz_f)]))
+    # muros laterales (con su hastial)
+    lo, le = _col(0.45 + 0.6 * _sombra(np.array([-1.0, 0, 0]))), _col(0.45 + 0.6 * _sombra(np.array([1.0, 0, 0])))
+    hv = 32 * hw / 32
+    out.append((m['pared'], [(x0, Y0, zn, 0, hv, lo), (x0, Y0, zf, (zf - zn) * k, hv, lo),
+                             (x0, Yw, zf, (zf - zn) * k, 0, lo), (x0, Yw, zn, 0, 0, lo)]))
+    out.append((m['pared'], [(x1, Y0, zf, 0, hv, le), (x1, Y0, zn, (zf - zn) * k, hv, le),
+                             (x1, Yw, zn, (zf - zn) * k, 0, le), (x1, Yw, zf, 0, 0, le)]))
+    sr = (zf - zr) * k
+    out.append((m['pared'], [(x0, Yw, zn, 0, 0, lo), (x0, Yw, zf, 2 * sr, 0, lo),
+                             (x0, Yr, zr, sr, -hr * k, lo), (x0, Yr, zr, sr, -hr * k, lo)]))
+    out.append((m['pared'], [(x1, Yw, zf, 0, 0, le), (x1, Yw, zn, 2 * sr, 0, le),
+                             (x1, Yr, zr, sr, -hr * k, le), (x1, Yr, zr, sr, -hr * k, le)]))
+    # tejado: faldón delantero y trasero con alero (bajan un poco por debajo del muro)
+    caida = o * hr / (zf - zr)
+    largo = math.hypot(zf + o - zr, hr + caida) * k
+    nd = np.array([0, zf - zr, hr]); nd = nd / np.linalg.norm(nd)
+    nt = np.array([0, zf - zr, -hr]); nt = nt / np.linalg.norm(nt)
+    cd, ct = _col(0.35 + 0.75 * _sombra(nd)), _col(0.3 + 0.7 * _sombra(nt))
+    u0, u1 = (x0 - o) * k, (x1 + o) * k
+    out.append((m['tejado'], [(x0 - o, Yw - caida, zf + o, u0, largo, cd), (x1 + o, Yw - caida, zf + o, u1, largo, cd),
+                              (x1 + o, Yr, zr, u1, 0, cd), (x0 - o, Yr, zr, u0, 0, cd)]))
+    out.append((m['tejado'], [(x1 + o, Yw - caida, zn - o, u0, largo, ct), (x0 - o, Yw - caida, zn - o, u1, largo, ct),
+                              (x0 - o, Yr, zr, u1, 0, ct), (x1 + o, Yr, zr, u0, 0, ct)]))
+    if tipo == 'posada':
+        # chimenea de piedra sobre el faldón trasero
+        cx0, cx1 = x0 + 10, x0 + 22
+        zc0, zc1 = zr - 14, zr - 4
+        ytop = Yr + 10
+        cp = _col(0.9)
+        out.append((m['pared'], [(cx0, Yr - 6, zc1, 0, 24, cp), (cx1, Yr - 6, zc1, 18, 24, cp),
+                                 (cx1, ytop, zc1, 18, 0, cp), (cx0, ytop, zc1, 0, 0, cp)]))
+        out.append((m['pared'], [(cx0, ytop, zc1, 0, 14, _col(0.7)), (cx1, ytop, zc1, 18, 14, _col(0.7)),
+                                 (cx1, ytop, zc0, 18, 0, _col(0.7)), (cx0, ytop, zc0, 0, 0, _col(0.7))]))
+    if tipo == 'molino' and 'rueda' in m:
+        # rueda vertical de cara al sur, junto al muro del lado del agua
+        r = 20
+        xc = x0 - 10 if s.get('rueda', 'o') == 'o' else x1 + 10
+        zc = zf - 10
+        b = (31, 31, 31)
+        out.append((m['rueda'], [(xc - r, SUELO - 6, zc, 0, 64, b), (xc + r, SUELO - 6, zc, 64, 64, b),
+                                 (xc + r, SUELO - 6 + 2 * r, zc, 64, 0, b), (xc - r, SUELO - 6 + 2 * r, zc, 0, 0, b)]))
+    return out
 
 
 # ---------------------------------------------------------------- geometría
@@ -587,7 +841,12 @@ def construir(rom):
     t['clase'][ocupado & (t['clase'] == VEG)] = CASA
     bajo = np.zeros(ocupado.shape, bool)              # delante de las puertas: solo arbustos (no tapan)
     for c in casas:
-        bajo[c['y'] + 1:c['y'] + 4, c['x'] - c['semi'] - 1:c['x'] + c['semi'] + 2] = True
+        if c['tipo'] == 'smial':
+            bajo[c['y'] + 1:c['y'] + 4, c['x'] - c['semi'] - 1:c['x'] + c['semi'] + 2] = True
+        else:
+            # edificios: más altos, se despeja más delante y a los lados
+            bajo[c['y'] + 1:c['y'] + 6, c['x'] - c['L'] - 2:c['x'] + c['R'] + 3] = True
+            bajo[c['y'] - c['fondo'] - 1:c['y'] + 1, c['x'] - c['L'] - 1:c['x'] + c['R'] + 2] = True
     v = vegetacion(t, ocupado, bajo)
     arboles, arbustos = v['arboles'], v['arbustos']
     img = suelo(J, t, [], casas, v['huerto'])
@@ -605,6 +864,8 @@ def construir(rom):
     # fachadas por color de puerta
     fach = {}
     for s in casas:
+        if s['tipo'] != 'smial':
+            continue
         k = _a5(s['color'])
         if k not in fach:
             A, pal = fachada(s['color'])     # mismos índices para todas: el BTX comparte los píxeles
@@ -627,6 +888,29 @@ def construir(rom):
     }
     for n in fach.values():
         M[n] = (n, MAT_OBJ, n, n + '_pl', 128, 64, 'c')
+    # edificios: fachada, muro, tejado (y rueda del molino)
+    for s in casas:
+        if s['tipo'] == 'smial':
+            continue
+        tp = s['tipo']
+        for parte, fn, (w, h), modo, rep in (('frente', frente, (256, 64), 0, MAT_OBJ),
+                                            ('pared', pared, (32, 32), 0, MAT_REP),
+                                            ('tejado', tejado, (32, 32), 0, MAT_REP)):
+            n = '%s_%s' % (tp[:4], parte)
+            A, pal = fn(tp)
+            texturas.append((n, 3, w, h, modo, H._indices_4bpp(A)))
+            paletas.append((n + '_pl', H._paleta_bytes(H._a555(np.array(pal)))))
+            M[n] = (n, rep, n, n + '_pl', w, h, 'c')
+            s.setdefault('mats', {})[parte] = n
+        if tp == 'molino':
+            A, pal = rueda()
+            texturas.append(('rueda', 3, 64, 64, 1, H._indices_4bpp(A)))
+            paletas.append(('rueda_pl', H._paleta_bytes(H._a555(np.array(pal)))))
+            M['rueda'] = ('rueda', MAT_OBJ, 'rueda', 'rueda_pl', 64, 64, 'c')
+            s['mats']['rueda'] = 'rueda'
+            oeste = (t['clase'][s['y'] - s['fondo']:s['y'] + 2, s['x'] - s['L'] - 4:s['x'] - s['L']] == AGUA).sum()
+            este = (t['clase'][s['y'] - s['fondo']:s['y'] + 2, s['x'] + s['R'] + 1:s['x'] + s['R'] + 5] == AGUA).sum()
+            s['rueda'] = 'o' if oeste >= este else 'e'
     for tx in texturas:
         if tx[0].startswith('ca'):
             M[tx[0]] = (tx[0], MAT_OBJ, tx[0], tx[0] + '_pl', tx[2], tx[3], True)
@@ -646,7 +930,10 @@ def construir(rom):
     for x, y, lado in v['vallas']:
         poner(16 * x + 8, 16 * y + 8, geo_valla(x, y, lado, 'valla'))
     for s in casas:
-        poner(s['cx'], s['zf'] - 1, geo_smial(s, 'cesped', s['fachada']))
+        if s['tipo'] == 'smial':
+            poner(s['cx'], s['zf'] - 1, geo_smial(s, 'cesped', s['fachada']))
+        else:
+            poner(s['cx'], s['zf'] - 1, geo_edificio(s, s['mats']))
     modelos = []
     for cy in range(esc.mh):
         for cx in range(esc.mw):
