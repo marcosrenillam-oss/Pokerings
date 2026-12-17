@@ -28,7 +28,9 @@ LIBRE = 0xE3CF64                                           # comienzo del espaci
 
 # comportamientos de casilla (iguales a los de la ROM)
 MB_NORMAL = 0x00
+BALDOSA_FONDO = 0x14           # baldosa que el motor pone debajo de todo (capa BG3)
 MB_SALIDA_SUR = 0x65         # felpudo: pulsando abajo sobre él se sale
+MB_PUERTA_INTERIOR = 0x60    # puerta sin animación: al pisarla se pasa a la otra sala
 
 # casa de Aura, planta baja (grupo 1, mapa 2): será Bolsón Cerrado
 CASA_AURA_1F = (1, 2)
@@ -71,44 +73,19 @@ def _paletas_bytes(pals):
     return bytes(out)
 
 
-# Colisión de los muebles: las escenas web dejaban pisar mesas, camas y sillas; en Pokémon los muebles bloquean.
-MUEBLES = {
-    'hobbiton-interior-1': [
-        (1, 3), (2, 3), (1, 4), (2, 4), (1, 5), (2, 5), (1, 6), (2, 6),       # cama
-        (3, 3), (3, 4),                                                         # mesilla
-        (3, 5), (4, 5), (3, 6), (4, 6),                                         # mesa pequeña
-        (6, 5), (7, 5), (8, 5), (6, 6), (7, 6), (8, 6),                         # mesa redonda y sillas
-        (5, 3), (6, 3), (7, 3), (8, 3), (9, 3),                                 # maceta, chimenea, cofre
-        (10, 3), (11, 3), (10, 4), (11, 4), (12, 3), (12, 4),                   # aparador y estantería
-        (12, 5), (12, 6),                                                       # butaca
-        (1, 8), (2, 8), (1, 9), (2, 9),                                         # armario
-        (5, 9), (9, 9), (8, 10), (9, 10), (12, 9),                              # macetas de la puerta, cesta
-    ],
-}
-
-
-def felpudo(esc, sal):
-    """La salida de las escenas web está en el negro bajo la puerta; en Pokémon es el felpudo.
-    Sube desde la salida mientras la casilla sea negra. Devuelve (x, y) del felpudo y las casillas negras de debajo."""
-    d = esc.datos()
-    arte = esc.arte()[:d['h'] * 16, :d['w'] * 16].astype(float)
-    x, y = sal['x'], sal['y']
-    negras = []
-    while y > 0 and arte[y * 16:y * 16 + 16, x * 16:x * 16 + 16, :3].mean() < 50:
-        negras.append((x, y))
-        y -= 1
-    return (x, y), negras
-
-
-def escena_gba(esc, especiales, bloquear=()):
-    """Arte de una escena -> conversión a baldosas + bloques con colisión.
-    especiales: {(x, y): comportamiento} (cada una con su metatile propio).
-    bloquear: casillas que pasan a tener colisión."""
-    d = esc.datos()
-    W, Hh = d['w'], d['h']
-    arte = esc.arte()[:Hh * 16, :W * 16]
-    alto = esc.alta(arte.shape[:2]) if esc.nat == 1 else None
+def mapa_gba(arte, col, especiales, alto=None):
+    """Arte (alto x ancho x 3, múltiplos de 16) -> baldosas + bloques con colisión.
+    col: lista de filas; '#' bloquea, cualquier otra letra es suelo.
+    especiales: {(x, y): comportamiento}: casillas con su metatile propio (felpudo, puertas), sin colisión."""
+    Hh, W = len(col), len(col[0])
+    assert arte.shape[:2] == (Hh * 16, W * 16), (arte.shape, W, Hh)
     r = B.convertir(arte, alto)
+    # Esmeralda pinta la baldosa 0x14 (paleta 3) en la capa de más abajo de todo el mapa: tiene que ser vacía
+    # para que no asome por los huecos transparentes
+    tiles = list(r['tiles'])
+    tiles.insert(BALDOSA_FONDO, np.zeros_like(tiles[0]))
+    r['tiles'] = tiles
+    r['metatiles'] = [tuple(e + 1 if (e & 0x3FF) >= BALDOSA_FONDO else e for e in mt) for mt in r['metatiles']]
     metas = list(r['metatiles'])
     attrs = [MB_NORMAL] * len(metas)
     bloque = r['bloque'].copy()
@@ -122,13 +99,20 @@ def escena_gba(esc, especiales, bloquear=()):
         for x in range(W):
             m = int(bloque[y, x])
             if (x, y) in especiales:
-                celdas.append(m)                                   # felpudo: sin colisión, elevación 0
-            elif d['col'][y * W + x] == '#' or (x, y) in bloquear:
+                celdas.append(m)                                   # felpudo o puerta: elevación 0
+            elif col[y][x] == '#':
                 celdas.append(m | (1 << 10))                       # pared o mueble: colisión, elevación 0
             else:
                 celdas.append(m | (3 << 12))                       # suelo: elevación 3, como la casa original
-    lum = [arte[y * 16:y * 16 + 16, x * 16:x * 16 + 16, :3].mean() for y in range(Hh) for x in range(W)]
-    oscura = celdas[min(range(len(lum)), key=lum.__getitem__)] & 0x3FF
+    # borde del mapa: un metatile propio, de una sola baldosa lisa del color más oscuro de las paletas
+    pal, idx = min(((g, k) for g in range(len(r['pals'])) for k in range(len(r['pals'][g]))),
+                   key=lambda gk: sum(r['pals'][gk[0]][gk[1]]))
+    r['tiles'].append(np.full_like(r['tiles'][0], idx + 1))
+    t = (len(r['tiles']) - 1) | (pal << 12)
+    metas.append((t, t, t, t, 0, 0, 0, 0))
+    attrs.append(MB_NORMAL)
+    oscura = len(metas) - 1
+    assert len(r['tiles']) <= B.MAX_TILES and len(metas) <= B.MAX_METATILES
     return dict(w=W, h=Hh, oscura=oscura, tiles=r['tiles'], pals=r['pals'], metas=metas, attrs=attrs, celdas=celdas,
                 info=r['info'])
 
@@ -156,24 +140,76 @@ def escribir_mapa(rom, es, g, m, conv):
     return dict(layout=hex(lay), baldosas=len(tiles), metatiles=len(conv['metas']))
 
 
+# Bolsón Cerrado, planta baja, a escala de Esmeralda (11 x 9 como las casas del juego).
+# S: felpudo de salida a la calle · P: puerta del fondo, al cuarto de Frodo · #: pared o mueble
+BOLSON_COL = [
+    "###########",
+    "###########",
+    "###P#######",      # pared del fondo con la puerta del cuarto
+    "###..#.####",      # cama, armario bajo, chimenea, aparador y estantería
+    "##...#..###",      # mesa redonda (con sus sillas a los lados), butaca
+    "####.#..###",      # mesita, mesa redonda
+    "##.......##",      # armario, alfombra pequeña
+    "##..#S#.###",      # macetas a los lados del felpudo, cesta
+    "###########",
+]
+
+
+def _casillas(col, letra):
+    return [(x, y) for y, f in enumerate(col) for x, c in enumerate(f) if c == letra]
+
+
 def bolson(rom, es):
-    import hobbiton as H
-    esc = H.BOLSON
-    d = esc.datos()
-    sal = [e for e in d['eventos'] if e.get('t') == 'salida'][0]
-    (fx, fy), negras = felpudo(esc, sal)
-    conv = escena_gba(esc, {(fx, fy): MB_SALIDA_SUR}, negras + MUEBLES.get(d['id'], []))
+    import escala
+    b = escala.bolson()
+    felpudo, = _casillas(BOLSON_COL, 'S')
+    puerta, = _casillas(BOLSON_COL, 'P')
+    conv = mapa_gba(b['arte'], BOLSON_COL, {felpudo: MB_SALIDA_SUR, puerta: MB_PUERTA_INTERIOR})
     r = escribir_mapa(rom, es, *CASA_AURA_1F, conv)
-    # eventos: llegas al felpudo y por él sales a la calle; sin personajes ni escenas de la casa original
+    # eventos: llegas al felpudo y por él sales a la calle; la puerta del fondo lleva al cuarto (planta de
+    # arriba de la casa de Aura); sin personajes ni escenas de la casa original
     ev = rom.eventos(rom.mapa(*CASA_AURA_1F)['eventos'])
     for i in range(2):                                    # las dos casillas de salida -> el felpudo
-        struct.pack_into('<hh', rom.d, ev['warp'] + 8 * i, fx, fy)
-    rom.d[ev['dir'] + 1] = 2                              # sin la escalera de la casa de Aura
+        struct.pack_into('<hh', rom.d, ev['warp'] + 8 * i, *felpudo)
+    struct.pack_into('<hh', rom.d, ev['warp'] + 16, *puerta)   # la escalera -> la puerta del fondo
+    rom.d[ev['dir'] + 1] = 3
     rom.d[ev['dir'] + 0] = 0                              # sin personajes
     rom.d[ev['dir'] + 2] = 0                              # sin escenas al pisar casillas
     # sin los guiones de la casa original (la madre de Aura saludando, etc.)
     struct.pack_into('<I', rom.d, rom.mapa(*CASA_AURA_1F)['dir'] + 8, BASE + es.poner(b'\x00'))
-    r['felpudo'] = (fx, fy)
+    r['felpudo'], r['puerta'] = felpudo, puerta
+    r['info'] = conv['info']
+    return r
+
+
+# Cuarto de Frodo (planta de arriba de la casa de Aura, grupo 1 mapa 3), 11 x 9. S: felpudo, vuelve a la sala.
+CASA_AURA_2F = (1, 3)
+CUARTO_COL = [
+    "###########",
+    "###########",
+    "###########",
+    "###########",      # planta, lámpara, estanterías, mesilla y cama
+    "###.....###",      # mesa de la lámpara, alfombra, cama
+    "####....###",      # silla de arriba del ajedrez, maceta del escritorio
+    "#####...###",      # mesa de ajedrez y sillas, escritorio
+    "####.S.####",      # felpudo, silla del escritorio
+    "###########",
+]
+
+
+def cuarto(rom, es):
+    import escala
+    c = escala.cuarto()
+    felpudo, = _casillas(CUARTO_COL, 'S')
+    conv = mapa_gba(c['arte'], CUARTO_COL, {felpudo: MB_SALIDA_SUR})
+    r = escribir_mapa(rom, es, *CASA_AURA_2F, conv)
+    m = rom.mapa(*CASA_AURA_2F)
+    ev = rom.eventos(m['eventos'])
+    struct.pack_into('<hh', rom.d, ev['warp'], *felpudo)    # su única salida (a la puerta del fondo de la sala)
+    rom.d[ev['dir'] + 0] = 0                              # sin personajes
+    rom.d[ev['dir'] + 3] = 0                              # sin carteles ni objetos de la habitación de Aura
+    struct.pack_into('<I', rom.d, m['dir'] + 8, BASE + es.poner(b'\x00'))
+    r['felpudo'] = felpudo
     r['info'] = conv['info']
     return r
 
@@ -189,6 +225,7 @@ def main():
     rom = ROM(base)
     es = Escritor(rom)
     print('bolson', bolson(rom, es))
+    print('cuarto', cuarto(rom, es))
     print('espacio usado', es.usado(), 'bytes')
     os.makedirs(a.salida, exist_ok=True)
     out = os.path.join(a.salida, 'The Lord of the Rings (GBA).gba')
