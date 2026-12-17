@@ -29,7 +29,9 @@ ALTO, PIE_Y, CENTRO_X = 23, 29, 16
 DIR_SRC = {'sur': 0, 'oeste': 1, 'este': 2, 'norte': 3}
 DIR_HGSS = ['norte', 'sur', 'oeste', 'este']
 PERSONAJE = '14-1-frodo'
-ARCHIVOS = (69, 70)      # hero, heroine (sea cual sea el género elegido, el protagonista es Frodo)
+ARCHIVOS = (69, 70)
+ARCHIVOS_GUARDAR = (87, 88)   # savehero, saveheroine: pose mientras se guarda la partida
+SUR_REPOSO = 4      # hero, heroine (sea cual sea el género elegido, el protagonista es Frodo)
 
 
 def fotogramas(personaje=PERSONAJE):
@@ -178,6 +180,15 @@ def apply(rom, modo=None):
     for f in ARCHIVOS:
         base = narc.files[f] if lado == 32 else redimensionar(narc.files[f], lado, lado)
         narc.files[f] = aplicar_btx(base, idx, pal, lado)
+    if lado == 32:
+        # Pose de guardar (savehero/saveheroine, 2 fotogramas mirando al sur): Frodo quieto mirando al sur.
+        for f in ARCHIVOS_GUARDAR:
+            b = BTX(narc.files[f])
+            assert len(b.textures) == 2 and all(t['w'] == 32 and t['fmt'] == 3 for t in b.textures)
+            for k in range(2):
+                b.set_indices(k, idx[SUR_REPOSO])
+            b.set_palette(0, pal)
+            narc.files[f] = bytes(b.d)
     rom.setFileByName('a/0/8/1', narc.save())
 
 

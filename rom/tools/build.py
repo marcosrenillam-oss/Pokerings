@@ -3,6 +3,7 @@
 Pasos (se añaden por pruebas):
   1. título del banner y de la cabecera
   2. protagonista: Frodo (sprite de mundo)
+  3. Hobbiton: exterior (cabecera 60) e interior de Bolsón Cerrado (cabecera 63)
 Genera también el parche xdelta (VCDIFF) que convierte la ROM base en la modificada, y comprueba que al
 aplicarlo se obtiene exactamente el mismo archivo.
 Uso: python3 build.py [--base ruta] [--out ruta] [--hasta N]
@@ -53,10 +54,12 @@ def main():
         pasos.append(frodo.apply)
     except ImportError:
         pass
+    import hobbiton
+    pasos.append(hobbiton.aplicar)
     for k, paso in enumerate(pasos, 1):
         if k <= a.hasta:
-            paso(rom)
-            print('aplicado', paso.__module__ + '.' + paso.__name__)
+            r = paso(rom)
+            print('aplicado', paso.__module__ + '.' + paso.__name__, r if r else '')
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     data = bytearray(rom.save())
     # CRC de cabecera (ndspy la recalcula, se comprueba igualmente)
