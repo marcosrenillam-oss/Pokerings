@@ -34,7 +34,7 @@ python3 build.py
 
 Salida en `rom/build/`:
 
-- `The Lord of the Rings.nds`: la ROM modificada (126 542 024 bytes, porque ndspy recorta el relleno final).
+- `The Lord of the Rings.nds`: la ROM modificada (127 252 168 bytes, porque ndspy recorta el relleno final).
 - `The Lord of the Rings.xdelta`: el parche. Al generarlo, `build.py` lo aplica sobre la base y comprueba
   que reproduce la ROM byte a byte.
 
@@ -59,7 +59,7 @@ el parcheador avisará de que no coincide.
 | **DSPRE** | AGPL-3.0 | No ejecutable (WinForms, Windows) | Su código C# se usa como especificación de formatos y desplazamientos de HGSS en español. |
 | **dspre-mcp** (webadeva) | AGPL-3.0 | No integrado aún | Cubre textos, scripts, eventos, cabeceras, matrices, encuentros y entrenadores. No crea modelos 3D de mapas. Solo está validado con HG en inglés; necesita el binario `dsrom`. Candidato para eventos y textos. |
 | **Pokémon DS Map Studio** | sin archivo LICENSE en el repositorio | No usable de forma automática | GUI en Java; para exportar NSBMD requiere `g3dcvtr`, que es propietario de Nintendo y no se puede descargar ni distribuir. |
-| **pret/pokeheartgold** | no comprobada (no clonado) | No usado | Según su documentación, descompila las versiones estadounidenses; no se ha verificado con la ROM española. |
+| **pret/pokeheartgold** | sin licencia declarada | Usado como referencia (clon local) | Descompilación de la versión estadounidense: formatos de cabeceras, eventos, guiones y textos. Las direcciones del overlay 1 español son las de EE. UU. + 0x20. `tools/datos/charmap.txt` es su tabla de caracteres. |
 
 **Ruta elegida:** modificación directa de la ROM española con scripts Python propios (`ndspy` y lectores y
 escritores de formatos Nitro escritos aquí), verificada en DeSmuME sin intervención. No hace falta abrir
@@ -77,6 +77,12 @@ ninguna aplicación gráfica.
 | `build.py` | Construye la ROM y el parche. |
 | `emu.py` | Emulador con guiones: `w N` (espera), `p A` (pulsa), `h left 16` (mantiene), `t X Y` (toque), `s nombre` (captura), `save` y `load`. |
 | `intro.py` | Recorre sola la introducción (tutorial, discurso, nombre) hasta el cuarto del jugador. Funciona con la ROM base y con la modificada. |
+| `nitro.py`, `nsbmd.py`, `bdhc.py` | Lectura y escritura de NARC, modelos NSBMD y alturas BDHC. |
+| `terreno.py` | Generador propio de NSBMD (quads texturizados con display lists de la GPU), mapas (permisos + modelo + BDHC). |
+| `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63) a partir del arte aprobado. |
+| `pnj.py` | Personajes de la demo: sprites del kit, guiones y textos propios, escena de bienvenida. |
+| `msgtext.py` | Archivos de texto de la 4.ª generación (cifrado, órdenes, tabla de caracteres). |
+| `owtable.py` | Tabla de gráficos de personajes del overlay 1 (cartel, archivo de cada sprite). |
 
 ## Pruebas
 
@@ -97,16 +103,58 @@ Alternativa probada y descartada (`FRODO_MODO=original`): tu sprite a escala 1:1
 Funciona en el juego (`btx.redimensionar`, y `owtable.poner_cartel` cambia el byte 2 de la clase 7 a `0x0A`),
 pero no respeta las proporciones de HGSS.
 
-Aún es Eco en otros estados: bici, surf, pesca, escalera…
+La pose de guardar (`savehero`/`saveheroine`) también es Frodo. Aún es Eco en otros estados: bici, surf,
+pesca, escalera, celebración…
 
-### Prueba 3: Hobbiton · en curso
+### Prueba 3: Hobbiton · lista para tu aprobación visual
 
-### Prueba 4: comparación visual con HGSS · pendiente
+Evidencias: `rom/capturas/prueba3_hobbiton.png` (todas sacadas del emulador con la ROM construida).
+
+**Cómo está hecho.** El suelo de Hobbiton es el arte aprobado (`public/assets/escenas/hobbiton/`) a su
+resolución nativa (288x576, el arte está ampliado x2), cortado en bloques de 32x32 con 16 colores cada uno:
+164 texturas indexadas (124 KB de VRAM) sobre una malla de 2x3 bloques de mapa generada con `terreno.py`.
+Encima van 505 «piezas altas» (copas, tejados, setos) como planos inclinados 10° que tapan a Frodo cuando
+pasa por detrás, con la misma geometría de cámara de HGSS (alineación medida: escala 1,00, desplazamiento 0).
+Las colisiones salen de la rejilla del escenario. **Aclaración honesta:** no es una imagen de fondo con
+personajes encima (no existe ninguna capa 2D: todo es geometría 3D del motor con texturas DS), pero el
+dibujo sí es el de tu arte, no casillas reutilizables al estilo de HGSS.
+
+| Requisito | Estado (verificado en DeSmuME) |
+|---|---|
+| Protagonista | Frodo en 4 direcciones; cámara y zoom de HGSS sin tocar. |
+| Casas, caminos, vegetación | Las de tu arte; tejados y árboles con profundidad (Frodo pasa por detrás). |
+| Colisiones | De la rejilla del escenario; las casillas sobre las puertas, bloqueadas. |
+| Bolsón Cerrado | Puerta → interior (arte `hobbiton-interior-1`), salida por el felpudo, escalera a la planta de arriba. |
+| Interior accesible | Sí: entrar, salir y volver a entrar. |
+| PNJ | Sam, jardinero, granjera y Pippin en Hobbiton; Gandalf en Bolsón. Diálogos propios comprobados con Sam y Gandalf. |
+| Transiciones | Las de HGSS (fundido y animación de puerta). |
+| Guardado | Guardar en Hobbiton («Hobbiton» en la ficha) y Continuar: Frodo aparece donde guardó. |
+| Partida nueva | Introducción → cuarto → escaleras → Bolsón → bienvenida de Gandalf, que activa Bolsa, Ficha, Guardar y Opciones. |
+
+Pendiente o fuera de la demo: las otras 4 puertas de Hobbiton llevan aún a los interiores originales de
+Pueblo Primavera; el cuarto de arriba sigue siendo el de HGSS; la música es la de Pueblo Primavera; el resto de
+textos del juego (introducción, menús) sigue siendo el original.
+
+### Prueba 4: comparación visual con HGSS · hecha
+
+`rom/capturas/prueba4_comparacion.png`: la ROM original y la modificada en el mismo emulador, en el mismo sitio
+(casa / Bolsón, puerta de casa / puerta de Bolsón).
+
+- Iguales: cámara, ángulo, zoom, tamaño de casilla en pantalla, interfaz y transiciones. Sprites de 32x32 con
+  los pies en la fila 29: Eco 23 px de alto / Frodo 23 px; la madre 25 px / Gandalf 28 px; el vecino 24 px / Sam 23 px.
+- Diferentes: HGSS usa edificios 3D con tejados en perspectiva y casillas limpias de pocos colores; Hobbiton es
+  una ilustración más detallada y oscura, con las casas pintadas en planta y la profundidad simulada con planos.
+  Las cabezas de los personajes del kit son más pequeñas que las de HGSS (estilo menos «chibi»).
 
 ## Límites reales conocidos
 
 - **Geometría 3D de mapas (NSBMD):** no existe un conversor libre que genere NSBMD (el de Nintendo es
-  propietario). Para casas, terreno y vegetación de Hobbiton hay dos vías: retexturizar los modelos que ya
-  existen en HGSS, o escribir un generador de NSBMD propio (Python, a partir del formato documentado).
+  propietario), así que `terreno.py` escribe los NSBMD directamente. Límites del motor respetados: 256 KB de
+  VRAM de texturas en el campo, 255 entradas por diccionario y 32 edificios por bloque de mapa.
+- **Partidas guardadas y objetos:** al continuar, HGSS restaura los objetos del mapa en el que se guardó
+  desde la partida, no desde el archivo de eventos. Una partida guardada con una versión anterior conserva los
+  PNJ antiguos hasta salir y volver a entrar en ese mapa.
+- **Emulador:** la primera captura tras un cambio de mapa sale negra aunque el juego funcione; hay que esperar
+  300-900 fotogramas.
 - **Toques en DeSmuME 0.9.12:** `desmume_input_set_touch_pos` espera coordenadas con 4 bits de subpíxel
   (x<<4, y<<4). `emu.py` ya lo hace. En los menús del tutorial se usa la cruceta, que es más fiable.

@@ -11,3 +11,6 @@ direcciones. Funciona sin backend y sin conexión, y se puede instalar como apli
 ```bash
 npm install && npm run dev
 ```
+
+**Vía actual: conversión de Pokémon Oro HeartGold (Nintendo DS).** El motor web está archivado en la rama
+`archivo/motor-web`. La conversión de la ROM (scripts, pruebas y estado) está en [`rom/README.md`](rom/README.md).
