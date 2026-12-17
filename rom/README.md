@@ -80,7 +80,9 @@ ninguna aplicación gráfica.
 | `nitro.py`, `nsbmd.py`, `bdhc.py` | Lectura y escritura de NARC, modelos NSBMD y alturas BDHC. |
 | `terreno.py` | Generador propio de NSBMD (quads texturizados con display lists de la GPU), mapas (permisos + modelo + BDHC). |
 | `hobbiton.py` | Prueba 3: Hobbiton (cabecera 60) y Bolsón Cerrado (cabecera 63): cabeceras, puertas, eventos, interior a partir del arte. |
-| `comarca.py` | Exterior de Hobbiton al estilo de HGSS: suelo, caminos con borde ondulado, agua, puentes, árboles, setos, jardines con valla y smials 3D. |
+| `comarca.py` | Exterior de Hobbiton al estilo de HGSS: suelo, caminos con borde ondulado, agua, puentes, árboles, setos, jardines con valla, smials 3D y edificios propios (molino, posada, almacén). |
+| `frodo_eco.py` | Frodo dibujado sobre los fotogramas de Eco (todos los estados del protagonista). |
+| `musica.py` | Música propia de Hobbiton (SSEQ nueva en el archivo de sonido). |
 | `pnj.py` | Personajes de la demo: sprites del kit, guiones y textos propios, escena de bienvenida. |
 | `msgtext.py` | Archivos de texto de la 4.ª generación (cifrado, órdenes, tabla de caracteres). |
 | `owtable.py` | Tabla de gráficos de personajes del overlay 1 (cartel, archivo de cada sprite). |
@@ -104,8 +106,16 @@ Alternativa probada y descartada (`FRODO_MODO=original`): tu sprite a escala 1:1
 Funciona en el juego (`btx.redimensionar`, y `owtable.poner_cartel` cambia el byte 2 de la clase 7 a `0x0A`),
 pero no respeta las proporciones de HGSS.
 
-La pose de guardar (`savehero`/`saveheroine`) también es Frodo. Aún es Eco en otros estados: bici, surf,
-pesca, escalera, celebración…
+La pose de guardar (`savehero`/`saveheroine`) también es Frodo.
+
+**Nuevo aspecto (tras «el personaje se ve feo, el de Pokémon sí pega»):** `frodo_eco.py` dibuja a Frodo
+sobre los fotogramas del propio Eco, así que tiene exactamente su contorno, proporciones, animación y
+sombreado. Cambia los colores por zonas: la gorra pasa a ser pelo castaño con rizos, la chaqueta roja una
+chaqueta verde, la camiseta una camisa blanca, el pantalón uno marrón y las zapatillas pies descalzos. Se
+aplica a todos los estados del protagonista: andar, correr, bici, surf, pesca, escalera, guardar, lanzar,
+celebrar y sacudir. Se escribe en los archivos del chico y de la chica. Comparación:
+`rom/capturas/frodo_antes_despues.png`. El Frodo anterior, cuantizado desde el kit, sigue disponible con
+`FRODO_MODO=hgss`.
 
 ### Prueba 3: Hobbiton · rediseño al estilo de HGSS, pendiente de tu aprobación visual
 
@@ -139,16 +149,40 @@ mapas originales es 61 420), para lo que se usan vértices de 10 bits y tiras. L
 | Protagonista | Frodo en 4 direcciones; cámara y zoom de HGSS sin tocar. |
 | Casas, caminos, vegetación | Smials 3D, caminos y árboles de HGSS en el trazado de tu arte (Frodo pasa por detrás de árboles y lomas). |
 | Colisiones | De la rejilla del escenario; las casillas sobre las puertas, bloqueadas. |
-| Bolsón Cerrado | Puerta → interior (arte `hobbiton-interior-1`), salida por el felpudo, escalera a la planta de arriba. |
+| Bolsón Cerrado | Puerta → interior (arte `hobbiton-interior-1`), salida por el felpudo, puerta al cuarto de Frodo. |
 | Interior accesible | Sí: entrar, salir y volver a entrar. |
 | PNJ | Sam, jardinero, granjera y Pippin en Hobbiton; Gandalf en Bolsón. Diálogos propios comprobados con Sam y Gandalf. |
 | Transiciones | Las de HGSS (fundido y animación de puerta). |
 | Guardado | Guardar en Hobbiton («Hobbiton» en la ficha) y Continuar: Frodo aparece donde guardó. |
-| Partida nueva | Introducción → cuarto → escaleras → Bolsón → bienvenida de Gandalf, que activa Bolsa, Ficha, Guardar y Opciones. |
+| Partida nueva | Introducción → cuarto de Frodo → puerta → Bolsón → bienvenida de Gandalf, que activa Bolsa, Ficha, Guardar y Opciones. |
 
-Pendiente o fuera de la demo: las otras 4 puertas de Hobbiton llevan aún a los interiores originales de
-Pueblo Primavera; el cuarto de arriba sigue siendo el de HGSS; la música es la de Pueblo Primavera; el resto de
-textos del juego (introducción, menús) sigue siendo el original.
+**Hobbiton completo** (evidencias: `rom/capturas/hobbiton_edificios_interiores.png` y
+`rom/capturas/hobbiton_musica.wav`, todo sacado del emulador):
+
+- **Edificios propios en 3D** (`comarca.py`, `geo_edificio`): el molino tiene muro de piedra, tejado de tejas
+  y rueda junto al agua. La posada del Dragón Verde tiene entramado de madera, tejado de paja, chimenea,
+  ventanas con luz y cartel. El almacén es de tablas con tejado de tablillas. Todos llevan tejado a dos aguas
+  con alero, hastiales y su sombra. Cada uno ocupa su propia huella rectangular, que no pisa caminos, y
+  delante no hay árboles.
+- **Las 18 puertas tienen interior** (`hobbiton.py`, `PUERTAS`). Cada uno usa su arte
+  `hobbiton-interior-N`, sin el Frodo que venía pintado. Al salir vuelves a la puerta por la que entraste. Se
+  usan las cabeceras 61-63 y 65-66 de Pueblo Primavera. Para el resto se reutilizan 13 cabeceras de casas de
+  ciudades lejanas de Johto (sin centro Pokémon ni tienda), copiadas de la plantilla 65. Probado en el
+  emulador: casa ocre, molino, posada, almacén y Bolsón.
+- **Cuarto de Frodo** (cabecera 64, donde empieza la partida nueva). Es el dormitorio-estudio del arte 15 en
+  espejo, con cama, librerías, ajedrez y escritorio. Se llega por una puerta redonda nueva en la pared del
+  fondo de Bolsón Cerrado. Probado: partida nueva → cuarto → Bolsón → bienvenida de Gandalf.
+- **Habitantes**: en la posada, la tabernera tras la barra y Merry, con diálogos propios (probado hablando
+  con Merry). Los demás interiores, salvo Bolsón (Gandalf), están vacíos de momento. En el arte de la posada
+  hay parroquianos sentados pintados: son decorado.
+- **Música propia** (`musica.py`): un vals pastoral original en re mayor de 16 compases que se repite. Es una
+  secuencia SSEQ nueva añadida al archivo de sonido (`SEQ_LOTR_HOBBITON`) con los instrumentos del banco de
+  Pueblo Primavera: voz, acompañamiento de vals, bajo y adorno. Hobbiton, sus interiores y el cuarto la usan
+  de día y de noche. Verificado capturando el audio del emulador (controlador de disco de SDL): se oye la
+  melodía re-mi-fa♯ / mi-re / mi-fa♯-la… La captura está en `hobbiton_musica.wav`.
+
+Fuera de la demo: la introducción (el profesor Oak, la elección de Eco/Lira, el nombre) y la pantalla de
+título siguen siendo las de HGSS, igual que el resto de textos y menús del juego.
 
 ### Prueba 4: comparación visual con HGSS · hecha
 

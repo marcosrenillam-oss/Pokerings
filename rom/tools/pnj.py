@@ -29,6 +29,8 @@ SPRITES = {
     332: ('01-1-jardinero-hobbit', 23, frodo.CHIBI),   # antes gsbigman
     325: ('01-2-granjera-hobbit', 23, frodo.CHIBI),    # antes gswoman1
     317: ('14-4-pippin', 23, frodo.CHIBI),        # antes gsboy2
+    326: ('01-3-tabernera-hobbit', 23, frodo.CHIBI),   # antes gswoman2: la tabernera del Dragón Verde
+    318: ('14-3-merry', 23, frodo.CHIBI),         # antes gsboy3
 }
 
 SE_SELECCION = 1500     # SEQ_SE_DP_SELECT
@@ -74,6 +76,17 @@ PNJ_HOBBITON = [
     (317, 15, 28, ESTE, QUIETO, 3),            # Pippin, en el cruce del sur
 ]
 PNJ_BOLSON = [(365, None, None, OESTE, QUIETO, 0)]   # Gandalf, en BOLSON_NPC
+
+# Taberna del Dragón Verde (puerta 18, arte hobbiton-interior-18)
+TEXTOS_POSADA = [
+    # 0 tabernera
+    '¡Bienvenido al Dragón Verde!\nHoy hay cerveza nueva.\r'
+    'Siéntate donde quieras, que\nla cocina no cierra hasta tarde.',
+    # 1 Merry
+    '¡Frodo! ¿Has visto a Pippin?\nSe suponía que invitaba él.\r'
+    'Dicen que Bilbo prepara la\nmayor fiesta de la Comarca.',
+]
+PNJ_POSADA = [(326, 7, 4, SUR, QUIETO, 0), (318, 10, 9, OESTE, MIRA_ALREDEDOR, 1)]
 
 
 def sprite_btx(plantilla, personaje, alto, chibi=None):
@@ -150,6 +163,25 @@ def _textos(lista):
     return msgtext.escribir(0x5A3C, [msgtext.de_texto(t) for t in lista])
 
 
+CAB_POSADA = 429
+
+
+def _libre(esc, x, y):
+    """La casilla libre más cercana a (x, y) que no está en el camino de la salida."""
+    d = esc.datos()
+    W, H = d['w'], d['h']
+    sal = [e for e in d['eventos'] if e.get('t') == 'salida'][0]
+    mejor = None
+    for yy in range(H):
+        for xx in range(W):
+            if d['col'][yy * W + xx] == '#' or (abs(xx - sal['x']) <= 1 and yy >= sal['y'] - 3):
+                continue
+            dist = (xx - x) ** 2 + (yy - y) ** 2
+            if mejor is None or dist < mejor[0]:
+                mejor = (dist, xx, yy)
+    return mejor[1], mejor[2]
+
+
 def aplicar(rom):
     """Tras hobbiton.aplicar: sprites, guiones, textos y objetos de Hobbiton (cab. 60) y Bolsón (cab. 63)."""
     import hobbiton as hb
@@ -162,7 +194,8 @@ def aplicar(rom):
     for n_cab, esc, pnjs, textos, extra, niveles in (
             (hb.CAB_HOBBITON, hb.HOBBITON, PNJ_HOBBITON, TEXTOS_HOBBITON, [], vacio),
             (hb.CAB_BOLSON, hb.BOLSON, PNJ_BOLSON, TEXTOS_BOLSON, [guion_bienvenida(1)],
-             _anadir(rom, 'a/0/1/2', cabecera_niveles([(VAR_CASA_1F, 0, bienvenida)])))):
+             _anadir(rom, 'a/0/1/2', cabecera_niveles([(VAR_CASA_1F, 0, bienvenida)]))),
+            (CAB_POSADA, hb.interior(18), PNJ_POSADA, TEXTOS_POSADA, [], vacio)):
         guiones = _anadir(rom, 'a/0/1/2', archivo_guiones([guion_hablar(p[5]) for p in pnjs] + extra))
         msg = _anadir(rom, 'a/0/2/7', _textos(textos))
         cab.poner_guiones(n_cab, guiones, niveles, msg)
@@ -176,6 +209,8 @@ def aplicar(rom):
         for i, (sid, x, y, cara, mov, _t) in enumerate(pnjs):
             if x is None:
                 x, y = hb.BOLSON_NPC
+            elif n_cab == CAB_POSADA:
+                x, y = _libre(esc, x, y)
             dd = esc.datos()
             assert dd['col'][y * dd['w'] + x] != '#', (esc.id, x, y)
             objs.append(objeto(i, sid, esc.ox + x, esc.oy + y, cara, mov, i + 1))

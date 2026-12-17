@@ -60,6 +60,8 @@ def main():
     pasos.append(hobbiton.aplicar)
     import pnj
     pasos.append(pnj.aplicar)
+    import musica
+    pasos.append(musica.aplicar)
     for k, paso in enumerate(pasos, 1):
         if k <= a.hasta:
             r = paso(rom)
