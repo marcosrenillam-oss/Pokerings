@@ -5,6 +5,9 @@
  *   s RUTA.ppm         captura de pantalla (240 x 160)
  *   guarda RUTA        guarda el estado; carga RUTA lo restaura
  *   lee DIR N          imprime N bytes de memoria desde DIR (hex)
+ *   pon DIR HEX        escribe en memoria los bytes HEX (p. ej. 'pon 02037320 00ff0008')
+ *   vuelca DIR N RUTA  guarda N bytes de memoria desde DIR en el fichero RUTA
+ *   reinicia           reinicia la consola (la partida guardada se conserva)
  *   fin
  * Uso: emu_gba ROM [ESTADO_INICIAL] < guion */
 #include <mgba/core/core.h>
@@ -109,7 +112,24 @@ int main(int argc, char **argv) {
 			for (int i = 0; i < k; i++) printf(" %02x", core->busRead8(core, dir + i));
 			printf("\n");
 			fflush(stdout);
-		} else if (!strcmp(orden, "fin")) break;
+		} else if (!strcmp(orden, "pon")) {
+			unsigned dir = strtoul(a1, NULL, 16);
+			for (int i = 0; a2[2 * i] && a2[2 * i + 1]; i++) {
+				char h[3] = {a2[2 * i], a2[2 * i + 1], 0};
+				core->busWrite8(core, dir + i, strtoul(h, NULL, 16));
+			}
+		} else if (!strcmp(orden, "vuelca")) {
+			char a3[400] = {0};
+			sscanf(linea, "%*s %*s %*s %399s", a3);
+			unsigned dir = strtoul(a1, NULL, 16);
+			int k = atoi(a2);
+			FILE *f = fopen(a3, "wb");
+			if (f) {
+				for (int i = 0; i < k; i++) fputc(core->busRead8(core, dir + i), f);
+				fclose(f);
+			}
+		} else if (!strcmp(orden, "reinicia")) core->reset(core);
+		else if (!strcmp(orden, "fin")) break;
 	}
 	core->deinit(core);
 	return 0;
