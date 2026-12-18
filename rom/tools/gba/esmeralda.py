@@ -258,52 +258,57 @@ def ajustar_alto(col, alto, inicio):
                 alto[y * 16:(y + 1) * 16, x * 16:(x + 1) * 16] = False
 
 
+def _tiles4bpp(tiles):
+    out = bytearray()
+    for t in tiles:
+        t = np.asarray(t, np.uint8)
+        out += bytes((t[:, 0::2] | (t[:, 1::2] << 4)).reshape(-1))
+    return bytes(out)
+
+
+def _pal555(pals):
+    return b''.join(struct.pack('<H', (c[0] >> 3) | (c[1] >> 3) << 5 | (c[2] >> 3) << 10) for p in pals for c in p)
+
+
 def hobbiton(rom, es):
-    import json
-    from PIL import Image
-    import pintado
-    d = json.load(open(os.path.join(HOBBITON, 'hobbiton.json')))
-    W, H = d['w'], d['h']
-    col = [list(d['col'][y * W:(y + 1) * W]) for y in range(H)]
-    # las demás puertas quedan cerradas hasta que tengan su interior; sobre la de Bolsón no se pasa
-    for e in d['eventos']:
-        if e['t'] == 'puerta' and (e['x'], e['y']) != PUERTA_BOLSON:
-            col[e['y']][e['x']] = '#'
-    px, py = PUERTA_BOLSON
-    for x in range(px - 1, px + 2):
-        col[py - 1][x] = '#'
-    col[py][px - 1] = col[py][px + 1] = '#'
-    arte = np.array(Image.open(os.path.join(HOBBITON, 'hobbiton.webp')).convert('RGB'))
-    alto = np.array(Image.open(os.path.join(HOBBITON, 'hobbiton.alto.png')))[..., 3] > 0
-    assert arte.shape[:2] == (H * 16, W * 16)
-    ajustar_alto(col, alto, PUERTA_BOLSON)
-    alto_arte = np.array(Image.open(os.path.join(HOBBITON, 'hobbiton.alto.png')))[..., 3] > 0
-    c = pintado.convertir(arte, alto, borde=pintado.bosque(arte, alto_arte, ARBOLES_HOBBITON))
+    """Hobbiton con los gráficos de Esmeralda: el arte es el plano y el mapa se monta con metatiles del juego
+    (General + un secundario propio con las casas hobbit). Ver hobbiton_esm.py."""
+    import hobbiton_esm as he
+    M = he.construir(rom)
+    sec = M.sec
+    W, H = he.W, he.H
     m = rom.mapa(*VILLA_RAIZ)
-    # metatiles solo para el comportamiento (los gráficos los pone el motor de mapas pintados):
-    # 0 suelo, 1 puerta sin animación
-    pal = es.poner(_paletas_bytes(c['pals']))
-    # El juego copia las baldosas del tileset a la VRAM con DMA diferida (en Continuar, después de dibujar el mapa).
-    # Apuntarlas a la propia VRAM hace que esa copia la deje igual.
-    metas = es.poner(bytes(512 * 16))
-    attrs = struct.pack('<512H', MB_NORMAL, MB_PUERTA_INTERIOR, *([MB_NORMAL] * 510))
-    a_pri, a_sec = es.poner(attrs), es.poner(bytes(1024))
-    ts_pri = es.poner(struct.pack('<BBH5I', 0, 0, 0, 0x06000000, BASE + pal, BASE + metas, BASE + a_pri, 0))
-    ts_sec = es.poner(struct.pack('<BBH5I', 0, 1, 0, 0x06004000, BASE + pal, BASE + metas, BASE + a_sec, 0))
+    # tileset secundario propio (512 baldosas, 16 paletas, 512 metatiles)
+    tiles = sec.tiles + [np.zeros((8, 8), np.uint8)] * (512 - len(sec.tiles))
+    t_sec = es.poner(_tiles4bpp(tiles))
+    pal = es.poner(_pal555(sec.pal))
+    metas = sec.metas + [(0,) * 8] * (512 - len(sec.metas))
+    m_sec = es.poner(b''.join(struct.pack('<8H', *e) for e in metas))
+    a_sec = es.poner(struct.pack('<512H', *(sec.attrs + [0] * (512 - len(sec.attrs)))))
+    ts_sec = es.poner(struct.pack('<BBH5I', 0, 1, 0, BASE + t_sec, BASE + pal, BASE + m_sec, BASE + a_sec, 0))
     celdas = []
     for y in range(H):
         for x in range(W):
-            if (x, y) == PUERTA_BOLSON:
-                celdas.append(1)
-            elif col[y][x] == '#':
-                celdas.append(1 << 10)
+            b = int(M.bloques[y, x])
+            s = M.sem[y, x]
+            if s == 'P':
+                celdas.append(b | 15 << 12)                         # puente: cualquier altura, como en la Ruta 120
+            elif M.colision[y, x]:
+                celdas.append(b | 1 << 10 | (1 if s == '~' else 3) << 12)
             else:
-                celdas.append(3 << 12)
+                celdas.append(b | 3 << 12)
     bloques = es.poner(struct.pack('<%dH' % len(celdas), *celdas))
-    borde = es.poner(struct.pack('<4H', *([1 << 10] * 4)))
-    struct.pack_into('<ii4I', rom.d, m['layout'], W, H, BASE + borde, BASE + bloques, BASE + ts_pri, BASE + ts_sec)
+    borde = es.poner(struct.pack('<4H', *(v | 1 << 10 for v in (0x1d4, 0x1d5, 0x1dc, 0x1dd))))
+    struct.pack_into('<ii4I', rom.d, m['layout'], W, H, BASE + borde, BASE + bloques, BASE + he.GENERAL,
+                     BASE + ts_sec)
     # eventos: la puerta de Bolsón (al felpudo de la sala) y, delante de ella, el sitio donde aparece Frodo al
-    # salir; sin personajes, carteles ni escenas de Villa Raíz
+    # salir. Las demás puertas quedan cerradas (bloqueadas) hasta que tengan su interior.
+    px, py = PUERTA_BOLSON
+    for c in M.edif:
+        if c['x'] is not None and (c['x'], c['y']) != PUERTA_BOLSON:
+            i_ = c['y'] * W + c['x']
+            b = struct.unpack_from('<H', rom.d, bloques + 2 * i_)[0]
+            struct.pack_into('<H', rom.d, bloques + 2 * i_, b | 1 << 10)
     warps = es.poner(struct.pack('<hhBBBB', px, py, 0, 0, CASA_AURA_1F[1], CASA_AURA_1F[0]) +
                      struct.pack('<hhBBBB', px, py + 1, 0, 0, CASA_AURA_1F[1], CASA_AURA_1F[0]))
     ev = m['eventos']
@@ -317,11 +322,10 @@ def hobbiton(rom, es):
     assert i > 0
     nuevo = _texto('HOBBITON') + b'\xff'
     rom.d[i:i + len(nuevo)] = nuevo
-    # lo que debe verse en pantalla, para comprobar las capturas del emulador (rom/work no va al repositorio)
-    np.save(os.path.join(os.path.dirname(os.path.dirname(AQUI)), 'work', 'gba', 'hobbiton_reconstruida.npy'),
-            c['reconstruida'].astype(np.uint8))
-    err = np.abs(c['reconstruida'] - arte.astype(np.int32)).mean()
-    return dict(layout=m['layout'], conv=c, w=W, h=H, error_medio=round(float(err), 2))
+    # vista previa de lo que debe verse (rom/work no va al repositorio)
+    he.vista(M, os.path.join(os.path.dirname(os.path.dirname(AQUI)), 'work', 'gba', 'hobbiton_esm.png'))
+    assert (M.sem[py + 1, px] in '=.') and not M.colision[py + 1, px]
+    return dict(layout=m['layout'], w=W, h=H, metatiles=len(sec.metas), baldosas=len(sec.tiles))
 
 
 def main():
@@ -336,10 +340,7 @@ def main():
     es = Escritor(rom)
     print('bolson', bolson(rom, es))
     print('cuarto', cuarto(rom, es))
-    import pintado
-    h = hobbiton(rom, es)
-    print('hobbiton', {k: v for k, v in h.items() if k != 'conv'})
-    print('motor de mapas pintados', pintado.instalar(rom, es, [(h['layout'], h['conv'])]))
+    print('hobbiton', hobbiton(rom, es))
     import frodo_gba
     print('frodo', frodo_gba.aplicar(rom))
     print('espacio usado', es.usado(), 'bytes')
