@@ -147,11 +147,11 @@ def _casillas(col, letra):
     return [(x, y) for y, f in enumerate(col) for x, c in enumerate(f) if c == letra]
 
 
-def interior(rom, es, g, m, lienzo, col, especiales):
+def interior(rom, es, g, m, sala, col, especiales):
     """Escribe una habitación de interiores.py en el mapa (g, m): primario de interiores de Esmeralda (Building)
     en su sitio original y un secundario propio (suelo y vacío de la casa de Aura + piezas hobbit)."""
     import interiores_esm as it
-    S, celdas, _, vacio = it.montar(rom, col, lienzo, especiales)
+    S, celdas, _, vacio = it.montar(rom, sala, col, especiales)
     tiles = S.tiles + [np.zeros((8, 8), np.uint8)] * (512 - len(S.tiles))
     t_sec = es.poner(_tiles4bpp(tiles))
     pal = es.poner(_pal555(S.pal))
@@ -172,15 +172,18 @@ def bolson(rom, es):
     S: felpudo de salida a la calle · P: arco al dormitorio de Frodo."""
     import interiores_esm as it
     col = it.BOLSON_COL
-    felpudo, = _casillas(col, 'S')
+    felpudos = _casillas(col, 'S')
     puerta, = _casillas(col, 'P')
-    r = interior(rom, es, *CASA_AURA_1F, it.sala_bolson(), col,
-                 {felpudo: MB_SALIDA_SUR, puerta: MB_PUERTA_INTERIOR})
+    esp = {f: MB_SALIDA_SUR for f in felpudos}
+    esp[puerta] = MB_PUERTA_INTERIOR
+    r = interior(rom, es, *CASA_AURA_1F, it.sala_bolson(), col, esp)
+    felpudo = felpudos[0]
     # eventos: llegas al felpudo y por él sales a la calle; el arco lleva al cuarto (planta de arriba de la casa
     # de Aura); sin personajes ni escenas de la casa original
     ev = rom.eventos(rom.mapa(*CASA_AURA_1F)['eventos'])
-    for i in range(2):                                    # las dos casillas de salida -> el felpudo, a Hobbiton
-        struct.pack_into('<hhBBBB', rom.d, ev['warp'] + 8 * i, *felpudo, 0, 1, VILLA_RAIZ[1], VILLA_RAIZ[0])
+    for i in range(2):                                    # las dos casillas del felpudo -> a Hobbiton
+        struct.pack_into('<hhBBBB', rom.d, ev['warp'] + 8 * i, *felpudos[i % len(felpudos)], 0, 1, VILLA_RAIZ[1],
+                         VILLA_RAIZ[0])
     struct.pack_into('<hh', rom.d, ev['warp'] + 16, *puerta)   # la escalera -> el arco del fondo
     rom.d[ev['dir'] + 1] = 3
     rom.d[ev['dir'] + 0] = 0                              # sin personajes
@@ -199,11 +202,16 @@ CASA_AURA_2F = (1, 3)
 def cuarto(rom, es):
     import interiores_esm as it
     col = it.CUARTO_COL
-    felpudo, = _casillas(col, 'S')
-    r = interior(rom, es, *CASA_AURA_2F, it.cuarto_frodo(), col, {felpudo: MB_SALIDA_SUR})
+    felpudos = _casillas(col, 'S')
+    felpudo = felpudos[0]
+    r = interior(rom, es, *CASA_AURA_2F, it.cuarto_frodo(), col, {f: MB_SALIDA_SUR for f in felpudos})
     m = rom.mapa(*CASA_AURA_2F)
     ev = rom.eventos(m['eventos'])
-    struct.pack_into('<hh', rom.d, ev['warp'], *felpudo)    # su única salida (al arco del fondo de la sala)
+    # su salida (al arco del fondo de la sala): una por cada casilla del felpudo
+    w0 = bytes(rom.d[ev['warp']:ev['warp'] + 8])
+    warps = b''.join(struct.pack('<hh', *f) + w0[4:] for f in felpudos)
+    rom.d[ev['dir'] + 1] = len(felpudos)
+    struct.pack_into('<I', rom.d, ev['dir'] + 8, BASE + es.poner(warps))
     rom.d[ev['dir'] + 0] = 0                              # sin personajes
     rom.d[ev['dir'] + 2] = 0
     rom.d[ev['dir'] + 3] = 0                              # sin carteles ni objetos de la habitación de Aura

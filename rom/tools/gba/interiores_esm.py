@@ -1,35 +1,59 @@
 """Interiores de Hobbiton con los gráficos de Pokémon Esmeralda (no con la imagen del arte).
 
-Como en las casas de Villa Raíz: tileset primario de interiores de Esmeralda (Building) y un secundario propio que
-copia del de la casa de Aura (BrendansMaysHouse) el suelo de madera y el vacío negro, y añade las piezas que una casa
-hobbit necesita, dibujadas al estilo de Esmeralda (contorno oscuro, 3 o 4 tonos) con una paleta propia (la 12, que la
-casa de Aura no usa): paredes de madera y yeso con techo en arco, ventanas redondas, chimenea, estanterías, despensa,
-mesa redonda, butaca, alfombras, cama...
+Como las casas de Esmeralda: tileset primario de interiores (Building) y un secundario propio hecho con las piezas
+del secundario de las casas normales del juego (GenericBuilding): la cabaña de madera con vigas, el suelo de tablas,
+la alfombra, la mesa y las sillas de madera, las tinajas, la cajonera, la estantería, los sillones, la cama, las
+plantas y el felpudo. Sus paletas se recolorean a tonos hobbit (madera de miel, alfombra verde, cojines granate) y
+solo se dibuja aparte, al mismo estilo y con el contorno azul oscuro de Esmeralda, lo que el juego no tiene:
+chimenea, ventana redonda, puerta redonda, despensa y el mapa de Bilbo (paleta 12, libre en ese secundario).
 
-Cada habitación es: una rejilla de metatiles de base (suelo o vacío) + un lienzo de 16 px por casilla con los
-muebles y las paredes (capa de arriba) + la colisión (#) y las casillas especiales (S felpudo, P paso a otra sala).
+Una habitación es una rejilla de celdas: cada una con el metatile de Esmeralda de base (pared o suelo), el mueble
+de Esmeralda encima (su capa de arriba) o una pieza dibujada, y la colisión (#) y las casillas especiales.
 """
-import struct
-
 import numpy as np
 
-from rom_gba import BASE
 from tilesets import Tileset, Par
 
-EDIFICIO, CASA_AURA = 0x3df884, 0x3dfaf4          # tilesets de Esmeralda: Building y BrendansMaysHouse
+EDIFICIO, GENERICO = 0x3df884, 0x3dfb6c          # tilesets de Esmeralda: Building y GenericBuilding
 PAL_HOBBIT = 12
-SUELO, SUELO_IZQ, SUELO_PARED = 0x201, 0x204, 0x205
-VACIO = 0x21f
 CUBIERTA = 1
 MB_SALIDA_SUR, MB_PUERTA_INTERIOR = 0x65, 0x60
 
-# paleta 12: maderas, yesos, verdes, piedra y fuego
-PALETA = [(0, 0, 0), (48, 32, 24), (104, 64, 40), (152, 96, 56), (200, 144, 88), (248, 232, 200), (224, 200, 160),
-          (184, 152, 112), (56, 96, 48), (96, 152, 72), (160, 200, 104), (176, 168, 160), (112, 104, 104),
-          (248, 216, 88), (232, 120, 40), (176, 48, 40)]
+# recoloreado de las paletas del secundario de Esmeralda: (paleta, índice) -> color nuevo
+_R = {
+    6: {5: 0xc08a48, 6: 0xd8a868, 7: 0x6a4020, 8: 0xa86c38,              # tablas del suelo y de la pared
+        9: 0xeadcb4, 10: 0x3e6e36, 11: 0x5e9446, 12: 0x94c470,           # yeso; alfombra verde
+        13: 0xd88a6a, 14: 0xf4e0a8},
+    7: {11: 0x7a4a24, 14: 0xd49c5c, 15: 0xa8703c,                         # vigas y tablas de la pared
+        8: 0x3e6e36, 9: 0x5e9446, 10: 0x8cbc68},                          # edredón verde
+    8: {9: 0x5a1e1c, 10: 0x8a2e26, 11: 0xb84a36, 12: 0xe08a64},           # cojines y felpudo granate
+    9: {10: 0xf4d698, 12: 0xb88448, 13: 0xd8a460, 14: 0x7a4c28, 15: 0x9a6436},   # mesa, sillas, cajones
+    10: {5: 0xd0a058, 7: 0x7a4c28, 8: 0x9a6436},
+}
+
+# paleta 12 (piezas dibujadas), con los mismos tonos que las piezas recoloreadas
+PALETA = [0x000000, 0x424a6b, 0x6a4020, 0x9a6232, 0xc08a48, 0xf8f0d8, 0xeadcb4, 0xc8b48c,
+          0x3e6e36, 0x5e9446, 0x94c470, 0xb5b5a5, 0x7b7b84, 0xfff784, 0xf08030, 0xc03c30]
 O, WD, WM, WL, PL, PM, PS, GD, GM, GL, SL, SD, FY, FO, RD = range(1, 16)
 
 
+def _rgb(v):
+    return [v >> 16, (v >> 8) & 255, v & 255]
+
+
+class Lienzo:
+    """Piezas dibujadas de una habitación, en índices de la paleta 12 (0 = transparente)."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.a = np.zeros((h * 16, w * 16), np.uint8)
+
+    def pinta(self, x, y, img):
+        z = self.a[y * 16:y * 16 + img.shape[0], x * 16:x * 16 + img.shape[1]]
+        z[img > 0] = img[img > 0]
+
+
+# ------------------------------------------------------------------------------------------------ piezas dibujadas
 def _elipse(h, w, cx, cy, rx, ry):
     y, x = np.mgrid[0:h, 0:w]
     return ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
@@ -40,76 +64,6 @@ def _borde(m):
     e[1:, :] |= ~m[:-1, :]; e[:-1, :] |= ~m[1:, :]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]
     e[0, :] = e[-1, :] = True; e[:, 0] = e[:, -1] = True
     return m & e
-
-
-class Lienzo:
-    """Lienzo de la habitación en índices de la paleta 12 (0 = transparente: se ve el suelo de Esmeralda)."""
-
-    def __init__(self, w, h):
-        self.w, self.h = w, h
-        self.a = np.zeros((h * 16, w * 16), np.uint8)
-
-    def zona(self, x, y, an, al):
-        return self.a[y * 16:(y + al) * 16, x * 16:(x + an) * 16]
-
-    def pinta(self, x, y, img):
-        """Pega una pieza (img con 0 transparente) con su esquina en la casilla (x, y)."""
-        z = self.zona(x, y, img.shape[1] // 16, img.shape[0] // 16)
-        z[img > 0] = img[img > 0]
-
-
-# ------------------------------------------------------------------------------------------------ piezas
-def pared(ancho):
-    """Pared de 3 casillas de alto: techo de vigas en arco, yeso y zócalo de madera, con las esquinas redondeadas."""
-    w, h = ancho * 16, 48
-    a = np.zeros((h, w), np.uint8)
-    y, x = np.mgrid[0:h, 0:w]
-    a[:] = PL
-    a[(y >= 8) & (y < 12)] = PM
-    a[(y >= 12) & (y < 14) & ((x + y) % 2 == 0)] = PM
-    a[(y >= 16) & (y < 32) & ((x % 16 == 5) & (y % 8 == 3) | (x % 16 == 12) & (y % 8 == 7))] = PM
-    # vigas del techo
-    a[0:7] = WD
-    a[2] = WM
-    a[0] = O
-    a[7] = O
-    for xx in range(0, w, 16):
-        a[0:9, xx + 7:xx + 9] = WM
-        a[0:9, xx + 9] = WD
-        a[8, xx + 6:xx + 10] = O
-    # zócalo de madera
-    a[32:34] = WL
-    a[34] = O
-    a[35:46] = WM
-    for xx in range(0, w, 8):
-        a[35:46, xx] = WD
-        a[36:45, xx + 1] = WL
-    a[46] = WD
-    a[47] = O
-    # esquinas redondeadas (el túnel del agujero hobbit)
-    for lado in (0, 1):
-        r = 14
-        cx = r if lado == 0 else w - r
-        fuera = ~_elipse(h, w, cx, r, r, r) & (y < r) & ((x < r) if lado == 0 else (x >= w - r))
-        a[fuera] = 0
-    m = a > 0
-    a[_borde(m) & (y < 14)] = O
-    return a
-
-
-def arco_paso():
-    """Arco abierto en la pared (1 x 2 casillas) que lleva a otra sala del agujero hobbit."""
-    a = np.zeros((32, 16), np.uint8)
-    y, x = np.mgrid[0:32, 0:16]
-    hueco = (_elipse(32, 16, 8, 10, 7, 8) | (y >= 10)) & (x >= 1) & (x < 15)
-    marco = (_elipse(32, 16, 8, 10, 8, 9) | (y >= 10)) & (x >= 0) & (x < 16)
-    a[marco] = WM
-    a[marco & (x < 2)] = WL
-    a[hueco] = O
-    a[hueco & (y > 18)] = WD
-    a[hueco & (y > 26)] = WM
-    a[_borde(marco) & (y < 30)] = O
-    return a
 
 
 def chimenea(encendida=True):
@@ -168,23 +122,6 @@ def ventana_redonda():
     return a
 
 
-def estanteria():
-    """Estantería de libros (1 x 2 casillas)."""
-    a = np.zeros((32, 16), np.uint8)
-    a[1:31, 1:15] = WD
-    for yy in (2, 11, 20):
-        cols = [RD, GM, FY, WL, SL, GD, FO, RD, GM]
-        for k, xx in enumerate(range(3, 13, 2)):
-            alto = 7 if (k + yy) % 3 else 6
-            a[yy + 8 - alto:yy + 8, xx:xx + 2] = cols[(k + yy) % len(cols)]
-            a[yy + 8 - alto, xx:xx + 2] = O if (k % 2) else PL
-        a[yy + 8, 1:15] = WM
-    a[29:31, 1:15] = WM
-    m = a > 0
-    a[_borde(m)] = O
-    return a
-
-
 def despensa():
     """Aparador de la despensa (1 x 2): baldas con tarros, queso y platos, y puertas abajo."""
     a = np.zeros((32, 16), np.uint8)
@@ -217,210 +154,78 @@ def cuadro_mapa():
     return a
 
 
-def mesa_redonda():
-    """Mesa redonda de 2 x 2 casillas con tetera, tazas y una tarta."""
-    a = np.zeros((32, 32), np.uint8)
-    y, x = np.mgrid[0:32, 0:32]
-    tab = _elipse(32, 32, 16, 13, 14, 10)
-    a[(y >= 18) & (y < 30) & ((np.abs(x + 0.5 - 8) < 1.5) | (np.abs(x + 0.5 - 24) < 1.5))] = WD
-    a[tab] = WL
-    a[tab & ~_elipse(32, 32, 16, 12, 14, 10)] = WM
-    a[_elipse(32, 32, 16, 17, 14, 6) & ~tab & (y < 25)] = WD
-    canto = _elipse(32, 32, 16, 15, 14, 10) & ~tab
-    a[canto] = WM
-    a[_borde(tab | canto)] = O
-    a[_elipse(32, 32, 11, 11, 3.5, 3)] = SL          # tetera
-    a[_elipse(32, 32, 11, 10, 2, 1.5)] = PL
-    a[10:12, 14] = SL
-    for cx in (19, 23):                               # tazas
-        a[_elipse(32, 32, cx, 15, 1.6, 1.3)] = PL
-    t = _elipse(32, 32, 18, 9, 3.5, 2.5)              # tarta
-    a[t] = FY; a[t & (y > 9)] = FO
-    a[_borde(_elipse(32, 32, 18, 9, 3.5, 2.5))] = O
+def puerta_redonda():
+    """Puerta redonda de madera verde con marco de piedra (1 x 2 casillas), a otra sala del agujero hobbit."""
+    a = np.zeros((32, 16), np.uint8)
+    y, x = np.mgrid[0:32, 0:16]
+    marco = (_elipse(32, 16, 8, 12, 8, 10) | (y >= 12)) & (y < 31)
+    hoja = (_elipse(32, 16, 8, 13, 6, 8) | (y >= 13)) & (x >= 2) & (x < 14) & (y < 31)
+    a[marco] = SL
+    a[marco & ((x + y // 4) % 5 == 0)] = SD
+    a[hoja] = GM
+    a[hoja & (x < 5)] = GL
+    a[hoja & ((x == 5) | (x == 8) | (x == 11)) & (y > 6)] = GD
+    a[_elipse(32, 16, 8, 19, 1.3, 1.3)] = FY                  # pomo en el centro
+    a[_borde(hoja)] = GD
+    a[_borde(marco) & (y < 31)] = O
     return a
 
 
-def silla(mira_derecha=True):
-    a = np.zeros((16, 16), np.uint8)
-    a[3:12, 2:5] = WD                               # respaldo
-    a[3, 2:5] = WM
-    a[8:12, 3:13] = WM                              # asiento
-    a[8:11, 5:12] = GM                              # cojín
-    a[8, 5:12] = GL
-    a[12:15, 3] = WD; a[12:15, 12] = WD
-    a[_borde(a > 0)] = O
-    return a if mira_derecha else a[:, ::-1].copy()
-
-
-def butaca():
-    a = np.zeros((16, 16), np.uint8)
-    y, x = np.mgrid[0:16, 0:16]
-    a[1:13, 1:15] = GD
-    a[1:4, 2:14] = GM
-    a[5:12, 4:12] = GM
-    a[5, 4:12] = GL
-    a[4:13, 1:4] = GD; a[4:13, 12:15] = GD
-    a[4, 1:4] = GM; a[4, 12:15] = GM
-    a[13:15, 2] = WD; a[13:15, 13] = WD
-    a[_borde(a > 0)] = O
-    return a
-
-
-def barril():
-    a = np.zeros((16, 16), np.uint8)
-    b = _elipse(16, 16, 8, 8.5, 6.5, 7)
-    a[b] = WM
-    a[b & (np.mgrid[0:16, 0:16][1] > 10)] = WD
-    a[b & np.isin(np.mgrid[0:16, 0:16][0], (4, 12))] = SD
-    t = _elipse(16, 16, 8, 3.5, 5.5, 2.5)
-    a[t] = WL
-    a[_borde(b)] = O
-    return a
-
-
-def saco():
-    a = np.zeros((16, 16), np.uint8)
-    s = _elipse(16, 16, 8, 9.5, 6, 6)
-    a[s] = PM
-    a[s & (np.mgrid[0:16, 0:16][1] > 10)] = PS
-    a[2:5, 6:10] = PM
-    a[4, 6:10] = WD
-    a[_borde(s | (a > 0))] = O
-    return a
-
-
-def planta():
-    a = np.zeros((16, 16), np.uint8)
-    y, x = np.mgrid[0:16, 0:16]
-    m = (y >= 10) & (y < 15) & (np.abs(x + 0.5 - 8) < 4 + (14 - y) * 0.3)
-    a[m] = WM; a[m & (x > 9)] = WD; a[10, 4:13] = WL
-    for cx, cy, r in ((8, 5, 4.5), (4.5, 7, 3), (11.5, 7, 3)):
-        h = _elipse(16, 16, cx, cy, r, r * 0.9)
-        a[h] = GM
-        a[h & _elipse(16, 16, cx - 1, cy - 1.5, r * 0.5, r * 0.4)] = GL
-    a[_borde(a > 0)] = O
-    return a
-
-
-def cesta():
-    a = np.zeros((16, 16), np.uint8)
-    c = _elipse(16, 16, 8, 10, 7, 5)
-    a[c] = WL
-    a[c & ((np.mgrid[0:16, 0:16][1] + np.mgrid[0:16, 0:16][0]) % 3 == 0)] = WM
-    for cx in (5, 8, 11):
-        a[_elipse(16, 16, cx, 6.5, 2, 2)] = RD
-    a[_borde(a > 0)] = O
-    return a
-
-
-def alfombra(an, al):
-    """Alfombra ovalada trenzada, verde y ocre."""
-    w, h = an * 16, al * 16
-    a = np.zeros((h, w), np.uint8)
-    for k, c in enumerate((GD, GM, WL, GM, GD, GM)):
-        a[_elipse(h, w, w / 2, h / 2, w / 2 - 1 - k * 3, h / 2 - 1 - k * 3)] = c
-    a[_borde(a > 0)] = WD
-    return a
-
-
-def felpudo():
-    a = np.zeros((16, 16), np.uint8)
-    f = _elipse(16, 16, 8, 8.5, 7.5, 5.5)
-    a[f] = GM
-    a[_elipse(16, 16, 8, 8.5, 5, 3)] = GL
-    a[_elipse(16, 16, 8, 8.5, 3, 1.5)] = GM
-    a[_borde(f)] = WD
-    return a
-
-
-def cama():
-    """Cama hobbit de 2 x 3 casillas: cabecero de madera, almohada y edredón verde."""
-    a = np.zeros((48, 32), np.uint8)
-    y, x = np.mgrid[0:48, 0:32]
-    cab = (y >= 0) & (y < 10) & (x >= 1) & (x < 31) & _elipse(48, 32, 16, 10, 16, 10) | (y >= 5) & (y < 10) & \
-        (x >= 1) & (x < 31)
-    a[cab] = WM; a[cab & (y < 4)] = WL
-    marco = (y >= 9) & (y < 46) & (x >= 2) & (x < 30)
-    a[marco] = WD
-    a[(y >= 10) & (y < 44) & (x >= 3) & (x < 29)] = PL                  # sábana
-    alm = _elipse(48, 32, 16, 15, 10, 4)
-    a[alm] = PL; a[alm & (y > 16)] = PM
-    a[_borde(alm)] = PS
-    ed = (y >= 21) & (y < 44) & (x >= 3) & (x < 29)
-    a[ed] = GM
-    a[ed & ((x + y) % 6 == 0)] = GL
-    a[ed & (y >= 41)] = GD
-    a[21:23, 3:29] = PL
-    a[_borde(cab | marco)] = O
-    return a
-
-
-def mesilla():
-    a = np.zeros((16, 16), np.uint8)
-    a[5:15, 2:14] = WM
-    a[5:7, 2:14] = WL
-    a[9, 2:14] = WD
-    a[11:13, 7:9] = O
-    a[1:5, 7:9] = PL; a[0:2, 7:9] = FY; a[0, 7:9] = FO           # vela
-    a[_borde(a > 0)] = O
-    return a
-
-
-def escritorio():
-    """Escritorio de 2 x 1 con el Libro Rojo, papeles y pluma."""
+def hogar():
+    """Losas de piedra delante de la chimenea (2 x 1)."""
     a = np.zeros((16, 32), np.uint8)
-    a[2:12, 1:31] = WL
-    a[10:12, 1:31] = WM
-    a[12:15, 2:4] = WD; a[12:15, 28:30] = WD
-    a[3:9, 4:12] = RD; a[3, 4:12] = O; a[3:9, 8] = O                 # el Libro Rojo abierto
-    a[4:9, 15:22] = PL; a[5, 16:21] = PS; a[7, 16:20] = PS             # papeles
-    a[2:8, 25] = PL; a[2, 24:26] = O                                  # pluma
+    a[0:11, 1:31] = SL
+    a[0:11:5, 1:31] = SD
+    a[0:5, 16] = SD; a[5:11, 8] = SD; a[5:11, 24] = SD
     a[_borde(a > 0)] = O
     return a
 
 
-def baul():
+def servicio_te():
+    """Tetera, tazas y una tarta para poner encima de la mesa (2 x 1)."""
+    a = np.zeros((16, 32), np.uint8)
+    y, x = np.mgrid[0:16, 0:32]
+    t = _elipse(16, 32, 9, 8, 4, 3.5)
+    a[t] = PL; a[t & (y > 8)] = PS; a[5, 7:11] = SD; a[7:9, 13:15] = PS
+    a[_borde(t)] = O
+    for cx in (18, 22):
+        c = _elipse(16, 32, cx, 11, 1.8, 1.5); a[c] = PL; a[_borde(c)] = O
+    k = _elipse(16, 32, 25, 5, 4, 3)
+    a[k] = FY; a[k & (y > 5)] = FO; a[_borde(k)] = O; a[2:4, 25] = RD
+    return a
+
+
+def vela():
     a = np.zeros((16, 16), np.uint8)
-    a[4:15, 1:15] = WM
-    a[4:8, 1:15] = WL
-    a[8, 1:15] = WD
-    a[4:15, 4] = SD; a[4:15, 11] = SD
-    a[9:11, 7:9] = FY
+    a[6:11, 7:9] = PL; a[3:6, 7:9] = FY; a[3, 7:9] = FO; a[11, 5:11] = SL
     a[_borde(a > 0)] = O
     return a
 
 
-def armario():
-    a = np.zeros((32, 16), np.uint8)
-    a[1:31, 1:15] = WM
-    a[1:4, 1:15] = WL
-    a[5:29, 2:8] = WL; a[5:29, 8:14] = WL
-    a[5:29, 7:9] = WD
-    a[15:17, 6] = O; a[15:17, 9] = O
+def libro_rojo():
+    """El Libro Rojo abierto, con una pluma, para poner encima de una mesa (1 x 1)."""
+    a = np.zeros((16, 16), np.uint8)
+    a[4:11, 2:14] = RD
+    a[5:10, 3:7] = PL; a[5:10, 9:13] = PL
+    a[6, 4:6] = PS; a[8, 4:7] = PS; a[6, 10:12] = PS; a[8, 9:12] = PS
+    a[1:7, 13] = PL; a[1, 12:14] = O
     a[_borde(a > 0)] = O
     return a
 
-
-def perchero():
-    a = np.zeros((32, 16), np.uint8)
-    a[4:30, 7:9] = WD
-    a[29:31, 4:12] = WD
-    a[4:6, 3:13] = WD
-    a[6:20, 3:7] = GD; a[6:8, 3:7] = GM                             # la capa verde colgada
-    a[6:11, 10:13] = RD                                             # bufanda
-    a[_borde(a > 0)] = O
-    return a
 
 
 # ------------------------------------------------------------------------------------------------ secundario
 class Secundario:
-    """Secundario propio: paletas de la casa de Aura (6-11) + la hobbit (12); baldosas y metatiles nuevos."""
+    """Secundario propio: piezas de GenericBuilding (con sus paletas 6-11 recoloreadas) + la paleta 12."""
 
     def __init__(self, rom):
         self.pri = Tileset(rom, EDIFICIO, 512)
-        self.aura = Tileset(rom, CASA_AURA, 0x2c4 - 0x200)
-        self.pal = [list(p) for p in self.aura.pal]
-        self.pal[PAL_HOBBIT] = [list(c) for c in PALETA]
+        self.gen = Tileset(rom, GENERICO, 512)
+        self.pal = [list(p) for p in self.gen.pal]
+        for p, cs in _R.items():
+            for i, v in cs.items():
+                self.pal[p][i] = _rgb(v)
+        self.pal[PAL_HOBBIT] = [_rgb(v) for v in PALETA]
         self.tiles, self.metas, self.attrs = [], [], []
         self._m, self._t = {}, {}
 
@@ -442,18 +247,35 @@ class Secundario:
             self._m[k] = 512 + len(self.metas) - 1
         return self._m[k]
 
-    def importar(self, m):
-        """Metatile m de la casa de Aura, con sus baldosas propias copiadas (mismas paletas)."""
-        ent = []
-        for e in self.aura.metas[m - 512]:
+    def entradas(self, m):
+        """Las 8 entradas del metatile m de GenericBuilding, con sus baldosas copiadas a este secundario."""
+        out = []
+        for e in self.gen.metas[m - 512]:
             t = e & 1023
             if t >= 512:
-                a = self.aura.tile(t - 512)
+                a = self.gen.tile(t - 512)
                 if e & 0x400: a = a[:, ::-1]
                 if e & 0x800: a = a[::-1]
                 e = self.tile(a) | (e & 0xF000)
-            ent.append(e)
-        return self.meta(ent, self.aura.attrs[m - 512])
+            out.append(e)
+        return out
+
+    def fundir(self, e, t):
+        """Baldosa de mueble (entrada e) con una pieza de la paleta 12 encima: se pasa todo a la paleta 12
+        (al color más parecido) para que quepa en una sola baldosa."""
+        P = self.par()
+        b = P.tile(e & 1023)
+        if e & 0x400: b = b[:, ::-1]
+        if e & 0x800: b = b[::-1]
+        pal = np.array(self.pal[e >> 12], int)
+        p12 = np.array(self.pal[PAL_HOBBIT], int)
+        out = np.where(t > 0, t, 0).astype(np.uint8)
+        for yy in range(8):
+            for xx in range(8):
+                if not t[yy, xx] and b[yy, xx]:
+                    c = pal[b[yy, xx]]
+                    out[yy, xx] = 1 + int(np.argmin(((p12[1:] - c) ** 2).sum(1)))
+        return self.tile(out) | PAL_HOBBIT << 12
 
     def par(self):
         sec = type('S', (), {})()
@@ -462,130 +284,144 @@ class Secundario:
         return Par(self.pri, sec)
 
 
-def montar(rom, col, lienzo, especiales):
-    """Rejilla de base (suelo / vacío) + lienzo encima -> bloques. col: filas con '#', '.', 'S', 'P' y ' ' (vacío
-    sin suelo). Devuelve el secundario y las celdas (metatile | colisión | elevación)."""
+# ------------------------------------------------------------------------------------------------ habitaciones
+class Sala:
+    """Habitación de cabaña de madera de Esmeralda: rejilla de bases + muebles + piezas dibujadas."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.base = [[0x3a3] * w for _ in range(h)]           # suelo de tablas
+        for x in range(w):
+            self.base[0][x], self.base[1][x], self.base[2][x] = 0x391, 0x399, 0x3a1     # viga, pared, zócalo
+        for y, (i, d) in enumerate(((0x390, 0x392), (0x398, 0x39a), (0x3a0, 0x3a2))):
+            self.base[y][0], self.base[y][w - 1] = i, d                           # esquinas en arco
+        for y in range(3, h):
+            self.base[y][0] = 0x3a1                                               # columna en sombra
+        self.base[h - 1][0], self.base[h - 1][w - 1] = 0x3e6, 0x3e7               # esquinas de abajo
+        self.mueble = {}                     # (x, y) -> (metatile de Esmeralda, entero) o solo su capa de arriba
+        self.lienzo = Lienzo(w, h)
+
+    def pon(self, x, y, filas, entero=False):
+        """Muebles de Esmeralda: filas de metatiles con su esquina en (x, y). entero: el metatile tal cual
+        (los que ya están hechos sobre la alfombra o el suelo de la cabaña); si no, su capa de arriba sobre la base."""
+        for j, f in enumerate(filas):
+            for i, m in enumerate(f):
+                if m is not None:
+                    self.mueble[(x + i, y + j)] = (m, entero)
+
+    def alfombra(self, x, y, an, al):
+        for j in range(al):
+            fila = (0x394, 0x395, 0x396) if j == 0 else ((0x3a4, 0x3a5, 0x3a6) if j == al - 1 else (0x39c, 0x39d, 0x39e))
+            for i in range(an):
+                self.base[y + j][x + i] = fila[0] if i == 0 else (fila[2] if i == an - 1 else fila[1])
+
+    def dibuja(self, x, y, img):
+        self.lienzo.pinta(x, y, img)
+
+
+def montar(rom, sala, col, especiales):
+    """-> (secundario, celdas con colisión y elevación, bloques)."""
     S = Secundario(rom)
-    H, W = len(col), len(col[0])
-    suelo = {k: S.importar(m) for k, m in (('s', SUELO), ('i', SUELO_IZQ), ('p', SUELO_PARED), ('v', VACIO))}
+    H, W = sala.h, sala.w
+    assert len(col) == H and all(len(f) == W for f in col)
     celdas, bloques = [], np.zeros((H, W), int)
     for y in range(H):
         for x in range(W):
-            c = col[y][x]
-            if lienzo.base[y][x] == 'v':
-                b = suelo['v']
-            else:
-                b = suelo[lienzo.base[y][x]]
-            abajo = list(S.par().meta(b)[:4])
-            z = lienzo.a[y * 16:y * 16 + 16, x * 16:x * 16 + 16]
-            arriba = []
-            for k in range(4):
-                t = z[(k >> 1) * 8:(k >> 1) * 8 + 8, (k & 1) * 8:(k & 1) * 8 + 8]
-                arriba.append(S.tile(t) | PAL_HOBBIT << 12 if t.any() else 0)
+            base = S.entradas(sala.base[y][x])
+            ent = list(base)
+            if (x, y) in sala.mueble:
+                m, entero = sala.mueble[(x, y)]
+                e = S.entradas(m)
+                ent = e if entero else base[:4] + [f if f & 1023 else b for f, b in zip(e[4:], base[4:])]
+            z = sala.lienzo.a[y * 16:y * 16 + 16, x * 16:x * 16 + 16]
+            if z.any():
+                arriba = []
+                for k in range(4):
+                    t = z[(k >> 1) * 8:(k >> 1) * 8 + 8, (k & 1) * 8:(k & 1) * 8 + 8]
+                    if not t.any():
+                        arriba.append(ent[4 + k])
+                    elif ent[4 + k] & 1023:
+                        arriba.append(S.fundir(ent[4 + k], t))          # pieza dibujada encima del mueble
+                    else:
+                        arriba.append(S.tile(t) | PAL_HOBBIT << 12)
+                ent = ent[:4] + arriba
             comp = especiales.get((x, y), 0)
-            m = S.meta(abajo + arriba, CUBIERTA << 12 | comp) if (any(arriba) or comp) else b
+            m = S.meta(ent, CUBIERTA << 12 | comp)
             bloques[y, x] = m
             if (x, y) in especiales:
                 celdas.append(m)
-            elif c == '#':
+            elif col[y][x] == '#':
                 celdas.append(m | 1 << 10)
             else:
                 celdas.append(m | 3 << 12)
-    return S, celdas, bloques, suelo['v']
+    vacio = S.meta([0x5010] * 4 + [0] * 4, 0)           # negro de Esmeralda (baldosa 0x10, paleta 5)
+    return S, celdas, bloques, vacio
 
 
-# ------------------------------------------------------------------------------------------------ habitaciones
-# Bolsón Cerrado, la sala (11 x 10). S: felpudo de salida a la calle · P: arco al dormitorio de Frodo
+# Bolsón Cerrado, la sala (12 x 9). S: felpudo de salida a la calle · P: puerta redonda al dormitorio
 BOLSON_COL = [
-    "###########",
-    "###########",
-    "###P#######",      # pared: estantería, ventana, arco al dormitorio, chimenea, mapa, ventana, despensa
-    "##..###..##",      # barril · hogar de la chimenea y butaca · planta
-    "##........#",      # saco
-    "#...####..#",      # sillas y mesa redonda
-    "#...####..#",
-    "#........##",      # cesta
-    "#....S....#",      # felpudo
-    "###########",
+    "############",
+    "############",
+    "###P########",      # estantería, puerta del dormitorio, chimenea, ventana redonda, despensa, cajonera
+    "#...###...#.",      # tinajas · hogar y sillón · planta
+    "#..####.....",      # sillas y mesa sobre la alfombra
+    "...####.....",
+    "............",
+    "............",
+    "#....SS....#",      # felpudo
 ]
 
 
-def _base(W, H, x0, x1, y_suelo, y_fin):
-    """Rejilla de base: vacío alrededor, suelo de madera de Esmeralda dentro (con sus sombras)."""
-    base = [['v'] * W for _ in range(H)]
-    for y in range(y_suelo, y_fin + 1):
-        for x in range(x0, x1 + 1):
-            base[y][x] = 'p' if y == y_suelo else ('i' if x == x0 else 's')
-    return base
-
-
 def sala_bolson():
-    W, H = 11, 10
-    L = Lienzo(W, H)
-    L.base = _base(W, H, 1, 9, 3, 8)
-    L.pinta(1, 0, pared(9))
-    L.pinta(1, 1, estanteria())
-    L.pinta(2, 1, estanteria())
-    L.pinta(3, 1, arco_paso())
-    L.pinta(4, 1, chimenea(True))
-    L.pinta(6, 1, cuadro_mapa())
-    L.pinta(7, 1, ventana_redonda())
-    L.pinta(9, 1, despensa())
-    # suelo
-    hogar = np.zeros((16, 32), np.uint8)
-    hogar[0:10, 1:31] = SL; hogar[0:10:4, 1:31] = SD; hogar[9, 1:31] = O; hogar[0:10, 1] = O; hogar[0:10, 30] = O
-    L.pinta(4, 3, hogar)
-    L.pinta(3, 4, alfombra(6, 4))
-    L.pinta(1, 3, barril())
-    L.pinta(1, 4, saco())
-    L.pinta(6, 3, butaca())
-    L.pinta(9, 3, planta())
-    L.pinta(4, 5, silla(True)); L.pinta(4, 6, silla(True))
-    L.pinta(7, 5, silla(False)); L.pinta(7, 6, silla(False))
-    L.pinta(5, 5, mesa_redonda())
-    L.pinta(9, 7, cesta())
-    L.pinta(5, 8, felpudo())
-    return L
+    s = Sala(12, 9)
+    s.pon(1, 0, [[0x26e, 0x26f], [0x276, 0x277], [0x27e, 0x27f]])          # estantería de Esmeralda
+    s.dibuja(3, 1, puerta_redonda())
+    s.dibuja(4, 1, chimenea(True))
+    s.dibuja(6, 1, ventana_redonda())
+    s.dibuja(8, 1, despensa())
+    s.pon(9, 0, [[0x3b4, 0x3b5], [0x3bc, 0x3bd]], entero=True)             # cajonera de la cabaña
+    s.pon(0, 3, [[0x3b7], [0x3b7]], entero=True)                           # tinajas
+    s.dibuja(4, 3, hogar())
+    s.pon(6, 3, [[0x2e1]])                                                 # sillón
+    s.pon(10, 3, [[0x290], [0x298]])                                       # planta
+    s.alfombra(2, 4, 7, 3)
+    s.pon(4, 4, [[0x3aa, 0x3ab], [0x3b2, 0x3b3]], entero=True)             # mesa
+    s.dibuja(4, 4, servicio_te())
+    s.pon(3, 4, [[0x3ae], [0x3ae]], entero=True)                           # sillas
+    s.pon(6, 4, [[0x3af], [0x3af]], entero=True)
+    s.pon(5, 8, [[0x3ac, 0x3ad]], entero=True)                             # felpudo
+    return s
 
 
-# Dormitorio de Frodo (11 x 10). S: felpudo, vuelve a la sala
+# Dormitorio de Frodo (10 x 8). S: felpudo, vuelve a la sala
 CUARTO_COL = [
-    "###########",
-    "###########",
-    "###########",      # armario, ventana redonda, estanterías, mapa de la Tierra Media, perchero
-    "####...####",      # escritorio con el Libro Rojo y su silla · cama · mesilla con vela
-    "#......##.#",
-    "#......##.#",
-    "#.........#",
-    "##........#",      # baúl
-    "#....S...##",      # felpudo · planta
-    "###########",
+    "##########",
+    "##########",
+    "##########",      # cajonera, armario verde, ventana redonda, mapa, estantería
+    "####...##.",      # escritorio con el Libro Rojo y su silla · cama
+    "###....##.",
+    "#.........",
+    "#.........",
+    "#...SS...#",
 ]
 
 
 def cuarto_frodo():
-    W, H = 11, 10
-    L = Lienzo(W, H)
-    L.base = _base(W, H, 1, 9, 3, 8)
-    L.pinta(1, 0, pared(9))
-    L.pinta(1, 1, armario())
-    L.pinta(2, 1, ventana_redonda())
-    L.pinta(4, 1, estanteria())
-    L.pinta(5, 1, cuadro_mapa())
-    L.pinta(6, 1, estanteria())
-    L.pinta(9, 1, perchero())
-    L.pinta(3, 5, alfombra(4, 3))
-    L.pinta(1, 3, escritorio())
-    L.pinta(3, 3, silla(False))
-    L.pinta(9, 8, planta())
-    L.pinta(7, 3, cama())
-    L.pinta(9, 3, mesilla())
-    L.pinta(1, 7, baul())
-    L.pinta(5, 8, felpudo())
-    return L
+    s = Sala(10, 8)
+    s.pon(1, 1, [[0x268, 0x269], [0x270, 0x271]])                          # cajonera y armario
+    s.dibuja(3, 1, ventana_redonda())
+    s.dibuja(5, 1, cuadro_mapa())
+    s.pon(6, 0, [[0x26e, 0x26f], [0x276, 0x277], [0x27e, 0x27f]])          # estantería
+    s.pon(1, 3, [[0x24c, 0x24d], [0x254, 0x255]])                          # escritorio
+    s.dibuja(1, 3, libro_rojo())
+    s.pon(3, 3, [[0x22c]])                                                 # silla
+    s.pon(7, 3, [[0x25a, 0x25b], [0x262, 0x263]])                          # cama
+    s.alfombra(3, 5, 4, 2)
+    s.pon(4, 7, [[0x3ac, 0x3ad]], entero=True)
+    return s
 
 
-def vista(S, bloques, ruta):
+def vista(S, bloques, ruta, escala=3):
     from PIL import Image
     P = S.par()
     H, W = bloques.shape
@@ -593,7 +429,7 @@ def vista(S, bloques, ruta):
     for y in range(H):
         for x in range(W):
             P.dibuja_meta(int(bloques[y, x]), img, x * 16, y * 16)
-    Image.fromarray(img).resize((W * 48, H * 48), Image.NEAREST).save(ruta)
+    Image.fromarray(img).resize((W * 16 * escala, H * 16 * escala), Image.NEAREST).save(ruta)
 
 
 if __name__ == '__main__':
@@ -601,7 +437,6 @@ if __name__ == '__main__':
     from rom_gba import ROM
     rom = ROM(open(sys.argv[1], 'rb').read())
     for nombre, f, col in (('sala', sala_bolson, BOLSON_COL), ('cuarto', cuarto_frodo, CUARTO_COL)):
-        L = f()
-        S, celdas, bloques, _ = montar(rom, col, L, {})
+        S, celdas, bloques, _ = montar(rom, f(), col, {})
         vista(S, bloques, sys.argv[2] + '_' + nombre + '.png')
         print(nombre, 'baldosas', len(S.tiles), 'metatiles', len(S.metas))
