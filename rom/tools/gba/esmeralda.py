@@ -230,6 +230,41 @@ def _texto(t):
     return bytes(0 if c == ' ' else 0xBB + ord(c) - ord('A') for c in t)
 
 
+# tabla de caracteres de Esmeralda (la internacional, con tildes, eñe y signos de apertura)
+_TABLA = {' ': 0x00, 'À': 0x01, 'Á': 0x02, 'Â': 0x03, 'Ç': 0x04, 'È': 0x05, 'É': 0x06, 'Ê': 0x07, 'Ë': 0x08,
+          'Ì': 0x09, 'Î': 0x0B, 'Ï': 0x0C, 'Ò': 0x0D, 'Ó': 0x0E, 'Ô': 0x0F, 'Ù': 0x11, 'Ú': 0x12, 'Û': 0x13,
+          'Ñ': 0x14, 'à': 0x16, 'á': 0x17, 'ç': 0x19, 'è': 0x1A, 'é': 0x1B, 'ê': 0x1C, 'ë': 0x1D, 'ì': 0x1E,
+          'î': 0x20, 'ï': 0x21, 'ò': 0x22, 'ó': 0x23, 'ô': 0x24, 'ù': 0x26, 'ú': 0x27, 'û': 0x28, 'ñ': 0x29,
+          'º': 0x2A, 'ª': 0x2B, '&': 0x2D, '+': 0x2E, '¿': 0x51, '¡': 0x52, 'Í': 0x5A, '%': 0x5B, '(': 0x5C,
+          ')': 0x5D, 'í': 0x6F, '!': 0xAB, '?': 0xAC, '.': 0xAD, '-': 0xAE, '…': 0xB0, '"': 0xB1, "'": 0xB4,
+          ',': 0xB8, '/': 0xBA, ':': 0xF0, '\n': 0xFE}
+
+
+def texto_juego(t):
+    """Texto con mayúsculas, minúsculas, tildes y signos, terminado en 0xFF."""
+    out = bytearray()
+    saltos = 0
+    for c in t:
+        if c == '\n':                    # la 1.ª línea nueva baja al 2.º renglón; las siguientes desplazan el texto
+            out.append(0xFE if saltos == 0 else 0xFA)
+            saltos += 1
+        elif 'A' <= c <= 'Z':
+            out.append(0xBB + ord(c) - ord('A'))
+        elif 'a' <= c <= 'z':
+            out.append(0xD5 + ord(c) - ord('a'))
+        elif '0' <= c <= '9':
+            out.append(0xA1 + ord(c) - ord('0'))
+        else:
+            out.append(_TABLA[c])
+    return bytes(out) + b'\xff'
+
+
+def guion_cartel(es, texto):
+    """Guion de cartel: msgbox texto, MSGBOX_SIGN; end."""
+    tx = es.poner(texto_juego(texto))
+    return es.poner(struct.pack('<BBI', 0x0F, 0, BASE + tx) + bytes([0x09, 0x03, 0x02]))
+
+
 def _alcanzables(col, desde):
     W, H = len(col[0]), len(col)
     vistos, pila = {desde}, [desde]
@@ -311,9 +346,13 @@ def hobbiton(rom, es):
             struct.pack_into('<H', rom.d, bloques + 2 * i_, b | 1 << 10)
     warps = es.poner(struct.pack('<hhBBBB', px, py, 0, 0, CASA_AURA_1F[1], CASA_AURA_1F[0]) +
                      struct.pack('<hhBBBB', px, py + 1, 0, 0, CASA_AURA_1F[1], CASA_AURA_1F[0]))
+    # carteles: el de madera de Esmeralda, con su texto
+    bgs = b''.join(struct.pack('<HHBBHI', c['x'], c['y'], 0, 0, 0, BASE + guion_cartel(es, c['texto']))
+                   for c in M.carteles)
     ev = m['eventos']
-    rom.d[ev:ev + 4] = bytes([0, 2, 0, 0])
+    rom.d[ev:ev + 4] = bytes([0, 2, 0, len(M.carteles)])
     struct.pack_into('<I', rom.d, ev + 8, BASE + warps)
+    struct.pack_into('<I', rom.d, ev + 16, BASE + es.poner(bgs))
     struct.pack_into('<I', rom.d, m['dir'] + 8, BASE + es.poner(b'\x00'))       # sin guiones
     struct.pack_into('<I', rom.d, m['dir'] + 12, 0)                              # sin conexiones (Ruta 101)
     # el nombre que sale al entrar (y en el mapa de la región)

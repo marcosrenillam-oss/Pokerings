@@ -35,6 +35,10 @@ ESQ_INT = {(1, 0): 0x0c2, (0, 0): 0x0c0}   # esquinas interiores del estanque (c
 PUENTE = dict(arriba=0x297, abajo=0x29f, izq_arriba=0x295, izq_abajo=0x29d, der_arriba=0x296, der_abajo=0x29e)
 FLORES = 0x004
 ARBUSTO = 0x202                         # Petalia: arbusto redondo
+PUERTA_BOLSON = (17, 4)
+# paletas propias: copias de la paleta 2 con otros colores de puerta (7 amarilla, 11 azul, 12 verde; 2 es la roja)
+DOOR_RGB = {7: ((255, 222, 99), (214, 165, 41)), 11: ((99, 165, 239), (57, 99, 189)),
+            12: ((115, 198, 74), (49, 123, 41))}
 
 
 class Secundario:
@@ -75,6 +79,10 @@ class Secundario:
             k = b.tobytes()
             if k in self._tcache:
                 return self._tcache[k] | fl
+        for fl, b in ((0, a), (0x400, a[:, ::-1]), (0x800, a[::-1]), (0xC00, a[::-1, ::-1])):
+            k = b.tobytes()
+            if k in self._pcache:                   # la misma baldosa ya está en el primario (General)
+                return self._pcache[k] | fl
         assert len(self.tiles) < 512, 'baldosas del secundario llenas'
         self.tiles.append(a)
         n = 512 + len(self.tiles) - 1
@@ -87,92 +95,10 @@ class Secundario:
         self._tcache = {}
         for i, t in enumerate(self.tiles):
             self._tcache.setdefault(t.tobytes(), 512 + i)
-
-
-# ---------------------------------------------------------------- el plano a partir del arte
-def plano():
-    arte = np.array(Image.open(os.path.join(HOBBITON, 'hobbiton.webp')).convert('RGB')).astype(int)
-    alto = np.array(Image.open(os.path.join(HOBBITON, 'hobbiton.alto.png')))[..., 3] > 0
-    d = json.load(open(os.path.join(HOBBITON, 'hobbiton.json')))
-    r, g, b = arte[..., 0], arte[..., 1], arte[..., 2]
-    agua = (b > r + 40) & (b > g)
-    arena = (r > 170) & (g > 110) & (b < 130) & (r > g + 15)
-    lum = (r * 3 + g * 6 + b) / 10
-    oscuro = (g > r) & (g >= b) & (lum < 105)          # follaje oscuro: copas de árbol
-    f = lambda m: m.reshape(H, 16, W, 16).mean(axis=(1, 3))
-    fa, fp, fal, fo = f(agua), f(arena), f(alto), f(oscuro)
-    sem = np.full((H, W), '.', '<U1')
-    sem[(fal > 0.3) | (fo > 0.4)] = 'T'
-    sem[fp > 0.22] = '='
-    sem[fa > 0.25] = '~'
-    # fuera manchas azules sueltas (puertas y flores azules): el río son grupos grandes
-    from scipy import ndimage
-    et, n = ndimage.label(sem == '~')
-    for i in range(1, n + 1):
-        if (et == i).sum() < 6:
-            sem[et == i] = '.'
-    return sem, d, dict(agua=fa, camino=fp, alto=fal)
-
-
-# ---------------------------------------------------------------- casas
-PUERTA_BOLSON = (17, 4)
-CORRAL = (21, 62, 29, 66)               # x0, y0, x1, y1 del corral de las ovejas (valla)
-CORRAL_PUERTA = (25,)
-CASA_ESMERALDA = [[0x008, 0x009, 0x009, 0x00a], [0x010, 0x011, 0x011, 0x012],   # casa de tejado rojo de General
-                  [0x018, 0x019, 0x00b, 0x01a], [0x020, 0x021, 0x013, 0x022]]   # puerta en la columna 1
-COLOR_PUERTA = {'verde': 12, 'turquesa': 11, 'azul': 11, 'dorada': 7, 'ocre': 7, 'ámbar': 7, 'crema': 7,
-                'roja': 2, 'rojo': 2}
-DOOR_RGB = {2: None, 7: ((255, 222, 99), (214, 165, 41)), 11: ((99, 165, 239), (57, 99, 189)),
-            12: ((115, 198, 74), (49, 123, 41))}
-
-
-def casas(d):
-    """Lista de edificios a partir de las puertas del arte."""
-    lista = []
-    for e in d['eventos']:
-        if e['t'] != 'puerta':
-            continue
-        x, y = e['x'], e['y']
-        nombre = e['nombre']
-        if (x, y) == PUERTA_BOLSON:
-            lista.append(dict(tipo='hobbit', x=x, y=y, an=7, al=5, pal=12, nombre=nombre))
-        elif 'Taberna' in nombre:
-            lista.append(dict(tipo='taberna', x=x, y=y, an=6, al=5, col=4, pal=7, nombre=nombre))
-        elif 'Molino' in nombre:
-            lista.append(dict(tipo='molino', x=x, y=y, an=5, al=4, col=1, pal=2, nombre=nombre))
-        elif 'Almacén' in nombre:
-            lista.append(dict(tipo='hobbit', x=x, y=y, an=3, al=3, pal=7, nombre=nombre))
-        else:
-            pal = 2
-            for k, v in COLOR_PUERTA.items():
-                if k in nombre.lower():
-                    pal = v
-            lista.append(dict(tipo='hobbit', x=x, y=y, an=5, al=4, pal=pal, nombre=nombre))
-    for c in lista:
-        if c['tipo'] == 'hobbit':
-            c['x0'], c['y0'] = c['x'] - c['an'] // 2, c['y'] - (c['al'] - 1)
-        else:
-            c['x0'], c['y0'] = c['x'] - c['col'], c['y'] - (c['al'] - 1)
-    # el Árbol de la Fiesta, en el centro del pueblo
-    lista.append(dict(tipo='arbol', x=None, y=None, an=8, al=7, x0=13, y0=29, pal=2, nombre='Árbol de la Fiesta'))
-    return lista
-
-
-def encajar(lista, sem):
-    """Reduce las casas hobbit que pisan agua u otra casa (5x4 -> 5x3 -> 3x3)."""
-    ocupado = np.zeros((H, W), bool)
-    for c in sorted(lista, key=lambda c: -c['an'] * c['al']):
-        if c['tipo'] == 'hobbit' and (c['x'], c['y']) != PUERTA_BOLSON:
-            for an, al in ((c['an'], c['al']), (5, 3), (3, 3)):
-                x0, y0 = c['x'] - an // 2, c['y'] - (al - 1)
-                zona = (slice(max(y0, 0), y0 + al), slice(max(x0, 0), x0 + an))
-                arriba = (slice(max(y0, 0), y0 + al - 1), zona[1])       # sin la fila de la puerta
-                if x0 >= 0 and x0 + an <= W and not ocupado[zona].any() and not (sem[zona] == '~').any() and \
-                        (sem[arriba] == '=').sum() <= 1:
-                    break
-            c.update(an=an, al=al, x0=x0, y0=y0)
-        ocupado[c['y0']:c['y0'] + c['al'], c['x0']:c['x0'] + c['an']] = True
-    return lista
+        # baldosas del primario que se pueden reutilizar: todas menos las animadas (agua, flores, cascadas: 432-511)
+        self._pcache = {}
+        for i in range(432):
+            self._pcache.setdefault(self.pri.tile(i).tobytes(), i)
 
 
 # ---------------------------------------------------------------- construcción del mapa
@@ -190,8 +116,13 @@ class Mapa:
             pal = [list(c) for c in base]
             pal[10] = list(cols[0]); pal[11] = list(cols[1])
             self.sec.pal[p] = [_a555(c) for c in pal]
-        self.arborada = Tileset(rom, ARBORADA, 512)
-        self.malvalona = Tileset(rom, 0x3df77c, 512)     # valla de madera de la Guardería    # de aquí salen los puentes de troncos (baldosas de General)
+        # copas otoñales: la paleta 2 con las hojas (colores 1-4) naranjas o doradas
+        for p, hojas in OTONO_RGB.items():
+            pal = [list(c) for c in base]
+            pal[1:5] = [list(c) for c in hojas]
+            self.sec.pal[p] = [_a555(c) for c in pal]
+        self.arborada = Tileset(rom, ARBORADA, 512)      # puentes de troncos (baldosas de General)
+        self.malvalona = Tileset(rom, 0x3df77c, 512)     # valla de madera de la Guardería
         self.bloques = np.zeros((H, W), np.uint16)      # metatile
         self.colision = np.zeros((H, W), np.uint8)
 
@@ -222,41 +153,34 @@ class Mapa:
             ent.append(e)
         return self.sec.meta(ent, ts.attrs[m - 512])
 
-    def encima(self, img, masc, pal, fondo_meta, attr=CUBIERTA << 12 | MB_NORMAL):
-        """Metatiles con el fondo original del juego abajo (p. ej. agua) y la imagen en la capa de arriba."""
-        h, w = img.shape
-        ids = np.zeros((h // 16, w // 16), int)
-        abajo = list(self.P.meta(fondo_meta)[:4])
-        for cy in range(h // 16):
-            for cx in range(w // 16):
-                arriba = []
-                for k in range(4):
-                    oy, ox = cy * 16 + (k >> 1) * 8, cx * 16 + (k & 1) * 8
-                    t = np.where(masc[oy:oy + 8, ox:ox + 8], img[oy:oy + 8, ox:ox + 8], 0).astype(np.uint8)
-                    arriba.append(self.sec.tile(t) | pal << 12 if t.any() else 0)
-                ids[cy, cx] = self.sec.meta(abajo + arriba, attr)
-        return ids
+    def _baldosas(self, img, masc, cy, cx, pal):
+        ent = []
+        for k in range(4):
+            oy, ox = cy * 16 + (k >> 1) * 8, cx * 16 + (k & 1) * 8
+            t = np.where(masc[oy:oy + 8, ox:ox + 8], img[oy:oy + 8, ox:ox + 8], 0).astype(np.uint8)
+            ent.append(self.sec.tile(t) | pal << 12 if t.any() else 0)
+        return ent
 
-    def imagen_a_metatiles(self, img, masc, pal, fondo_meta=CESPED, attr=CUBIERTA << 12 | MB_NORMAL):
-        """Convierte una imagen (índices de la paleta 2) en metatiles nuevos sobre un fondo. Devuelve matriz de ids."""
+    def imagen(self, img, masc, pal=2, attr=CUBIERTA << 12 | MB_NORMAL):
+        """Una casilla opaca de 16x16 (p. ej. el huerto) como metatile de una sola capa."""
+        return self.sec.meta(self._baldosas(img, masc, 0, 0, pal) + [0] * 4, attr)
+
+    def poner(self, img, masc, pal, x0, y0, colision=True, capa=CUBIERTA, comp=MB_NORMAL):
+        """Pone una imagen sobre el mapa: abajo queda lo que ya había (césped, camino, agua) y la imagen va en la
+        capa de arriba. capa CUBIERTA: Frodo pasa por encima; NORMAL: la imagen tapa a Frodo."""
         h, w = img.shape
-        cesped = self.P.meta(fondo_meta)
-        ids = np.zeros((h // 16, w // 16), int)
         for cy in range(h // 16):
             for cx in range(w // 16):
-                ent = []
-                for k in range(4):
-                    oy, ox = cy * 16 + (k >> 1) * 8, cx * 16 + (k & 1) * 8
-                    fondo = self.pri.tile(cesped[k] & 1023)
-                    if cesped[k] & 0x400: fondo = fondo[:, ::-1]
-                    if cesped[k] & 0x800: fondo = fondo[::-1]
-                    t = fondo.copy()
-                    mm = masc[oy:oy + 8, ox:ox + 8]
-                    t[mm] = img[oy:oy + 8, ox:ox + 8][mm]
-                    p = (cesped[k] >> 12) if not mm.any() else pal
-                    ent.append(self.sec.tile(t) | p << 12)
-                ids[cy, cx] = self.sec.meta(ent + [0, 0, 0, 0], attr)
-        return ids
+                x, y = x0 + cx, y0 + cy
+                if not masc[cy * 16:cy * 16 + 16, cx * 16:cx * 16 + 16].any():
+                    continue
+                abajo = list(self.P.meta(int(self.bloques[y, x]))[:4])
+                self.bloques[y, x] = self.sec.meta(abajo + self._baldosas(img, masc, cy, cx, pal), capa << 12 | comp)
+                if colision:
+                    self.colision[y, x] = 1
+
+OTONO_RGB = {6: ((255, 206, 99), (239, 140, 49), (189, 82, 33), (99, 41, 16)),
+             8: ((255, 239, 132), (231, 198, 57), (173, 140, 24), (99, 74, 0))}
 
 
 def _a555(c):
@@ -264,147 +188,56 @@ def _a555(c):
     return [(r << 3) | (r >> 2), (g << 3) | (g >> 2), (b << 3) | (b >> 2)]
 
 
-def _unir_caminos(sem, arbol, edif):
-    """Todos los senderos tienen que poder recorrerse: si árboles o arbustos dejan un trozo de camino aislado, se
-    quitan los que hay entre medias (por el camino más corto desde la zona principal)."""
-    import heapq
-    inicio = (PUERTA_BOLSON[0], PUERTA_BOLSON[1] + 1)
+OTONO = {1: 6, 2: 8}                    # paletas de las copas otoñales (naranja, dorada)
+COLOR_FLOR = {'r': 2, 'y': 7, 'a': 11}  # flores rojas (las de Esmeralda), amarillas y azules (otra paleta)
 
-    def coste(x, y):
-        c = sem[y, x]
-        if c in '.=P':
-            return 1
-        if c in 'Tb':
-            return 25
-        return None
 
-    while True:
-        vist, pila = {inicio}, [inicio]
-        while pila:
-            x, y = pila.pop()
-            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if 0 <= n[0] < W and 0 <= n[1] < H and n not in vist and sem[n[1], n[0]] in '.=P' and \
-                        arbol[n[1], n[0]] == 0:
-                    vist.add(n); pila.append(n)
-        sueltos = [(x, y) for y in range(H) for x in range(W) if sem[y, x] in '=P' and (x, y) not in vist]
-        if not sueltos:
-            return
-        # Dijkstra desde la zona principal hasta el trozo suelto más cercano
-        dist = {p: 0 for p in vist}
-        ant = {}
-        cola = [(0, p) for p in vist]
-        heapq.heapify(cola)
-        objetivo = set(sueltos)
-        fin = None
-        while cola:
-            dd, (x, y) = heapq.heappop(cola)
-            if (x, y) in objetivo:
-                fin = (x, y); break
-            if dd > dist.get((x, y), 1e9):
-                continue
-            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if 0 <= n[0] < W and 0 <= n[1] < H:
-                    c = coste(*n)
-                    if c is None:
-                        continue
-                    if arbol[n[1], n[0]]:
-                        c = 25
-                    if dd + c < dist.get(n, 1e9):
-                        dist[n] = dd + c; ant[n] = (x, y)
-                        heapq.heappush(cola, (dd + c, n))
-        if fin is None:
-            for x, y in sueltos:          # no hay manera: ese trozo deja de ser camino
-                sem[y, x] = '.'
-            continue
-        p = fin
-        while p in ant:
-            x, y = p
-            if arbol[y, x]:
-                k = arbol[y, x]
-                tx, ty = x - (k in (2, 4)), y - (k in (3, 4))
-                arbol[ty:ty + 2, tx:tx + 2] = 0
-                for yy in (ty, ty + 1):
-                    for xx in (tx, tx + 1):
-                        if sem[yy, xx] == 'T':
-                            sem[yy, xx] = '.'
-            if sem[y, x] in 'Tb':
-                sem[y, x] = '.'
-            p = ant[p]
+def _cambia_paleta(entradas, de, a):
+    return [(e & 0x0FFF) | (a << 12) if (e >> 12) == de and e & 1023 else e for e in entradas]
 
 
 def construir(rom):
-    import casas_hobbit
-    sem, d, fr = plano()
+    import casas_hobbit as ch
+    import plano_hobbiton as ph
+    from scipy import ndimage
+    p = ph.hobbiton()
+    sem = p.s.copy()
     M = Mapa(rom)
-    edif = encajar(casas(d), sem)
-    ocupado = np.zeros((H, W), bool)
-    for c in edif:
-        ocupado[c['y0']:c['y0'] + c['al'], c['x0']:c['x0'] + c['an']] = True
-    # delante de cada puerta, camino
-    for c in edif:
-        if c['x'] is None:
-            continue
-        # camino desde la puerta hacia abajo hasta enlazar con un sendero (como en el arte)
-        tramo = []
-        for y in range(c['y'] + 1, min(H, c['y'] + 8)):
-            if sem[y, c['x']] == '~' or ocupado[y, c['x']]:
-                tramo = tramo[:1]
-                break
-            if sem[y, c['x']] == '=' and y > c['y'] + 1:
-                break
-            tramo.append(y)
-        else:
-            tramo = tramo[:1]
-        for y in tramo:
-            sem[y, c['x']] = '='
-    sem[ocupado] = 'B'
-    x0, y0, x1, y1 = CORRAL
-    sem[y0:y1 + 1, x0:x1 + 1] = np.where(sem[y0:y1 + 1, x0:x1 + 1] == '~', '~', '.')
-    # camino: quitar casillas sueltas
-    for y in range(H):
-        for x in range(W):
-            if sem[y, x] == '=':
-                n = sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                        if 0 <= x + dx < W and 0 <= y + dy < H and sem[y + dy, x + dx] == '=')
-                if n == 0:
-                    sem[y, x] = '.'
-    # puentes: en el arte son tablas sobre el río, así que salen como camino con agua arriba y abajo
-    puente = np.zeros((H, W), bool)
-    for y in range(H):
-        for x in range(W):
-            if sem[y, x] != '=':
-                continue
-            arriba = any(0 <= y - k and sem[y - k, x] == '~' for k in (1, 2))
-            abajo = any(y + k < H and sem[y + k, x] == '~' for k in (1, 2))
-            if arriba and abajo:
-                puente[y, x] = True
-    # los puentes de troncos miden 2 casillas de alto
-    for y in range(H):
-        for x in range(W):
-            if puente[y, x] and not (y + 1 < H and puente[y + 1, x]) and not (y > 0 and puente[y - 1, x]):
-                if y + 1 < H and sem[y + 1, x] in '~=':
-                    puente[y + 1, x] = True
-                elif y > 0 and sem[y - 1, x] in '~=':
-                    puente[y - 1, x] = True
-    sem[puente] = 'P'
-    # árboles en bloques de 2x2
-    arbol = np.zeros((H, W), int)      # 0 nada, 1 TL, 2 TR, 3 BL, 4 BR
+    # -- puentes: el camino que cruza el río. De este a oeste, troncos de Arborada; de norte a sur, tablas
+    sobre = (sem == '=') & p.agua
+    et, n = ndimage.label(sobre)
+    for i in range(1, n + 1):
+        ys, xs = np.where(et == i)
+        horiz = any(0 <= xs.min() - 1 and sem[y, xs.min() - 1] == '=' and not p.agua[y, xs.min() - 1]
+                    for y in set(ys.tolist()))
+        sem[et == i] = 'P' if horiz else 'Q'
+    # -- árboles en bloques de 2x2; algunas arboledas otoñales
+    arbol = np.zeros((H, W), int)
+    color = np.zeros((H, W), int)
+    rng = np.random.default_rng(11)
+    gruesa = rng.random((H // 4 + 2, W // 4 + 2))
     for y in range(H - 1):
         for x in range(W - 1):
-            celdas = [(x + dx, y + dy) for dy in (0, 1) for dx in (0, 1)]
-            if all(sem[cy, cx] in 'T.' and arbol[cy, cx] == 0 for cx, cy in celdas) and \
-                    sum(sem[cy, cx] == 'T' for cx, cy in celdas) >= 3:
+            if all(sem[y + dy, x + dx] == 'T' and arbol[y + dy, x + dx] == 0 for dy in (0, 1) for dx in (0, 1)):
                 arbol[y, x], arbol[y, x + 1], arbol[y + 1, x], arbol[y + 1, x + 1] = 1, 2, 3, 4
-    sem[(sem == 'T') & (arbol == 0)] = 'b'      # matas sueltas: arbustos
-    _unir_caminos(sem, arbol, edif)
+                g = gruesa[y // 4, x // 4]
+                color[y:y + 2, x:x + 2] = 1 if g < 0.16 else (2 if g < 0.27 else 0)
+    sem[(sem == 'T') & (arbol == 0)] = 'b'
+    # -- flores sueltas por el césped
+    for y in range(H):
+        for x in range(W):
+            if sem[y, x] == '.' and rng.random() < 0.06:
+                sem[y, x] = 'rya'[rng.integers(3)]
     M.sem = sem
     es_arbol = arbol > 0
-    agua = sem == '~'
-    camino = (sem == '=') | (sem == 'P')
+    agua = (sem == '~')
+    camino = np.isin(sem, list('=PQ'))
 
     def A(x, y, m):
         return m[y, x] if 0 <= x < W and 0 <= y < H else True
 
+    huerto = [M.imagen(*ch.huerto(v)) for v in (0, 1)]
+    tablas = [M.imagen(*ch.puente_tablas(k)) for k in range(3)]
     for y in range(H):
         for x in range(W):
             s = sem[y, x]
@@ -416,20 +249,21 @@ def construir(rom):
                      2: ARBOL['sd_b'] if der else ARBOL['sd'],
                      3: ARBOL['ii_d'] if abajo else (ARBOL['ii_b'] if izq else ARBOL['ii']),
                      4: ARBOL['id_d'] if abajo else (ARBOL['id_b'] if der else ARBOL['id'])}[a]
+                if color[y, x]:
+                    m = M.sec.meta(_cambia_paleta(M.P.meta(m), 2, OTONO[color[y, x]]), M.P.attr(m))
                 col = 1
             elif s == '~':
-                n, so = A(x, y - 1, agua), A(x, y + 1, agua)
-                o, e = A(x - 1, y, agua), A(x + 1, y, agua)
+                n_, o, e = A(x, y - 1, agua), A(x - 1, y, agua), A(x + 1, y, agua)
                 no, ne = A(x - 1, y - 1, agua), A(x + 1, y - 1, agua)
-                fila = 1 if n else 0
+                fila = 1 if n_ else 0
                 q = []
                 for k in range(4):
                     lado = o if k in (0, 2) else e
                     c = 1 if lado else (0 if k in (0, 2) else 2)
                     f = fila if k < 2 else 1
                     mm = ESTANQUE[f][c]
-                    if k < 2 and n and lado and not (no if k == 0 else ne):
-                        mm = ESQ_INT[(k, 0)] if (k, 0) in ESQ_INT else mm
+                    if k < 2 and n_ and lado and not (no if k == 0 else ne):
+                        mm = ESQ_INT.get((k, 0), mm)
                     q.append(mm)
                 m = M.compuesto(q)
                 col = 1
@@ -443,78 +277,118 @@ def construir(rom):
                 else:
                     m = PUENTE['abajo'] if arriba else PUENTE['arriba']
                 m = M.sec.meta(M.arborada.metas[m - 512], (M.arborada.attrs[m - 512] & 0xFF) | CUBIERTA << 12)
+            elif s == 'Q':
+                k = 0 if not A(x - 1, y, sem == 'Q') else (2 if not A(x + 1, y, sem == 'Q') else 1)
+                m = tablas[k]
             elif s == '=':
-                n, so = A(x, y - 1, camino), A(x, y + 1, camino)
+                n_, so = A(x, y - 1, camino), A(x, y + 1, camino)
                 o, e = A(x - 1, y, camino), A(x + 1, y, camino)
                 q = []
                 for k in range(4):
-                    v = n if k < 2 else so
+                    v = n_ if k < 2 else so
                     hz = o if k in (0, 2) else e
-                    f = 1 if v else (0 if k < 2 else 2)
-                    c = 1 if hz else (0 if k in (0, 2) else 2)
-                    q.append(CAMINO[f][c])
+                    q.append(CAMINO[1 if v else (0 if k < 2 else 2)][1 if hz else (0 if k in (0, 2) else 2)])
                 m = M.compuesto(q)
             elif s == 'b':
                 m = M.importar(M.sec.petalia, ARBUSTO)
                 col = 1
+            elif s == 'h':
+                y0 = y
+                while y0 > 0 and sem[y0 - 1, x] == 'h':
+                    y0 -= 1
+                m = huerto[(y - y0) % 2]
+                col = 1
+            elif s in COLOR_FLOR:
+                m = FLORES
+                if COLOR_FLOR[s] != 2:
+                    ent = M.P.meta(FLORES)
+                    m = M.sec.meta(list(ent[:4]) + _cambia_paleta(ent[4:], 2, COLOR_FLOR[s]), M.P.attr(FLORES))
             else:
                 m = CESPED
                 if A(x, y - 1, agua) and not A(x, y - 1, es_arbol):
                     m = CESPED_ORILLA
                 elif y + 1 < H and arbol[y + 1, x] in (1, 2):
                     m = PUNTA_CESPED[arbol[y + 1, x] - 1]
+                    if color[y + 1, x]:
+                        m = M.sec.meta(_cambia_paleta(M.P.meta(m), 2, OTONO[color[y + 1, x]]), M.P.attr(m))
             M.bloques[y, x] = m
             M.colision[y, x] = col
-    # corral de las ovejas con la valla de madera de la Guardería de la Ruta 117
-    x0, y0, x1, y1 = CORRAL
+    # -- corral de las ovejas, con la valla de madera de Malvalona y la entrada arriba en el centro
+    x0, y0, x1, y1 = p.corral
     v_h, v_ext, v_v = (M.importar(M.malvalona, m) for m in (0x291, 0x290, 0x288))
+    entrada = (x0 + x1) // 2
     for x in range(x0, x1 + 1):
         for y in (y0, y1):
-            if y == y0 and x in CORRAL_PUERTA:
+            if y == y0 and x in (entrada, entrada + 1):
                 continue
-            M.bloques[y, x] = v_ext if x == x0 else v_h
+            M.bloques[y, x] = v_ext if x in (x0, x1) else v_h
             M.colision[y, x] = 1
     for y in range(y0 + 1, y1):
         for x in (x0, x1):
             M.bloques[y, x] = v_v
             M.colision[y, x] = 1
-    # casas
-    for c in edif:
+    # -- edificios (sobre el césped o lo que haya debajo)
+    for c in p.casas:
         if c['tipo'] == 'hobbit':
-            img, masc = casas_hobbit.agujero(c['an'], c['al'])
+            img, masc = ch.agujero(c['an'], c['al'], grande=c['an'] >= 7)
         elif c['tipo'] == 'taberna':
-            img, masc = casas_hobbit.taberna(c['an'], c['al'], c['col'])
+            img, masc = ch.taberna(c['an'], c['al'], c['col'])
         elif c['tipo'] == 'molino':
-            img, masc = casas_hobbit.molino(c['an'], c['al'])
+            img, masc = ch.molino(c['an'], c['al'], c['col'])
         else:
-            img, masc = casas_hobbit.arbol_grande(c['an'], c['al'])
-        ids = M.imagen_a_metatiles(img, masc, c['pal'])
-        if c['tipo'] == 'molino':                # la rueda, en el agua más cercana a un lado del molino
-            sitio = None
-            for dy in (2, 1, 0):
-                for dx in range(0, 4):
-                    for cand in (c['x0'] + c['an'] + dx, c['x0'] - 1 - dx):
-                        if sitio is None and 0 <= cand < W and \
-                                all(M.sem[c['y0'] + dy + k, cand] == '~' for k in range(2)):
-                            sitio = (cand, c['y0'] + dy)
-            if sitio is not None:
-                img, masc = casas_hobbit.rueda(2)
-                rid = M.encima(img, masc, 2, ESTANQUE[1][1])
-                for k in range(2):
-                    M.bloques[sitio[1] + k, sitio[0]] = rid[k, 0]
-                    M.colision[sitio[1] + k, sitio[0]] = 1
-        for cy in range(c['al']):
-            for cx in range(c['an']):
-                M.bloques[c['y0'] + cy, c['x0'] + cx] = ids[cy, cx]
-                M.colision[c['y0'] + cy, c['x0'] + cx] = 1
-        if c['x'] is None:
-            continue
-        px, py = c['x'], c['y']
-        puerta = M.P.meta(int(M.bloques[py, px])) if M.bloques[py, px] < 512 else M.sec.metas[M.bloques[py, px] - 512]
-        M.bloques[py, px] = M.sec.meta(puerta, (CUBIERTA << 12) | MB_PUERTA)
-        M.colision[py, px] = 0
-    M.edif = edif
+            img, masc = ch.arbol_fiesta(c['an'], c['al'])
+            c['pal'] = 7                                     # farolillos amarillos
+        M.poner(img, masc, c['pal'], c['x0'], c['y0'])
+        if c['tipo'] == 'molino':                            # la rueda, en el agua junto al molino
+            wx = c['x0'] + c['an']
+            assert all(M.sem[c['y0'] + k, wx] == '~' for k in range(3)), 'la rueda tiene que ir en el agua'
+            M.poner(*ch.rueda(3), 2, wx, c['y0'])
+        if c['x'] is not None:
+            px, py = c['x'], c['y']
+            M.bloques[py, px] = M.sec.meta(M.P.meta(int(M.bloques[py, px])), (CUBIERTA << 12) | MB_PUERTA)
+            M.colision[py, px] = 0
+    # -- adornos
+    for d in p.adornos:
+        t, x, y, pal = d['tipo'], d['x'], d['y'], d['pal']
+        if t in ('mastil', 'farol', 'espantapajaros'):
+            img, masc = getattr(ch, t)()
+            M.poner(img[:16], masc[:16], pal, x, y, colision=False, capa=NORMAL)    # lo de arriba tapa a Frodo
+            M.poner(img[16:], masc[16:], pal, x, y + 1)
+        elif t == 'guirnalda':
+            M.poner(*ch.guirnalda(), pal, x, y, colision=False, capa=NORMAL)
+        else:
+            M.poner(*getattr(ch, t)(), pal, x, y)
+    # -- carteles (el de madera de Esmeralda)
+    for d in p.carteles:
+        M.bloques[d['y'], d['x']] = 0x01b
+        M.colision[d['y'], d['x']] = 1
+    M.carteles, M.salidas, M.ovejas, M.corral = p.carteles, p.salidas, p.ovejas, p.corral
+    M.edif = p.casas
+    M.plano = p
+    _comprobar(M)
     return M
+
+
+def _comprobar(M):
+    """Todo el pueblo se puede recorrer desde la puerta de Bolsón: cada puerta, cada salida y cada camino."""
+    inicio = (PUERTA_BOLSON[0], PUERTA_BOLSON[1] + 1)
+    vist, pila = {inicio}, [inicio]
+    while pila:
+        x, y = pila.pop()
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= n[0] < W and 0 <= n[1] < H and n not in vist and not M.colision[n[1], n[0]]:
+                vist.add(n); pila.append(n)
+    malos = []
+    for c in M.edif:
+        if c['x'] is not None and (c['x'], c['y'] + 1) not in vist:
+            malos.append(c['nombre'])
+    for s in M.salidas:
+        if (s['x'], s['y']) not in vist:
+            malos.append('salida ' + s['nombre'])
+    sueltos = [(x, y) for y in range(H) for x in range(W) if M.sem[y, x] in '=PQ' and not M.colision[y, x]
+               and (x, y) not in vist]
+    assert not malos and not sueltos, (malos, sueltos[:20])
+    M.alcanzables = vist
 
 
 def vista(M, ruta, escala=1):
