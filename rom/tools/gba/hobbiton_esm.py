@@ -258,6 +258,65 @@ def _cambia_paleta(entradas, de, a):
     return [(e & 0x0FFF) | (a << 12) if (e >> 12) == de and e & 1023 else e for e in entradas]
 
 
+def _plantar(sem):
+    """Árboles de 2x2 en las zonas de bosque ('T'). Para que las arboledas no se corten en hileras de arbustos:
+    el bosque sigue más allá del borde del mapa (los árboles del borde quedan cortados por el borde, como en
+    Esmeralda); en cada bosque se prueba la rejilla (par o impar) que menos huecos deja, y los huecos que quedan
+    se llenan con un árbol que ocupa también césped de al lado (nunca camino, agua ni casas)."""
+    from scipy import ndimage
+    m = 2
+    S = np.full((H + 2 * m, W + 2 * m), 'T', dtype=sem.dtype)
+    S[m:-m, m:-m] = sem
+    HH, WW = S.shape
+    arbol = np.zeros((HH, WW), int)
+    T = S == 'T'
+    dentro = np.zeros((HH, WW), bool); dentro[m:-m, m:-m] = True
+
+    def pon(x, y):
+        arbol[y, x], arbol[y, x + 1], arbol[y + 1, x], arbol[y + 1, x + 1] = 1, 2, 3, 4
+
+    # reparto exacto: los árboles (2x2, sin solaparse) que cubren más casillas de bosque del mapa
+    from scipy.optimize import milp, LinearConstraint, Bounds
+    from scipy.sparse import lil_matrix
+    pos = [(x, y) for y in range(HH - 1) for x in range(WW - 1) if T[y:y + 2, x:x + 2].all()]
+    A = lil_matrix((HH * WW, len(pos)))
+    peso = np.zeros(len(pos))
+    for k, (x, y) in enumerate(pos):
+        for a_ in (0, 1):
+            for b_ in (0, 1):
+                A[(y + a_) * WW + x + b_, k] = 1
+                peso[k] += dentro[y + a_, x + b_]
+    peso += 0.01 * (peso == 4)                       # mejor árboles enteros que cortados por el borde
+    r = milp(-peso, constraints=LinearConstraint(A.tocsr(), 0, 1), integrality=np.ones(len(pos)),
+             bounds=Bounds(0, 1), options={'time_limit': 60})
+    for k in np.where(r.x > 0.5)[0]:
+        pon(*pos[k])
+    for y in range(m, HH - m):
+        for x in range(m, WW - m):
+            if S[y, x] == 'T' and arbol[y, x] == 0:
+                for dx, dy in ((0, 0), (-1, 0), (0, -1), (-1, -1)):
+                    xx, yy = x + dx, y + dy
+                    if all(S[yy + a, xx + b] in 'T.' and arbol[yy + a, xx + b] == 0 for a in (0, 1) for b in (0, 1)):
+                        for a in (0, 1):
+                            for b in (0, 1):
+                                S[yy + a, xx + b] = 'T'
+                        pon(xx, yy)
+                        break
+    sem[:] = S[m:-m, m:-m]
+    arbol = arbol[m:-m, m:-m]
+    rng = np.random.default_rng(11)
+    gruesa = rng.random((H // 4 + 2, W // 4 + 2))
+    color = np.zeros((H, W), int)
+    for y in range(H):
+        for x in range(W):
+            if arbol[y, x]:
+                y0 = y - (1 if arbol[y, x] in (3, 4) else 0)
+                x0 = x - (1 if arbol[y, x] in (2, 4) else 0)
+                g = gruesa[max(y0, 0) // 4, max(x0, 0) // 4]
+                color[y, x] = 1 if g < 0.16 else (2 if g < 0.27 else 0)
+    return arbol, color
+
+
 def construir(rom):
     import casas_hobbit as ch
     import plano_hobbiton as ph
@@ -274,17 +333,9 @@ def construir(rom):
                     for y in set(ys.tolist()))
         sem[et == i] = 'P' if horiz else 'Q'
     # -- árboles en bloques de 2x2; algunas arboledas otoñales
-    arbol = np.zeros((H, W), int)
-    color = np.zeros((H, W), int)
-    rng = np.random.default_rng(11)
-    gruesa = rng.random((H // 4 + 2, W // 4 + 2))
-    for y in range(H - 1):
-        for x in range(W - 1):
-            if all(sem[y + dy, x + dx] == 'T' and arbol[y + dy, x + dx] == 0 for dy in (0, 1) for dx in (0, 1)):
-                arbol[y, x], arbol[y, x + 1], arbol[y + 1, x], arbol[y + 1, x + 1] = 1, 2, 3, 4
-                g = gruesa[y // 4, x // 4]
-                color[y:y + 2, x:x + 2] = 1 if g < 0.16 else (2 if g < 0.27 else 0)
+    arbol, color = _plantar(sem)
     sem[(sem == 'T') & (arbol == 0)] = 'b'
+    rng = np.random.default_rng(12)
     # -- flores sueltas por el césped
     for y in range(H):
         for x in range(W):
@@ -292,14 +343,13 @@ def construir(rom):
                 sem[y, x] = 'rya'[rng.integers(3)]
     M.sem = sem
     es_arbol = arbol > 0
-    agua = (sem == '~')
+    agua = np.isin(sem, list('~PQ'))               # bajo los puentes sigue el río
     camino = np.isin(sem, list('=PQ'))
 
     def A(x, y, m):
         return m[y, x] if 0 <= x < W and 0 <= y < H else True
 
     huerto = [M.imagen(*ch.huerto(v)) for v in (0, 1)]
-    tablas = [M.imagen(*ch.puente_tablas(k)) for k in range(3)]
     for y in range(H):
         for x in range(W):
             s = sem[y, x]
@@ -314,7 +364,7 @@ def construir(rom):
                 if color[y, x]:
                     m = M.sec.meta(_cambia_paleta(M.P.meta(m), 2, OTONO[color[y, x]]), M.P.attr(m))
                 col = 1
-            elif s == '~':
+            elif s in '~PQ':
                 n_, o, e = A(x, y - 1, agua), A(x - 1, y, agua), A(x + 1, y, agua)
                 no, ne = A(x - 1, y - 1, agua), A(x + 1, y - 1, agua)
                 fila = 1 if n_ else 0
@@ -328,20 +378,7 @@ def construir(rom):
                         mm = ESQ_INT.get((k, 0), mm)
                     q.append(mm)
                 m = M.compuesto(q)
-                col = 1
-            elif s == 'P':
-                arriba = A(x, y - 1, sem == 'P')
-                izq, der = A(x - 1, y, sem == 'P'), A(x + 1, y, sem == 'P')
-                if not izq:
-                    m = PUENTE['izq_abajo'] if arriba else PUENTE['izq_arriba']
-                elif not der:
-                    m = PUENTE['der_abajo'] if arriba else PUENTE['der_arriba']
-                else:
-                    m = PUENTE['abajo'] if arriba else PUENTE['arriba']
-                m = M.sec.meta(M.arborada.metas[m - 512], (M.arborada.attrs[m - 512] & 0xFF) | CUBIERTA << 12)
-            elif s == 'Q':
-                k = 0 if not A(x - 1, y, sem == 'Q') else (2 if not A(x + 1, y, sem == 'Q') else 1)
-                m = tablas[k]
+                col = 1 if s == '~' else 0
             elif s == '=':
                 n_, so = A(x, y - 1, camino), A(x, y + 1, camino)
                 o, e = A(x - 1, y, camino), A(x + 1, y, camino)
@@ -375,20 +412,47 @@ def construir(rom):
                         m = M.sec.meta(_cambia_paleta(M.P.meta(m), 2, OTONO[color[y + 1, x]]), M.P.attr(m))
             M.bloques[y, x] = m
             M.colision[y, x] = col
-    # -- corral de las ovejas, con la valla de madera de Malvalona y la entrada arriba en el centro
-    x0, y0, x1, y1 = p.corral
+    # -- puentes de piedra (con los colores de las rocas de Esmeralda) donde los caminos cruzan el río
+    from scipy import ndimage as _nd
+    et, n = _nd.label(np.isin(sem, list('PQ')))
+    for i in range(1, n + 1):
+        ys, xs = np.where(et == i)
+        horiz = sem[ys[0], xs[0]] == 'P'
+        x0, y0, x1, y1 = xs.min() - 1, ys.min() - 1, xs.max() + 1, ys.max() + 1
+        x0c, x1c = max(x0, 0), min(x1, W - 1)
+        postes = set()
+        for k, (cx, cy) in {'ai': (x0, y0), 'ad': (x1, y0), 'bi': (x0, y1), 'bd': (x1, y1)}.items():
+            if 0 <= cx < W and 0 <= cy < H and sem[cy, cx] in '.~rya':
+                postes.add(k)
+        img, masc, tablero = ch.puente_piedra(x1 - x0 + 1, y1 - y0 + 1, horiz, postes)
+        # lo que queda fuera del mapa (el puente del oeste llega al borde) se recorta
+        img, masc = img[:, (x0c - x0) * 16:(x1c - x0 + 1) * 16], masc[:, (x0c - x0) * 16:(x1c - x0 + 1) * 16]
+        tablero = tablero[:, x0c - x0:x1c - x0 + 1]
+        M.poner(img, masc, 3, x0c, y0)
+        for ty in range(tablero.shape[0]):
+            for tx in range(tablero.shape[1]):
+                if tablero[ty, tx]:
+                    M.colision[y0 + ty, x0c + tx] = 0
+    # -- vallas de madera de Malvalona: el corral de las ovejas (entrada arriba en el centro) y los huertos
     v_h, v_ext, v_v = (M.importar(M.malvalona, m) for m in (0x291, 0x290, 0x288))
+
+    def valla(x0, y0, x1, y1, huecos):
+        for x in range(x0, x1 + 1):
+            for y in (y0, y1):
+                if (x, y) not in huecos:
+                    M.bloques[y, x] = v_ext if x in (x0, x1) else v_h
+                    M.colision[y, x] = 1
+        for y in range(y0 + 1, y1):
+            for x in (x0, x1):
+                if (x, y) not in huecos:
+                    M.bloques[y, x] = v_v
+                    M.colision[y, x] = 1
+
+    x0, y0, x1, y1 = p.corral
     entrada = (x0 + x1) // 2
-    for x in range(x0, x1 + 1):
-        for y in (y0, y1):
-            if y == y0 and x in (entrada, entrada + 1):
-                continue
-            M.bloques[y, x] = v_ext if x in (x0, x1) else v_h
-            M.colision[y, x] = 1
-    for y in range(y0 + 1, y1):
-        for x in (x0, x1):
-            M.bloques[y, x] = v_v
-            M.colision[y, x] = 1
+    valla(x0, y0, x1, y1, {(entrada, y0), (entrada + 1, y0)})
+    for (x0, y0, x1, y1), portilla in zip(p.huertos, p.portillas):
+        valla(x0 - 1, y0 - 1, x1 + 1, y1 + 1, {portilla})
     # -- edificios (sobre el césped o lo que haya debajo)
     for c in p.casas:
         if c['tipo'] == 'hobbit':
@@ -431,7 +495,7 @@ def construir(rom):
         elif t == 'guirnalda':
             M.poner(*ch.guirnalda(), pal, x, y, colision=False, capa=NORMAL)
         else:
-            M.poner(*getattr(ch, t)(), pal, x, y)
+            M.poner(*getattr(ch, t)(**d.get('args', {})), pal, x, y)
     # -- carteles (el de madera de Esmeralda)
     for d in p.carteles:
         M.bloques[d['y'], d['x']] = 0x01b

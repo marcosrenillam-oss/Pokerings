@@ -506,18 +506,27 @@ def jardinera():
 
 # ---------------------------------------------------------------------------------------------------- adornos
 def mastil(alto=2):
-    """Mástil con banderola de fiesta (los colores de puerta 10 y 11 de la paleta: cambian con ella)."""
+    """Mástil de fiesta: palo de madera con remate dorado y un gallardete de dos puntas que ondea (colores de puerta
+    10 y 11 de la paleta, que cambian con ella, y un sol crema en el centro)."""
     w, h = 16, alto * 16
     img = np.zeros((h, w), np.uint8)
-    img[2:h - 2, 6:8] = MO
-    img[2:h - 2, 6] = M
-    img[1, 6:8] = CR
-    img[h - 3:h - 1, 4:10] = MC
-    for yy in range(3, 12):                              # banderola triangular
-        largo = 8 - abs(yy - 7)
-        img[yy, 8:8 + largo] = P1
-        img[yy, 8 + largo - 1:8 + largo] = P2
-    img[3, 8:9] = P2
+    y, x = np.mgrid[0:h, 0:w]
+    # gallardete: de x=6 a 15, ondulado, con la cola en dos puntas
+    ond = 0.9 * np.sin((x - 6) / 2.6)
+    arriba, abajo = 4 + ond, 13 + ond - (x - 6) * 0.25
+    ban = (x >= 6) & (x <= 15) & (y >= arriba) & (y <= abajo)
+    medio = (arriba + abajo) / 2
+    ban &= ~((x >= 12) & (np.abs(y - medio) < (x - 11) * 0.55))       # la muesca de la cola
+    img[ban] = P1
+    img[ban & (y > medio + 0.5)] = P2
+    img[ban & ((x - 9) ** 2 + (y - medio + 0.5) ** 2 < 3.2)] = CR       # el sol
+    img[ban & (np.abs(x - 6) < 0.5)] = P2
+    # palo con remate
+    img[3:h - 2, 4] = M
+    img[3:h - 2, 5] = MO
+    img[1:3, 4:6] = CR
+    img[h - 3:h - 1, 3:7] = MG
+    _contorno(img, MC)
     return img, img > 0
 
 
@@ -563,16 +572,165 @@ def mesa():
 
 
 def farol(alto=2):
-    w, h = 16, alto * 16
-    img = np.zeros((h, w), np.uint8)
-    img[8:h - 2, 7:9] = MO
-    img[h - 3:h - 1, 5:11] = MC
-    img[2:8, 5:11] = P1
-    img[4:8, 9:11] = P2
-    img[1, 5:11] = MC; img[8, 5:11] = MC
-    img[2:8, 5] = MC; img[2:8, 10] = MC
-    img[0, 7:9] = MC
+    """Farola de hierro con un farol encendido de cristales (colores 10 y 11 de la paleta amarilla) y pie de piedra."""
+    img = _dibujo("""
+................
+.......88.......
+......8998......
+.....877778.....
+....87777778....
+....88888888....
+....8ACCCCA8....
+....8AYCCYA8....
+....8AYYYYA8....
+....8AYYYYA8....
+....88888888....
+.....877778.....
+......8GM8......
+......8GM8......
+.....8.GM.8.....
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+......8GM8......
+.....88GM88.....
+.....8GGMM8.....
+....8GGGMMM8....
+....88888888....
+................
+................""", {'.': 0, '8': MC, '9': CR, '7': MO, 'A': P2, 'C': CR, 'Y': P1, 'G': MG, 'M': M})
     return img, img > 0
+
+
+# ---------------------------------------------------------------------------------------------------- puentes
+# Puentes de piedra con los colores de las rocas de Esmeralda (paleta 3 del tileset General)
+R_BL, R_G2, R_G3, R_G4, R_G5, R_LIN = 1, 2, 3, 4, 5, 8
+R_9, R_10, R_11, R_12, R_13, R_14 = 9, 10, 11, 12, 13, 14
+
+
+def _adoquines(h, w):
+    y, x = np.mgrid[0:h, 0:w]
+    banda = y // 4                                       # sillería que se repite cada 8 píxeles
+    xo = (x + (banda % 2) * 4) % 8
+    img = np.full((h, w), R_G3, np.uint8)
+    img[(y % 4 == 0) | (xo == 0)] = R_G2
+    img[(y % 4 == 3) | (xo == 7)] = R_G4
+    return img
+
+
+def _sillares(img, masc, x0=0):
+    """Juntas de los sillares de un muro de piedra rosada."""
+    h, w = img.shape
+    y, x = np.mgrid[0:h, 0:w]
+    junta = ((y % 4) == 3) | (((x + x0 + (y // 4 % 2) * 4) % 8) == 0)
+    img[masc & junta] = R_12
+
+
+def puente_piedra(cols, filas, horizontal, postes):
+    """Puente de piedra de cols x filas casillas (incluidos pretiles y postes). horizontal: se cruza de oeste a
+    este (pretil arriba, tablero, y abajo el pretil con el arco sobre el agua); si no, de norte a sur (pretiles a
+    los lados). postes: casillas de las esquinas donde se puede poner un poste (las otras se dejan como están).
+    Devuelve (img, masc, tablero): tablero es la máscara de casillas por las que se anda."""
+    w, h = cols * 16, filas * 16
+    img = np.zeros((h, w), np.uint8)
+    y, x = np.mgrid[0:h, 0:w]
+    tablero = np.zeros((filas, cols), bool)
+    if horizontal:
+        tablero[1:-1, 1:-1] = True
+        tab = (y >= 16) & (y < h - 16) & (x >= 16) & (x < w - 16)
+        img[tab] = _adoquines(h, w)[tab]
+        img[tab & (y == 16)] = R_G5                       # sombra del pretil de atrás
+        # pretil de atrás
+        pa = (y >= 6) & (y < 16) & (x >= 16) & (x < w - 16)
+        img[pa] = R_10; img[pa & (y < 9)] = R_9
+        _sillares(img, pa & (y >= 9))
+        # pretil de delante y el arco sobre el agua
+        pd = (y >= h - 16) & (x >= 16) & (x < w - 16)
+        img[pd] = R_11
+        img[pd & (y < h - 13)] = R_9
+        img[pd & (y >= h - 13) & (y < h - 10)] = R_10
+        _sillares(img, pd & (y >= h - 10))
+        cx, rx = w / 2, (cols - 2) * 8 - 3
+        arco = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - h) / 7.5) ** 2 <= 1
+        dovela = ((x + 0.5 - cx) / (rx + 2.2)) ** 2 + ((y + 0.5 - h) / 9.7) ** 2 <= 1
+        img[pd & dovela & ~arco] = R_13
+        img[pd & arco] = 0
+        img[pd & arco & (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - h) / 7.5) ** 2 > 0.72) & (y < h - 3)] = R_14
+        esquinas = {'ai': (0, 0), 'ad': (cols - 1, 0), 'bi': (0, filas - 1), 'bd': (cols - 1, filas - 1)}
+    else:
+        tablero[1:-1, 1:-1] = True
+        tab = (x >= 16) & (x < w - 16) & (y >= 16) & (y < h - 16)
+        img[tab] = _adoquines(h, w)[tab]
+        img[tab & ((x == 16) | (x == w - 17))] = R_G5
+        for lado in (0, 1):
+            if lado == 0:
+                pr = (x >= 7) & (x < 16) & (y >= 16) & (y < h - 16)
+                cara = pr & (x >= 13)
+            else:
+                pr = (x >= w - 16) & (x < w - 7) & (y >= 16) & (y < h - 16)
+                cara = pr & (x < w - 13)
+            img[pr] = R_9
+            img[cara] = R_11
+            img[pr & ~cara & ((y % 8) == 7)] = R_10
+            img[cara & ((y % 8) == 7)] = R_12
+        esquinas = {'ai': (0, 0), 'ad': (cols - 1, 0), 'bi': (0, filas - 1), 'bd': (cols - 1, filas - 1)}
+    # postes en las esquinas
+    for k, (cx_, cy_) in esquinas.items():
+        if k not in postes:
+            continue
+        px = cx_ * 16 + (6 if cx_ == 0 else 0)
+        py = cy_ * 16 + (2 if cy_ == 0 else 0)
+        po = (x >= px) & (x < px + 10) & (y >= py) & (y < py + 13)
+        img[po] = R_10
+        img[po & (y < py + 4)] = R_9
+        img[po & (y >= py + 10)] = R_12
+        img[po & (x >= px + 7)] = R_11
+    _contorno(img, R_LIN)
+    # en los extremos del tablero sigue el camino: allí no se dibuja nada
+    if horizontal:
+        img[16:h - 16, :16] = 0; img[16:h - 16, w - 16:] = 0
+    else:
+        img[:16, 16:w - 16] = 0; img[h - 16:, 16:w - 16] = 0
+    return img, img > 0, tablero
+
+
+def banco(mira='sur'):
+    """Banco de madera de dos plazas (2 casillas de ancho). mira='sur': el respaldo queda detrás, arriba;
+    'norte': lo vemos por detrás, con el respaldo abajo."""
+    img = _dibujo("""
+................................
+..888888888888888888888888888...
+..8MMMMMMMMMMMMMMMMMMMMMMMMMM8..
+..877777777777777777777777777 8.
+..8MMMMMMMMMMMMMMMMMMMMMMMMMM8..
+..877777777777777777777777777 8.
+..888888888888888888888888888...
+...8G8..................8G8.....
+.888888888888888888888888888888.
+.8MMMMMMMMMMMMMMMMMMMMMMMMMMMM8.
+.8CCCCCCCCCCCCCCCCCCCCCCCCCCCC8.
+.877777777777777777777777777778.
+.888888888888888888888888888888.
+..8G8.....................8G8...
+..888.....................888...
+................................""".replace(' ', '7'), {'.': 0, '8': MC, 'M': M, '7': MO, 'G': MG, 'C': CR})
+    if mira == 'norte':
+        img = img[::-1].copy()
+        img[1:3] = img[0:2]
+        img[0] = 0
+    return img, img > 0
+
+
+def _dibujo(t, cod):
+    filas = t.strip('\n').split('\n')
+    return np.array([[cod[c] for c in f] for f in filas], np.uint8)
 
 
 def barril():

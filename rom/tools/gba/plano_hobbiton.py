@@ -89,8 +89,8 @@ def hobbiton():
     p.rect(29, 31, 35, 34, '.')               # el camino a Bree sale por el este
     p.rect(0, 51, 4, 54, '.')                 # el camino a la Cuaderna del Oeste sale por el oeste
     # arboledas dentro del pueblo (para que no queden huecos vacíos)
-    for r in ((9, 0, 10, 3), (24, 0, 25, 3), (2, 16, 4, 47), (7, 24, 10, 29), (23, 24, 26, 29), (26, 40, 29, 48),
-              (3, 48, 4, 50), (3, 55, 6, 58), (12, 49, 15, 50), (12, 51, 13, 56), (19, 50, 19, 55),
+    for r in ((9, 0, 10, 3), (24, 0, 25, 3), (2, 16, 4, 47), (7, 25, 10, 29), (23, 25, 26, 29), (26, 40, 29, 48),
+              (3, 48, 4, 50), (3, 55, 6, 58), (12, 49, 15, 50), (12, 51, 13, 56), (19, 51, 19, 56),
               (27, 64, 29, 69), (13, 64, 15, 66), (19, 64, 20, 66)):
         p.rect(*r, 'T')
     # ------------------------------------------------------------------ río: entra por el noreste, mueve el molino
@@ -111,8 +111,7 @@ def hobbiton():
     p.h(5, 15, 48, ancho=2)                   # calle del suroeste
     p.h(0, 5, 52, ancho=2)                    # camino a la Cuaderna del Oeste
     p.h(19, 28, 40, ancho=1)                  # calle del molino
-    p.h(19, 25, 47)                           # calle del corral
-    p.h(24, 25, 48)
+    p.h(19, 25, 49)                           # calle del corral
     p.h(9, 24, 57, ancho=2)                   # calle del río
     p.h(5, 26, 68, ancho=2)                   # calle de la taberna
     # ------------------------------------------------------------------ casas (puerta en (x, y))
@@ -126,11 +125,10 @@ def hobbiton():
     p.h(7, 10, 20)
     p.casa('hobbit', 23, 19, 5, 4, AMARILLA, 'Casa crema del puente')
     p.h(23, 26, 20)
-    p.casa('hobbit', 10, 46, 5, 4, AZUL, 'Casa del jardín')
-    p.v(10, 47, 47)
+    p.casa('hobbit', 10, 47, 5, 4, AZUL, 'Casa del jardín')
     p.casa('hobbit', 9, 55, 5, 4, VERDE, 'Casa azul del canal')
     p.v(9, 56, 56)
-    p.casa('hobbit', 23, 46, 5, 4, AMARILLA, 'Casa dorada de la ribera')
+    p.casa('hobbit', 23, 48, 5, 4, AMARILLA, 'Casa dorada de la ribera')
     p.casa('molino', 27, 39, 4, 6, 10, 'Molino de agua', fachada='vv/pv')
     p.casa('taberna', 6, 67, 7, 5, 10, 'Taberna del Dragón Verde', fachada='v.p.v')
     p.casa('hobbit', 23, 67, 5, 4, ROJA, 'Casa ámbar del vado')
@@ -139,10 +137,14 @@ def hobbiton():
     p.casa('arbol', 17, 35, 9, 8, 2, 'Árbol de la Fiesta')
     p.casas[-1].update(x=None, y=None)
     # ------------------------------------------------------------------ huertos, corral y flores
-    p.huertos = [(7, 22, 12, 23), (21, 22, 26, 23), (7, 41, 12, 42), (20, 41, 24, 42)]
+    # huertos (las casillas de cultivo), cada uno rodeado de una valla con una portilla
+    p.huertos = [(8, 22, 12, 23), (21, 22, 25, 23), (8, 41, 12, 42), (20, 42, 24, 43)]
+    p.portillas = [(10, 21), (23, 21), (10, 40), (22, 41)]
+    for x0, y0, x1, y1 in p.huertos:
+        p.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, '.')
     for x0, y0, x1, y1 in p.huertos:
         p.rect(x0, y0, x1, y1, 'h', solo='.')
-    p.corral = (20, 49, 28, 55)                # valla de las ovejas
+    p.corral = (20, 50, 28, 56)                # valla de las ovejas
     for c_, zs in {'r': [(14, 2, 14, 3), (20, 2, 20, 3), (6, 15, 7, 15)],
                    'y': [(12, 1, 13, 3), (21, 1, 22, 3)],
                    'a': [(11, 2, 11, 3), (23, 2, 23, 3)]}.items():
@@ -152,7 +154,11 @@ def hobbiton():
     # faroles; y algún detalle por el pueblo
     for (x, y), pal in zip(((12, 30), (22, 30), (12, 34), (22, 34)), (ROJA, AMARILLA, AZUL, VERDE)):
         p.adornos.append(dict(tipo='mastil', x=x, y=y, pal=pal))
-    p.adornos += [dict(tipo='mesa', x=13, y=37, pal=AMARILLA), dict(tipo='mesa', x=19, y=37, pal=ROJA)]
+    # alrededor del Árbol de la Fiesta: dos mesas de fiesta con sus bancos, y un banco a cada lado
+    p.adornos += [dict(tipo='mesa', x=12, y=36, pal=AMARILLA), dict(tipo='mesa', x=20, y=36, pal=ROJA),
+                  dict(tipo='banco', x=12, y=37, pal=2, args=dict(mira='norte')),
+                  dict(tipo='banco', x=21, y=37, pal=2, args=dict(mira='norte')),
+                  dict(tipo='banco', x=11, y=32, pal=2), dict(tipo='banco', x=22, y=32, pal=2)]
     for y in (21, 43):
         for x in range(16, 19):
             p.adornos.append(dict(tipo='guirnalda', x=x, y=y, pal=(ROJA, AMARILLA, AZUL)[x - 16]))
@@ -160,14 +166,14 @@ def hobbiton():
         p.adornos.append(dict(tipo='farol', x=x, y=y, pal=AMARILLA))
     p.adornos += [dict(tipo='barril', x=10, y=67, pal=2), dict(tipo='barril', x=10, y=66, pal=2),
                   dict(tipo='sacos', x=25, y=39, pal=9),
-                  dict(tipo='espantapajaros', x=13, y=21, pal=ROJA), dict(tipo='espantapajaros', x=20, y=21, pal=AZUL),
-                  dict(tipo='espantapajaros', x=13, y=41, pal=AMARILLA)]
+                  dict(tipo='espantapajaros', x=11, y=22, pal=ROJA), dict(tipo='espantapajaros', x=22, y=22, pal=AZUL),
+                  dict(tipo='espantapajaros', x=11, y=41, pal=AMARILLA)]
     p.carteles = [dict(x=15, y=6, texto='BOLSÓN CERRADO\nProhibida la entrada salvo por\nasuntos de la fiesta.'),
-                  dict(x=33, y=31, texto='Al este: el Camino del Este,\nhacia Bree.'),
-                  dict(x=3, y=51, texto='Al oeste: la Cuaderna del Oeste.'),
+                  dict(x=34, y=31, texto='Al este: el Camino del Este,\nhacia Bree.'),
+                  dict(x=7, y=51, texto='Al oeste: la Cuaderna del Oeste.'),
                   dict(x=17, y=37, texto='¡Feliz cumpleaños, señor Bilbo!\nFiesta en el Campo de la Fiesta.')]
     p.salidas = [dict(x=35, y=32, a='bree', nombre='Bree'), dict(x=0, y=52, a='oeste', nombre='Cuaderna del Oeste')]
-    p.ovejas = [(22, 51), (25, 52), (27, 53), (23, 54)]
+    p.ovejas = [(22, 52), (25, 53), (27, 54), (23, 55)]
     return p
 
 
