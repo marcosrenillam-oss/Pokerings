@@ -62,8 +62,11 @@ class Plano:
                                 self.s[yy, xx] = '~'
                                 self.agua[yy, xx] = True
 
-    def casa(self, tipo, x, y, an, al, pal, nombre, col=None):
-        c = dict(tipo=tipo, x=x, y=y, an=an, al=al, pal=pal, nombre=nombre)
+    def casa(self, tipo, x, y, an, al, pal, nombre, col=None, fachada=None):
+        c = dict(tipo=tipo, x=x, y=y, an=an, al=al, pal=pal, nombre=nombre, fachada=fachada)
+        if fachada:                               # casa de Fallarbor: la puerta es la 'p' de la fachada
+            col = fachada.split('/')[-1].index('p') + 1
+            assert all(len(f) + 2 == an for f in fachada.split('/'))
         if col is None:
             col = an // 2
         c['col'] = col
@@ -107,7 +110,7 @@ def hobbiton():
     p.v(16, 40, 67, ancho=3)                  # avenida del sur (cruza el río por el vado)
     p.h(5, 15, 48, ancho=2)                   # calle del suroeste
     p.h(0, 5, 52, ancho=2)                    # camino a la Cuaderna del Oeste
-    p.h(19, 28, 39, ancho=1)                  # calle del molino
+    p.h(19, 28, 40, ancho=1)                  # calle del molino
     p.h(19, 25, 47)                           # calle del corral
     p.h(24, 25, 48)
     p.h(9, 24, 57, ancho=2)                   # calle del río
@@ -128,10 +131,10 @@ def hobbiton():
     p.casa('hobbit', 9, 55, 5, 4, VERDE, 'Casa azul del canal')
     p.v(9, 56, 56)
     p.casa('hobbit', 23, 46, 5, 4, AMARILLA, 'Casa dorada de la ribera')
-    p.casa('molino', 26, 38, 5, 4, 2, 'Molino de agua', col=1)
-    p.casa('taberna', 6, 67, 6, 5, AMARILLA, 'Taberna del Dragón Verde', col=3)
+    p.casa('molino', 27, 39, 4, 6, 10, 'Molino de agua', fachada='vv/pv')
+    p.casa('taberna', 6, 67, 7, 5, 10, 'Taberna del Dragón Verde', fachada='v.p.v')
     p.casa('hobbit', 23, 67, 5, 4, ROJA, 'Casa ámbar del vado')
-    p.casa('hobbit', 11, 67, 3, 3, AZUL, 'Almacén del vado')
+    p.casa('hobbit', 12, 67, 3, 3, AZUL, 'Almacén del vado')
     # el Árbol de la Fiesta (9 x 8) en el centro de la plaza
     p.casa('arbol', 17, 35, 9, 8, 2, 'Árbol de la Fiesta')
     p.casas[-1].update(x=None, y=None)
@@ -153,9 +156,10 @@ def hobbiton():
     for y in (21, 43):
         for x in range(16, 19):
             p.adornos.append(dict(tipo='guirnalda', x=x, y=y, pal=(ROJA, AMARILLA, AZUL)[x - 16]))
-    for x, y in ((15, 22), (19, 22), (15, 41), (19, 39), (29, 29)):
+    for x, y in ((15, 22), (19, 22), (15, 41), (24, 38), (29, 29)):
         p.adornos.append(dict(tipo='farol', x=x, y=y, pal=AMARILLA))
-    p.adornos += [dict(tipo='barril', x=9, y=67, pal=2), dict(tipo='barril', x=9, y=66, pal=2),
+    p.adornos += [dict(tipo='barril', x=10, y=67, pal=2), dict(tipo='barril', x=10, y=66, pal=2),
+                  dict(tipo='sacos', x=25, y=39, pal=9),
                   dict(tipo='espantapajaros', x=13, y=21, pal=ROJA), dict(tipo='espantapajaros', x=20, y=21, pal=AZUL),
                   dict(tipo='espantapajaros', x=13, y=41, pal=AMARILLA)]
     p.carteles = [dict(x=15, y=6, texto='BOLSÓN CERRADO\nProhibida la entrada salvo por\nasuntos de la fiesta.'),

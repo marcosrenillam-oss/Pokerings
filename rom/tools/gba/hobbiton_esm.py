@@ -11,7 +11,7 @@ from PIL import Image
 from rom_gba import ROM, BASE
 from tilesets import Tileset, Par, lz77
 
-GENERAL, PETALIA, ARBORADA = 0x3df704, 0x3df71c, 0x3df7c4
+GENERAL, PETALIA, ARBORADA, FALLARBOR = 0x3df704, 0x3df71c, 0x3df7c4, 0x3df7ac
 HOBBITON = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'assets', 'escenas',
                         'hobbiton')
 W, H = 36, 72
@@ -35,6 +35,11 @@ ESQ_INT = {(1, 0): 0x0c2, (0, 0): 0x0c0}   # esquinas interiores del estanque (c
 PUENTE = dict(arriba=0x297, abajo=0x29f, izq_arriba=0x295, izq_abajo=0x29d, der_arriba=0x296, der_abajo=0x29e)
 FLORES = 0x004
 ARBUSTO = 0x202                         # Petalia: arbusto redondo
+# casas de Fallarbor: piezas por fila y por columna (borde izq., pared lisa, puerta, ventana, borde der.)
+FAL_COL = {'<': 0, '.': 1, 'p': 2, 'v': 3, '>': 4}
+FAL = dict(cumbre=(0x322, 0x323, 0x323, 0x323, 0x324), paja=(0x285, 0x286, 0x286, 0x286, 0x287),
+           alero=(0x28d, 0x28e, 0x29d, 0x29e, 0x28f), pared=(0x295, 0x296, 0x2a5, 0x2a6, 0x297))
+SUELO_FALLARBOR = (0x205, 0x215)        # baldosas de tierra bajo las casas de Fallarbor
 PUERTA_BOLSON = (17, 4)
 # paletas propias: copias de la paleta 2 con otros colores de puerta (7 amarilla, 11 azul, 12 verde; 2 es la roja)
 DOOR_RGB = {7: ((255, 222, 99), (214, 165, 41)), 11: ((99, 165, 239), (57, 99, 189)),
@@ -123,6 +128,10 @@ class Mapa:
             self.sec.pal[p] = [_a555(c) for c in pal]
         self.arborada = Tileset(rom, ARBORADA, 512)      # puentes de troncos (baldosas de General)
         self.malvalona = Tileset(rom, 0x3df77c, 512)     # valla de madera de la Guardería
+        # casas de Fallarbor (tejado de paja y paredes de tablas): sus paletas 6 y 7 pasan a las 9 y 10 de Hobbiton
+        self.fallarbor = Tileset(rom, FALLARBOR, 512)
+        self.sec.pal[9] = [list(c) for c in self.fallarbor.pal[6]]
+        self.sec.pal[10] = [list(c) for c in self.fallarbor.pal[7]]
         self.bloques = np.zeros((H, W), np.uint16)      # metatile
         self.colision = np.zeros((H, W), np.uint8)
 
@@ -139,19 +148,54 @@ class Mapa:
                 return m
         return self.sec.meta(ent, attr)
 
-    def importar(self, ts, m):
-        """Copia el metatile m de otro secundario de Esmeralda (con sus baldosas propias; paletas del primario)."""
+    def importar(self, ts, m, paletas=None, attr=None, suelo=None):
+        """Copia el metatile m de otro secundario de Esmeralda (con sus baldosas propias). paletas: qué paleta de
+        este secundario hace de cada paleta del secundario de origen (p. ej. {6: 9, 7: 10} para Fallarbor)."""
         ent = []
-        for e in ts.metas[m - 512]:
+        for k, e in enumerate(ts.metas[m - 512]):
             t = e & 1023
-            assert t < 512 or (e >> 12) < 6, 'paleta del secundario de origen'
+            if suelo is not None and k < 4 and t in SUELO_FALLARBOR:
+                ent.append(suelo[k])                    # la tierra de Fallarbor se cambia por lo que haya aquí
+                continue
+            if e and (e >> 12) >= 6:
+                assert paletas and (e >> 12) in paletas, 'paleta del secundario de origen'
+                e = (e & 0x0FFF) | paletas[e >> 12] << 12
             if t >= 512:
                 a = ts.tile(t - 512)
                 if e & 0x400: a = a[:, ::-1]
                 if e & 0x800: a = a[::-1]
                 e = self.sec.tile(a) | (e & 0xF000)
             ent.append(e)
-        return self.sec.meta(ent, ts.attrs[m - 512])
+        return self.sec.meta(ent, ts.attrs[m - 512] if attr is None else attr)
+
+    def fundir(self, img, masc, pal, x0, y0):
+        """Como poner, pero mezcla el dibujo con lo que ya hay en la capa de arriba (p. ej. un cartel sobre la pared
+        de una casa): las baldosas de arriba que ya existen tienen que usar la misma paleta."""
+        h, w = img.shape
+        for cy in range(h // 16):
+            for cx in range(w // 16):
+                x, y = x0 + cx, y0 + cy
+                b = int(self.bloques[y, x])
+                ent = list(self.P.meta(b))
+                for k in range(4):
+                    oy, ox = cy * 16 + (k >> 1) * 8, cx * 16 + (k & 1) * 8
+                    mk = masc[oy:oy + 8, ox:ox + 8]
+                    if not mk.any():
+                        continue
+                    e = ent[4 + k]
+                    base = np.zeros((8, 8), np.uint8)
+                    if e & 1023:
+                        assert e >> 12 == pal, 'otra paleta en la capa de arriba'
+                        base = self._baldosa(e)
+                    ent[4 + k] = self.sec.tile(np.where(mk, img[oy:oy + 8, ox:ox + 8], base).astype(np.uint8)) | pal << 12
+                self.bloques[y, x] = self.sec.meta(ent, self.P.attr(b))
+
+    def _baldosa(self, e):
+        t = e & 1023
+        a = self.pri.tile(t) if t < 512 else self.sec.tiles[t - 512]
+        if e & 0x400: a = a[:, ::-1]
+        if e & 0x800: a = a[::-1]
+        return np.array(a, np.uint8)
 
     def _baldosas(self, img, masc, cy, cx, pal):
         ent = []
@@ -181,6 +225,24 @@ class Mapa:
 
 OTONO_RGB = {6: ((255, 206, 99), (239, 140, 49), (189, 82, 33), (99, 41, 16)),
              8: ((255, 239, 132), (231, 198, 57), (173, 140, 24), (99, 74, 0))}
+
+
+def casa_fallarbor(M, x0, y0, fachada, alto):
+    """Casa de Fallarbor (Esmeralda) sobre el mapa, con el suelo de Hobbiton alrededor. fachada: columnas de cada
+    planta entre los bordes, de arriba abajo y separadas por '/': '.' pared, 'p' puerta, 'v' ventana. El tejado de
+    paja ocupa lo que sobra del alto."""
+    plantas = fachada.split('/')
+    pajas = alto - 1 - 2 * len(plantas)
+    assert pajas >= 0
+    filas = [('cumbre', plantas[0])] + [('paja', plantas[0])] * pajas
+    for pl in plantas:
+        filas += [('alero', pl), ('pared', pl)]
+    for fy, (f, pl) in enumerate(filas):
+        for fx, c in enumerate('<' + pl + '>'):
+            x, y = x0 + fx, y0 + fy
+            suelo = list(M.P.meta(int(M.bloques[y, x]))[:4])
+            M.bloques[y, x] = M.importar(M.fallarbor, FAL[f][FAL_COL[c]], {6: 9, 7: 10}, suelo=suelo)
+            M.colision[y, x] = 1
 
 
 def _a555(c):
@@ -331,18 +393,30 @@ def construir(rom):
     for c in p.casas:
         if c['tipo'] == 'hobbit':
             img, masc = ch.agujero(c['an'], c['al'], grande=c['an'] >= 7)
-        elif c['tipo'] == 'taberna':
-            img, masc = ch.taberna(c['an'], c['al'], c['col'])
-        elif c['tipo'] == 'molino':
-            img, masc = ch.molino(c['an'], c['al'], c['col'])
+        elif c['tipo'] in ('taberna', 'molino'):
+            casa_fallarbor(M, c['x0'], c['y0'], c['fachada'], c['al'])
+            img = None
         else:
             img, masc = ch.arbol_fiesta(c['an'], c['al'])
             c['pal'] = 7                                     # farolillos amarillos
-        M.poner(img, masc, c['pal'], c['x0'], c['y0'])
+        if img is not None:
+            M.poner(img, masc, c['pal'], c['x0'], c['y0'])
         if c['tipo'] == 'molino':                            # la rueda, en el agua junto al molino
             wx = c['x0'] + c['an']
-            assert all(M.sem[c['y0'] + k, wx] == '~' for k in range(3)), 'la rueda tiene que ir en el agua'
-            M.poner(*ch.rueda(3), 2, wx, c['y0'])
+            assert all(M.sem[c['y0'] + c['al'] - 4 + k, wx + d] == '~' for k in range(3) for d in (0, 1)), 'la rueda va en el agua'
+            M.poner(*ch.rueda(), 9, wx, c['y0'] + c['al'] - 4)
+            for k in range(3):
+                M.colision[c['y0'] + c['al'] - 4 + k, wx:wx + 2] = 1
+        if c['tipo'] == 'taberna':
+            abajo = c['y0'] + c['al'] - 1
+            M.fundir(*ch.cartel_dragon(), 10, c['x0'] + c['col'] + 1, abajo)     # el cartel del dragón
+            M.fundir(*ch.farol_pared(), 10, c['x0'] + c['col'] - 1, abajo)       # farol al otro lado de la puerta
+            M.fundir(*ch.chimenea(), 10, c['x0'] + 1, c['y0'])
+            M.fundir(*ch.chimenea(), 10, c['x0'] + c['an'] - 2, c['y0'])
+        if c['fachada']:                                     # jardineras bajo las ventanas de la planta baja
+            for k, ch_ in enumerate(c['fachada'].split('/')[-1]):
+                if ch_ == 'v':
+                    M.fundir(*ch.jardinera(), 10, c['x0'] + 1 + k, c['y0'] + c['al'] - 1)
         if c['x'] is not None:
             px, py = c['x'], c['y']
             M.bloques[py, px] = M.sec.meta(M.P.meta(int(M.bloques[py, px])), (CUBIERTA << 12) | MB_PUERTA)

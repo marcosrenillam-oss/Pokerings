@@ -67,20 +67,20 @@ def textura_hojas(nivel):
 
 
 def textura_colina(nivel):
-    """Hierba de la colina de una casa hobbit: matitas como las de los setos de Esmeralda."""
+    """Hierba de la colina de una casa hobbit: fondo liso con matitas en uve, como la hierba de Esmeralda."""
     fondo = [V3, V2, V1][nivel]
-    luz = [V2, V1, V1][nivel]
+    luz = [V2, V1, C1][nivel]
     sombra = [VC, V3, V2][nivel]
 
     def d(big, p):
         big[:] = fondo
         for oy in range(0, 3 * p, p):
             for ox in range(0, 3 * p, p):
-                for x0, y0 in ((2, 3), (10, 11)):
+                for x0, y0 in ((2, 3), (10, 6), (5, 11), (13, 13)):
                     x, y = ox + x0, oy + y0
-                    big[y, x + 1:x + 3] = luz
-                    big[y + 1, x] = sombra; big[y + 1, x + 3] = sombra
-                    big[y + 2, x + 1:x + 3] = sombra
+                    big[y, x] = sombra; big[y, x + 2] = sombra
+                    big[y + 1, x + 1] = sombra
+                    big[y - 1, x + 1] = luz
     return _periodica(d)
 
 
@@ -168,9 +168,25 @@ def agujero(ancho=5, alto=4, ventanas=True, chimenea=True, grande=False):
     lad &= redondeo | (y < base - 6)
     col = cup | lad
     # luz por baldosas: arriba a la izquierda al sol, la falda en sombra
-    dl = ((x + 0.5 - cx * 0.8) / (w * 0.42)) ** 2 + ((y + 0.5 - h * 0.28) / (h * 0.3)) ** 2
-    niv = np.where(y > base - 9, 0, np.where(dl < 0.45, 2, 1))
+    dl = ((x + 0.5 - cx * 0.8) / (w * 0.42)) ** 2 + ((y + 0.5 - h * 0.26) / (h * 0.3)) ** 2
+    dd = ((x + 0.5 - cx) / (w / 2)) ** 2 + ((y + 0.5 - h * 0.62) / (h * 0.62)) ** 2
+    niv = np.where((y > base - 9) | ((dd > 0.72) & (x > cx)), 0, np.where(dl < 0.3, 2, 1))
     _rellena_niveles(img, col, [textura_colina(n) for n in range(3)], niv)
+    img[_borde(col)] = VC
+    # borde de matas redondas, como las copas de los árboles de Esmeralda: cada mata con su brillo arriba a la
+    # izquierda y su línea oscura debajo; un único contorno alrededor de todo
+    ry_ = h * 0.62 - 1
+    n_m = max(5, int(w / 8.5))
+    matas = []
+    for k in range(n_m):
+        t = np.pi * (1.04 + 0.92 * k / (n_m - 1))
+        matas.append((cx + (w / 2 - 5.0) * np.cos(t), h * 0.62 + (ry_ - 4.0) * np.sin(t)))
+    for mx, my in sorted(matas, key=lambda p: p[1]):
+        if mx < cx + w * 0.12:
+            _mata(img, mx, my, 5.6, V1, V1, V2, V3)
+        else:
+            _mata(img, mx, my, 5.6, V2, V1, V3, VC)
+    col = img > 0
     img[_borde(col)] = VC
     # chimenea de piedra que asoma de la colina
     if chimenea:
@@ -234,6 +250,21 @@ def agujero(ancho=5, alto=4, ventanas=True, chimenea=True, grande=False):
             img[jd & (y == int(vcy + 6)) & (x % 2 == 0)] = P1
             img[jd & (y == int(vcy + 6)) & (x % 2 == 1)] = V2
             img[_borde(jd)] = MC
+    # flores del color de la puerta y un arbusto en la ladera
+    for fxr, fyr in ((0.24, 0.4), (0.4, 0.3), (0.62, 0.36), (0.16, 0.6), (0.84, 0.58), (0.52, 0.48)):
+        fx_, fy_ = int(w * fxr), int(h * fyr)
+        if not col[fy_, fx_] or fach[max(fy_ - 3, 0):fy_ + 4, max(fx_ - 3, 0):fx_ + 4].any():
+            continue
+        img[fy_ - 1, fx_] = P1; img[fy_ + 1, fx_] = P2
+        img[fy_, fx_ - 1] = P1; img[fy_, fx_ + 1] = P2
+        img[fy_, fx_] = CR
+    # parterre de flores al pie de la colina, a los dos lados de la fachada
+    for xf in list(range(3, fx0 - 1, 3)) + list(range(fx1 + 2, w - 3, 3)):
+        yf = base - 2 - (xf % 2)
+        if not col[yf, xf]:
+            continue
+        img[yf, xf] = P1; img[yf - 1, xf] = CR if xf % 6 == 0 else P1; img[yf + 1, xf] = V3
+        img[yf, xf + 1] = P2
     # farol junto a la puerta
     fx = int(pcx + r + 5)
     if fx + 3 < fx1:
@@ -295,136 +326,181 @@ def arbol_fiesta(ancho=9, alto=8):
     return img, img > 0
 
 
-# ---------------------------------------------------------------------------------------------------- molino y rueda
-def molino(ancho=5, alto=4, puerta_col=1):
-    """Molino de madera con tejado de paja, entramado y basamento de piedra."""
-    w, h = ancho * 16, alto * 16
+# ---------------------------------------------------------------------------------------------------- molino y taberna
+# Los dos edificios son casas de Fallarbor (tejado de paja, paredes de tablas verdes) montadas con los metatiles de
+# Esmeralda en hobbiton_esm.py. Aquí sólo se dibujan los añadidos, con los colores de la paleta de las paredes de
+# Fallarbor (en Hobbiton, la paleta 10):
+#  1 crema  2 verde claro  3 verde  4 verde oscuro  5 gris  6 gris oscuro  7 contorno  8 contorno oscuro
+#  9 agua  10 agua clara  11 amarillo  12 naranja  13 naranja oscuro  14 madera oscura
+F_CREMA, F_V1, F_V2, F_V3, F_G1, F_G2, F_LIN, F_LIN2, F_AGUA, F_AGUA2, F_AM, F_NA, F_NA2, F_MAD = range(1, 15)
+
+
+# Paleta del tejado de Fallarbor (en Hobbiton, la 9): maderas y cremas
+#  5 crema  6 paja clara  7 paja  8 marrón muy oscuro  10 madera clara  11 madera  12 madera oscura  13 madera negra
+#  14 piedra rosada  15 piedra oscura
+T_CREMA, T_PAJA1, T_PAJA, T_LIN, T_M1, T_M2, T_M3, T_M4, T_P1, T_P2 = 5, 6, 7, 8, 10, 11, 12, 13, 14, 15
+
+
+def _contorno(img, color):
+    lleno = img > 0
+    b = np.zeros_like(lleno)
+    b[1:, :] |= lleno[:-1, :]; b[:-1, :] |= lleno[1:, :]; b[:, 1:] |= lleno[:, :-1]; b[:, :-1] |= lleno[:, 1:]
+    img[b & ~lleno] = color
+
+
+def rueda():
+    """Rueda del molino vista de frente (2 x 3 casillas, paleta 9): llanta, radios, palas y cubo; abajo se hunde
+    en el río y levanta espuma. A la izquierda, el eje que entra en la pared del molino."""
+    w, h = 32, 48
     img = np.zeros((h, w), np.uint8)
     y, x = np.mgrid[0:h, 0:w]
-    techo = 30
-    # tejado de paja con aleros redondeados
-    tej = (y >= 3) & (y < techo) & (x >= 1) & (x < w - 1)
-    tej &= ~(_elipse(h, w, 0, 3, 6, 6) & (x < 4)) & ~(_elipse(h, w, w, 3, 6, 6) & (x > w - 4))
-    _rellena(img, tej, textura_paja())
-    img[tej & (y >= techo - 3)] = M
-    img[tej & (y < 6)] = MO                              # cumbrera
-    img[_borde(tej)] = MC
-    # chimenea
-    ch = (x >= w - 22) & (x < w - 14) & (y >= 0) & (y < 8)
-    img[ch] = MG; img[ch & (y == 2)] = MO; img[_borde(ch)] = MC
-    # muros: entramado de madera oscura con relleno de tablas
-    fa = (y >= techo) & (y < h - 1) & (x >= 3) & (x < w - 3)
-    _rellena(img, fa, textura_tablas(True))
-    for xx in (3, 18, 34, 50, 66):
-        img[fa & (x >= xx) & (x < xx + 2)] = MO
-    img[fa & (y < techo + 2)] = MC
-    img[fa & (y >= h - 7)] = MG                          # basamento de piedra
-    img[fa & (y >= h - 7) & (((x // 5) + (y // 3)) % 2 == 0)] = CR
-    img[fa & (y == h - 8)] = MC
-    img[_borde(fa)] = MC
-    # puerta
-    pcx = puerta_col * 16 + 8
-    pu = (np.abs(x + 0.5 - pcx) < 6) & (y >= h - 21) & (y < h - 1)
-    img[pu] = MO
-    img[pu & (np.abs(x + 0.5 - pcx) < 0.6)] = MC
-    img[pu & (y == h - 12) & (x + 0.5 > pcx + 2) & (x + 0.5 < pcx + 4)] = CR
-    img[_borde(pu)] = MC
-    # ventanas con contraventanas
-    for vx in (44, 60):
-        if vx + 10 > w - 3:
-            continue
-        ve = (x >= vx) & (x < vx + 8) & (y >= techo + 6) & (y < techo + 14)
-        img[ve] = P1
-        img[ve & (x >= vx + 4)] = P2
-        img[ve & ((x == vx + 4) | (y == techo + 10))] = MO
-        img[_borde(ve)] = MC
-        for sx in (vx - 3, vx + 8):
-            sh = (x >= sx) & (x < sx + 3) & (y >= techo + 6) & (y < techo + 14)
-            img[sh] = V3; img[_borde(sh)] = MC
-    # sacos de harina junto a la puerta
-    for sx in (pcx + 12, pcx + 19):
-        sa = _elipse(h, w, sx, h - 7, 4, 5)
-        img[sa] = CR; img[sa & (x + 0.5 > sx + 1)] = MG; img[_borde(sa)] = MC
+    cx, cy, R = 16.0, 22.0, 14.6
+    dx, dy = x + 0.5 - cx, y + 0.5 - cy
+    r = np.hypot(dx, dy)
+    ang = np.arctan2(dy, dx)
+    agua = 36                                            # la línea del agua
+    palas = np.zeros((h, w), bool)
+    for k in range(12):
+        a = k * np.pi / 6
+        palas |= (np.abs(np.sin(ang - a)) * r < 1.7) & (np.cos(ang - a) > 0) & (r > R - 5.5) & (r <= R)
+    llanta = (r > R - 4.2) & (r <= R - 2.2)
+    img[palas] = T_M2
+    img[palas & (dy < -2)] = T_M1                        # las de arriba, al sol
+    img[palas & (dy > 4)] = T_M3
+    img[llanta] = T_M3
+    img[llanta & (dy < 0) & (dx < 0)] = T_M2
+    for k in range(6):                                   # radios
+        a = k * np.pi / 3 + np.pi / 6
+        img[(np.abs(np.sin(ang - a)) * r < 0.85) & (np.cos(ang - a) > 0) & (r > 2.5) & (r < R - 4)] = T_M4
+    img[(np.abs(dy) < 1.1) & (x < cx) & (x >= 0)] = T_M4  # el eje
+    cubo = r <= 3.3
+    img[cubo] = T_P2
+    img[cubo & (dx + dy < -1)] = T_P1
+    _contorno(img, T_LIN)
+    img[y >= agua] = 0
+    # espuma: una franja que rompe en la línea del agua, más ancha bajo la rueda
+    rng = np.random.default_rng(5)
+    for yy in range(agua - 1, agua + 6):
+        semi = np.sqrt(max(R * R - (yy - cy) ** 2, 0)) + 3 - (yy - agua) * 0.8
+        for xx in range(w):
+            if abs(xx + 0.5 - cx) < semi:
+                p = 0.9 if yy <= agua + 1 else 0.45
+                if rng.random() < p:
+                    img[yy, xx] = T_CREMA
     return img, img > 0
 
 
-def rueda(alto=3):
-    """Rueda del molino (1 casilla de ancho), de canto sobre el agua, con sus paletas."""
-    w, h = 16, alto * 16
-    img = np.zeros((h, w), np.uint8)
-    y, x = np.mgrid[0:h, 0:w]
-    ru = _elipse(h, w, 8, h / 2, 7.5, h / 2 - 1)
-    img[ru] = MO
-    for yy in range(2, h, 4):
-        img[ru & (y == yy)] = M
-        img[ru & (y == yy + 1)] = MC
-    img[ru & (np.abs(x + 0.5 - 8) < 1.5)] = MG
-    img[ru & (np.abs(x + 0.5 - 8) < 1.5) & (np.abs(y + 0.5 - h / 2) < 3)] = MC
-    img[_borde(ru)] = MC
-    # espuma blanca abajo
-    esp = (y >= h - 4) & ~ru
-    img[esp & ((x + y) % 3 == 0)] = CR
+def sacos():
+    """Sacos de harina apilados (paleta 9)."""
+    img = np.zeros((16, 16), np.uint8)
+    for cx, cy, rx, ry in ((5.0, 11.0, 4.2, 4.0), (11.0, 11.5, 4.2, 3.8), (8.0, 6.0, 4.0, 3.8)):
+        e = _elipse(16, 16, cx, cy, rx, ry)
+        img[e] = T_CREMA
+        y, x = np.mgrid[0:16, 0:16]
+        img[e & (x + 0.5 > cx + 1.2)] = T_PAJA1
+        img[e & (y + 0.5 < cy - ry + 1.6)] = T_PAJA         # el nudo de arriba
+        _contorno_m = _borde(e)
+        img[_contorno_m] = T_PAJA
+    _contorno(img, T_LIN)
     return img, img > 0
 
 
-# ---------------------------------------------------------------------------------------------------- taberna
-def taberna(ancho=6, alto=5, puerta_col=3):
-    """La taberna del Dragón Verde: tejado verde de tejas, dos hastiales con entramado, ventanas encendidas,
-    farol y cartel del dragón. Con una paleta cuyos colores de puerta (10, 11) son amarillos."""
-    w, h = ancho * 16, alto * 16
-    img = np.zeros((h, w), np.uint8)
-    y, x = np.mgrid[0:h, 0:w]
-    techo_h = 40
-    tej = (y >= 6) & (y < techo_h) & (x >= 1) & (x < w - 1)
-    _rellena(img, tej, textura_tejas_verdes())
-    img[tej & (y < 9)] = V3
-    img[tej & (y >= techo_h - 3)] = V3
-    img[_borde(tej)] = VC
-    # chimenea de piedra
-    ch = (x >= 10) & (x < 18) & (y >= 0) & (y < 10)
-    img[ch] = MG; img[ch & (y == 3)] = MO; img[_borde(ch)] = MC
-    for gx in (w * 0.3, w * 0.72):                      # hastiales con entramado
-        ha = (np.abs(x + 0.5 - gx) < (y - 8) * 0.75) & (y >= 8) & (y < techo_h + 1)
-        img[ha] = CR
-        img[ha & (np.abs(x + 0.5 - gx) < 1)] = MO
-        img[ha & (np.abs(np.abs(x + 0.5 - gx) - (y - 8) * 0.35) < 0.8)] = MO
-        img[_borde(ha)] = MO
-        vg = _elipse(h, w, gx, 30, 3.5, 4)
-        img[vg] = P1; img[vg & (x + 0.5 > gx)] = P2; img[_borde(vg)] = MC
-    mu = (y >= techo_h) & (y < h - 1) & (x >= 3) & (x < w - 3)
-    img[mu] = CR
-    for xx in range(3, w - 3, 14):
-        img[mu & (x >= xx) & (x < xx + 2)] = MO
-    img[mu & (y >= techo_h) & (y < techo_h + 2)] = MO
-    img[mu & (y >= h - 6)] = MG
-    img[mu & (y >= h - 6) & (((x // 5) + (y // 3)) % 2 == 0)] = M
-    img[_borde(mu)] = MC
-    pcx = puerta_col * 16 + 8
-    for vx in range(8, w - 12, 22):                     # ventanas encendidas
-        if abs(vx + 5 - pcx) < 14:
-            continue
-        ve = (x >= vx) & (x < vx + 11) & (y >= techo_h + 6) & (y < techo_h + 17)
-        img[ve] = P1
-        img[ve & ((y > techo_h + 12) | (x > vx + 7))] = P2
-        img[ve & ((x == vx + 5) | (y == techo_h + 11))] = MO
-        img[_borde(ve)] = MC
-    pu = ((np.abs(x + 0.5 - pcx) < 6) & (y >= h - 20) & (y < h - 1)) | _elipse(h, w, pcx, h - 20, 6, 5)
-    img[pu] = MO
-    img[pu & (np.abs(x + 0.5 - pcx) < 0.6)] = MC
-    img[pu & (y == h - 11) & (x + 0.5 > pcx + 2) & (x + 0.5 < pcx + 4)] = P1
-    img[_borde(pu)] = MC
-    # farol encendido junto a la puerta
-    fx = pcx - 12
-    img[h - 25:h - 20, fx:fx + 4] = P1
-    img[h - 26, fx:fx + 4] = MC; img[h - 20, fx:fx + 4] = MC
-    # cartel colgante del dragón verde
-    sx = pcx + 9
-    img[techo_h + 2, sx - 1:sx + 9] = MC
-    ca = (x >= sx) & (x < sx + 9) & (y >= techo_h + 4) & (y < techo_h + 12)
-    img[ca] = CR
-    img[ca & _elipse(h, w, sx + 4.5, techo_h + 8, 3, 2.5)] = V2
-    img[ca & (x == sx + 6) & (y == techo_h + 6)] = V3
-    img[_borde(ca)] = MC
+# Paleta de las paredes de Fallarbor (en Hobbiton, la 10)
+F_CREMA, F_V1, F_V2, F_V3, F_G1, F_G2, F_LIN, F_LIN2, F_AGUA, F_AGUA2, F_AM, F_NA, F_NA2, F_MAD = range(1, 15)
+
+
+def _dibujo(t, cod):
+    filas = t.strip('\n').split('\n')
+    return np.array([[cod[c] for c in f] for f in filas], np.uint8)
+
+
+def cartel_dragon():
+    """Cartel colgante de la taberna (1 casilla, paleta 10): un dragón verde sobre una tabla clara, colgado de una
+    barra de hierro."""
+    img = _dibujo("""
+................
+8888888888888...
+.6........6.....
+.6........6.....
+7777777777777...
+7DDDDDDDDDDD7...
+7DC4CCCCC44D7...
+7DC434CC434D7...
+7D4Y33443334D...
+7D433333333D7...
+7DC44343343D7...
+7DC4C4C4C4CD7...
+7DDDDDDDDDDD7...
+7777777777777...
+................
+................""", {'.': 0, '8': F_LIN2, '6': F_G2, '7': F_LIN, 'D': F_MAD, 'C': F_CREMA, '3': F_V2, '4': F_V3,
+                     'Y': F_AM})
+    return img, img > 0
+
+
+def chimenea():
+    """Chimenea de piedra sobre la cumbrera (paleta 10)."""
+    img = _dibujo("""
+....77777777....
+....7GGGGGG7....
+...7777777777...
+...7GGgGGgGG7...
+...7gGGGgGGg7...
+...7GgGGGGgG7...
+...7GGGgGGGG7...
+...7gGGGGgGG7...
+...7777777777...
+................
+................
+................
+................
+................
+................
+................""", {'.': 0, '7': F_LIN, 'G': F_G1, 'g': F_G2})
+    return img, img > 0
+
+
+def farol_pared():
+    """Farol de hierro encendido colgado en la pared (paleta 10)."""
+    img = _dibujo("""
+................
+................
+......8888......
+.......77.......
+......7777......
+.....7AAAA7.....
+.....7AYYA7.....
+.....7AYYA7.....
+.....7AAAA7.....
+......7777......
+.......77.......
+................
+................
+................
+................
+................""", {'.': 0, '7': F_LIN, '8': F_LIN2, 'A': F_NA, 'Y': F_AM})
+    return img, img > 0
+
+
+def jardinera():
+    """Jardinera bajo una ventana con flores de otoño (paleta 10)."""
+    img = _dibujo("""
+................
+................
+................
+................
+................
+................
+................
+................
+..A.N.A..N.A.N..
+.3A3NA3A3NA3A3N.
+.7777777777777..
+.7MMMMMMMMMMM7..
+.7777777777777..
+................
+................
+................""", {'.': 0, '7': F_LIN, 'M': F_MAD, '3': F_V2, 'A': F_AM, 'N': F_NA2})
     return img, img > 0
 
 

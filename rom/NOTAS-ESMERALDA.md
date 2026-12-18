@@ -31,10 +31,17 @@ Recogidas de sus mensajes; se aplican a todas las zonas.
   árboles 2x2 del tileset General (con paletas otoñales: naranja y dorado), caminos de arena,
   agua, puentes de troncos de Arborada (capa COVERED para que Frodo se vea encima), valla de
   madera de Malvalona, arbustos, flores (rojas, amarillas, azules) y carteles de madera.
+- Taberna del Dragón Verde y molino: son casas de Fallarbor (Pueblo Pardal) de Esmeralda, con su
+  tejado de paja y sus paredes de tablas, copiadas metatile a metatile (`casa_fallarbor` en
+  `hobbiton_esm.py`). Sus dos paletas pasan a las paletas libres 9 y 10 de Hobbiton y la tierra de
+  Fallarbor se cambia por el césped de Hobbiton. La taberna es ancha, con dos chimeneas, farol,
+  jardineras y el cartel del dragón; el molino tiene dos plantas, sacos de harina y una rueda de
+  madera de frente que se hunde en el río con espuma.
 - Lo que Esmeralda no tiene se dibuja al estilo Esmeralda (`casas_hobbit.py`): agujeros hobbit con
-  puerta redonda de colores, molino con rueda, taberna del Dragón Verde, almacén, Árbol de la
-  Fiesta, mástiles con banderas, guirnaldas, mesas, faroles, barriles, huertos y espantapájaros.
-  Van en un tileset secundario propio (máximo 512 baldosas).
+  puerta redonda de colores (la colina con un borde de matas redondas como las copas de los árboles
+  del juego, flores del color de la puerta y un parterre al pie), almacén, Árbol de la Fiesta,
+  mástiles con banderas, guirnaldas, mesas, faroles, barriles, huertos y espantapájaros.
+  Van en un tileset secundario propio (máximo 512 baldosas; ahora usa 434).
 - `tilesets.py` lee los tilesets de la ROM; `hobbiton_esm.py` monta el mapa; `esmeralda.hobbiton`
   lo escribe en la ROM (mapa 0,9, el de Villa Raíz) con carteles y ovejas.
 - Ovejas: un gráfico de personaje nuevo (`ovejas.py`, gfx 239) que pasea por el corral y bala.
@@ -46,12 +53,14 @@ Recogidas de sus mensajes; se aplican a todas las zonas.
 ## Interiores: también con gráficos de Esmeralda
 - Indicación del usuario: los interiores tienen que hacerse igual que el exterior, con gráficos de
   Esmeralda, no con su imagen.
-- `interiores_esm.py`: tileset de interiores de Esmeralda (Building) + secundario propio que copia
-  de la casa de Aura el suelo de madera y el vacío negro, y añade piezas hobbit dibujadas al estilo
-  de Esmeralda en una paleta propia (la 12): pared de vigas y yeso con techo redondeado, ventana
-  redonda, chimenea encendida (y apagada, para más adelante), estanterías, despensa, mapa, arco al
-  dormitorio, mesa redonda, sillas, butaca, alfombras, barril, saco, cesta, plantas, cama, mesilla,
-  escritorio con el Libro Rojo, baúl, armario y perchero.
+- Indicación del usuario: "las sillas de Pokémon no son las mismas sillas que me has hecho tú. Y solo
+  habría que cambiar colores". Por eso los muebles son los de Esmeralda (tileset de interiores
+  GenericBuilding: la cabaña de madera, mesa, sillas, butaca, estantería, cómoda, cama, escritorio,
+  planta, tinajas, alfombra y felpudo), solo recoloreados a tonos hobbit.
+- `interiores_esm.py`: tileset de interiores de Esmeralda (Building) + secundario propio con esos
+  muebles recoloreados y, en una paleta propia (la 12), lo que Esmeralda no tiene: puerta redonda,
+  chimenea encendida, ventana redonda, despensa, mapa, servicio de té, vela y el Libro Rojo. El
+  vacío de alrededor es el negro de Esmeralda.
 - Bolsón: la sala (planta baja de la casa de Aura) y el dormitorio de Frodo (planta de arriba). Se
   entra por la puerta redonda, se sale por el felpudo; el arco del fondo lleva al dormitorio.
 
