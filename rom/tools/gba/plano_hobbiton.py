@@ -174,6 +174,28 @@ def hobbiton():
                   dict(x=17, y=37, texto='¡Feliz cumpleaños, señor Bilbo!\nFiesta en el Campo de la Fiesta.')]
     p.salidas = [dict(x=35, y=32, a='bree', nombre='Bree'), dict(x=0, y=52, a='oeste', nombre='Cuaderna del Oeste')]
     p.ovejas = [(22, 52), (25, 53), (27, 54), (23, 55)]
+    # ------------------------------------------------------------------ vecinos (ver hobbits.py): dónde viven,
+    # dónde están y cómo se mueven. mov: quieto mirando alrededor, pasea, sube y baja, va y viene.
+    # rango: casillas que puede alejarse (x, y).
+    p.vecinos = [
+        dict(clave='gandalf', x=19, y=7, mov='mira', casa='de visita en Bolsón Cerrado (llega con su carro)'),
+        dict(clave='sam', x=21, y=5, mov='pasea', rango=(2, 1), casa='Casa dorada del norte (Bolsón Bajo nº 3)'),
+        dict(clave='lobelia', x=14, y=9, mov='sube_baja', rango=(0, 2),
+             casa='de visita (vive en Sacovilla): ronda Bolsón Cerrado'),
+        dict(clave='tio', x=11, y=13, mov='mira', casa='Casa dorada del norte (Bolsón Bajo nº 3)'),
+        dict(clave='noakes', x=11, y=33, mov='mira', casa='Casa verde del noroeste'),
+        dict(clave='bilbo', x=17, y=39, mov='pasea', rango=(1, 1), casa='Bolsón Cerrado (es su fiesta)'),
+        dict(clave='merry', x=14, y=38, mov='pasea', rango=(1, 1), casa='invitado a la fiesta (Casa azul del noreste)'),
+        dict(clave='pippin', x=21, y=39, mov='pasea', rango=(1, 1), casa='invitado a la fiesta (Casa azul del noreste)'),
+        dict(clave='nina', x=11, y=27, mov='pasea', rango=(2, 2), casa='Casa roja del Árbol'),
+        dict(clave='nino', x=23, y=29, mov='pasea', rango=(2, 2), casa='Casa crema del puente'),
+        dict(clave='ted', x=26, y=40, mov='mira', casa='Molino de agua'),
+        dict(clave='coto', x=22, y=41, mov='mira', casa='Casa dorada de la ribera'),
+        dict(clave='senora', x=24, y=49, mov='va_viene', rango=(1, 0), casa='Casa dorada de la ribera'),
+        dict(clave='tabernero', x=5, y=68, mov='mira', casa='Taberna del Dragón Verde'),
+        dict(clave='rosita', x=9, y=68, mov='va_viene', rango=(2, 0),
+             casa='Casa dorada de la ribera (sirve en la taberna)'),
+    ]
     return p
 
 

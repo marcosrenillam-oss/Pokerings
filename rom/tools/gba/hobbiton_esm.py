@@ -501,6 +501,7 @@ def construir(rom):
         M.bloques[d['y'], d['x']] = 0x01b
         M.colision[d['y'], d['x']] = 1
     M.carteles, M.salidas, M.ovejas, M.corral = p.carteles, p.salidas, p.ovejas, p.corral
+    M.vecinos = p.vecinos
     M.edif = p.casas
     M.plano = p
     _comprobar(M)
@@ -527,6 +528,11 @@ def _comprobar(M):
                and (x, y) not in vist]
     assert not malos and not sueltos, (malos, sueltos[:20])
     M.alcanzables = vist
+    # cada vecino está en una casilla libre a la que se llega (no en una puerta ni delante de la de Bolsón)
+    puertas = {(c['x'], c['y']) for c in M.edif if c['x'] is not None}
+    for v in getattr(M, 'vecinos', []):
+        c = (v['x'], v['y'])
+        assert c in vist and c not in puertas and c != inicio, ('vecino mal puesto', v)
 
 
 def vista(M, ruta, escala=1):

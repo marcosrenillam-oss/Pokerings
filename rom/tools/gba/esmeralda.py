@@ -359,12 +359,27 @@ def hobbiton(rom, es):
     g_oveja = es.poner(struct.pack('<BBI', 0x0F, 0, BASE + beee) + bytes([0x09, 0x02, 0x02]))
     objs = b''.join(struct.pack('<BBBBhhBBHHHIHH', i + 1, ov.GFX_OVEJA, 0, 0, x, y, 3, 0x02, 2 | 2 << 4, 0, 0,
                                 BASE + g_oveja, 0, 0) for i, (x, y) in enumerate(M.ovejas))
+    # vecinos (hobbits.py): de momento, al hablarles dicen su nombre (los diálogos vendrán al final)
+    import hobbits as hb
+    movs = dict(mira=0x01, pasea=0x02, sube_baja=0x03, va_viene=0x05, quieto=0x08)
+    nombres = {v.clave: v.nombre for v in hb.VECINOS}
+    for i, v in enumerate(M.vecinos):
+        tx = es.poner(texto_juego(nombres[v['clave']][0].upper() + nombres[v['clave']][1:] + '.'))
+        g = es.poner(struct.pack('<BBI', 0x0F, 0, BASE + tx) + bytes([0x09, 0x02, 0x02]))
+        rx, ry = v.get('rango', (0, 0))
+        objs += struct.pack('<BBBBhhBBHHHIHH', len(M.ovejas) + i + 1, hb.gfx(v['clave']), 0, 0, v['x'], v['y'], 3,
+                            movs[v['mov']], rx | ry << 4, 0, 0, BASE + g, 0, 0)
+    n_obj = len(M.ovejas) + len(M.vecinos)
     ev = m['eventos']
-    rom.d[ev:ev + 4] = bytes([len(M.ovejas), 2, 0, len(M.carteles)])
+    rom.d[ev:ev + 4] = bytes([n_obj, 2, 0, len(M.carteles)])
     struct.pack_into('<I', rom.d, ev + 4, BASE + es.poner(objs))
     struct.pack_into('<I', rom.d, ev + 8, BASE + warps)
     struct.pack_into('<I', rom.d, ev + 16, BASE + es.poner(bgs))
-    struct.pack_into('<I', rom.d, m['dir'] + 8, BASE + es.sin_guiones)       # sin guiones
+    # guion del mapa: al entrar (ON_TRANSITION) y al volver al mapa (ON_RESUME: continuar partida, salir de un menú)
+    # pone las variables de gráficos de los vecinos
+    gv = hb.guion_variables(es)
+    guiones = es.poner(struct.pack('<BI', 3, BASE + gv) + struct.pack('<BI', 5, BASE + gv) + b'\x00')
+    struct.pack_into('<I', rom.d, m['dir'] + 8, BASE + guiones)
     struct.pack_into('<I', rom.d, m['dir'] + 12, 0)                              # sin conexiones (Ruta 101)
     # el nombre que sale al entrar (y en el mapa de la región)
     viejo = _texto('LITTLEROOT TOWN')
@@ -392,6 +407,8 @@ def main():
     print('cuarto', cuarto(rom, es))
     import ovejas
     print('ovejas', ovejas.instalar(rom, es))
+    import hobbits
+    print('vecinos', hobbits.instalar(rom, es))
     print('hobbiton', hobbiton(rom, es))
     import frodo_gba
     print('frodo', frodo_gba.aplicar(rom))
