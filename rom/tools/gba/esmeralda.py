@@ -349,8 +349,15 @@ def hobbiton(rom, es):
     # carteles: el de madera de Esmeralda, con su texto
     bgs = b''.join(struct.pack('<HHBBHI', c['x'], c['y'], 0, 0, 0, BASE + guion_cartel(es, c['texto']))
                    for c in M.carteles)
+    # ovejas: personajes que deambulan (MOVEMENT_TYPE_WANDER_AROUND) dentro del corral y balan si les hablas
+    import ovejas as ov
+    beee = es.poner(texto_juego('¡Beee!'))
+    g_oveja = es.poner(struct.pack('<BBI', 0x0F, 0, BASE + beee) + bytes([0x09, 0x02, 0x02]))
+    objs = b''.join(struct.pack('<BBBBhhBBHHHIHH', i + 1, ov.GFX_OVEJA, 0, 0, x, y, 3, 0x02, 2 | 2 << 4, 0, 0,
+                                BASE + g_oveja, 0, 0) for i, (x, y) in enumerate(M.ovejas))
     ev = m['eventos']
-    rom.d[ev:ev + 4] = bytes([0, 2, 0, len(M.carteles)])
+    rom.d[ev:ev + 4] = bytes([len(M.ovejas), 2, 0, len(M.carteles)])
+    struct.pack_into('<I', rom.d, ev + 4, BASE + es.poner(objs))
     struct.pack_into('<I', rom.d, ev + 8, BASE + warps)
     struct.pack_into('<I', rom.d, ev + 16, BASE + es.poner(bgs))
     struct.pack_into('<I', rom.d, m['dir'] + 8, BASE + es.poner(b'\x00'))       # sin guiones
@@ -379,6 +386,8 @@ def main():
     es = Escritor(rom)
     print('bolson', bolson(rom, es))
     print('cuarto', cuarto(rom, es))
+    import ovejas
+    print('ovejas', ovejas.instalar(rom, es))
     print('hobbiton', hobbiton(rom, es))
     import frodo_gba
     print('frodo', frodo_gba.aplicar(rom))

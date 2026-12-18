@@ -67,6 +67,8 @@ def main():
         print(t, '->', e.pos())
         e.orden('w 30')
         e.orden('s %s_%02d.ppm' % (pref, k))
+    if os.environ.get('GUARDA'):
+        e.orden('guarda ' + os.environ['GUARDA'])
     e.fin()
 
 
