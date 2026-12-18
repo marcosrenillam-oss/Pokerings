@@ -48,12 +48,28 @@ def tapar_franja(a, x0, x1, y0, y1, fx0, periodo):
     return a
 
 
+def quitar_circulo(a, x0, x1, y0, y1, salto, y_sombra):
+    """Quita el círculo de la puerta (aro de piedra y hoja) de a[y0:y1, x0:x1] y deja la entrada abierta:
+    el suelo de tablas entra hasta el felpudo. Cada fila se copia de la que está `salto` px más arriba (las
+    tablas se repiten con ese paso), se oscurece poco a poco hacia dentro y, desde y_sombra (donde empieza la
+    pared a los lados), los bordes del hueco llevan sombra."""
+    a = a.copy()
+    for y in range(y0, y1):
+        a[y, x0:x1] = a[y - salto, x0:x1]
+    for y in range(y0, y1):
+        a[y, x0:x1] = (a[y, x0:x1] * (1 - 0.14 * (y - y0) / (y1 - y0))).astype(np.int32)
+    for y in range(y_sombra, y1):
+        for dx, f in ((0, .7), (1, .82), (2, .92)):
+            a[y, x0 + dx] = (a[y, x0 + dx] * f).astype(np.int32)
+            a[y, x1 - 1 - dx] = (a[y, x1 - 1 - dx] * f).astype(np.int32)
+    return a
+
+
 def bolson():
-    """Bolsón Cerrado a escala de Esmeralda: sin la puerta interior, con felpudo, 11 x 9 casillas como las casas
-    de Esmeralda. Devuelve el arte (144 x 176 px) y la casilla del felpudo."""
+    """Bolsón Cerrado a escala de Esmeralda, 11 x 10: la entrada se queda como en el arte (hueco en la pared con
+    su felpudo), solo sin el círculo de la puerta."""
     import hobbiton as H
     a = H.BOLSON.arte()[:224, :240].astype(np.int32)
-    felpudo = a[178:189, 105:131].copy()             # el felpudo amarillo de delante de la puerta
     # alfombra redonda: la parte de abajo que tapaba Frodo se recompone con su simétrica de arriba
     cy = 93
     for y in range(104, 124):
@@ -61,25 +77,19 @@ def bolson():
             p = a[2 * cy - y, x]
             if p[1] > p[0] * 0.9 and p[1] > p[2]:      # verde de la alfombra
                 a[y, x] = p
-    # puerta interior fuera: se continúan el suelo y la pared con la franja limpia de su izquierda
-    a = tapar_franja(a, 96, 142, 138, 172, 54, 24)
-    a = tapar_franja(a, 88, 148, 172, 224, 54, 24)
+    a = quitar_circulo(a, 98, 138, 145, 179, 16, 158)
     r = reducir(a)                                   # 160 x 149
-    # felpudo en el suelo, al pie de la pared, donde estaba la puerta: casilla (5, 7)
-    return dict(arte=poner_felpudo(encajar(r, 8, 17, 11, 9), felpudo, 5, 7), w=11, h=9)
+    return dict(arte=encajar(r, 8, 17, 11, 10), w=11, h=10)
 
 
 def cuarto():
-    """Cuarto de Frodo (dormitorio-estudio), a escala de Esmeralda, 11 x 9: sin la puerta de abajo, con felpudo."""
+    """Cuarto de Frodo (dormitorio-estudio), a escala de Esmeralda, 11 x 10: entrada abierta con su felpudo."""
     import hobbiton as H
     a = H.CUARTO.arte()[:256, :240].astype(np.int32)
-    felpudo = a[210:223, 110:140].copy()
     # restos de Frodo pintado: el borde de abajo de la alfombra (simétrica) y una raya en el suelo
     for x in range(128, 162):
         a[114:129, x] = a[114:129, 254 - x]
     a[144:167, 135:144] = a[144:167, 149:158]
-    # puerta de abajo fuera: suelo y pared continúan con la franja limpia de su izquierda
-    a = tapar_franja(a, 88, 162, 166, 256, 70, 16)
-    a[200:, 86:164] = a[240, 20]                     # bajo la pared, negro como el resto
+    a = quitar_circulo(a, 101, 150, 168, 211, 18, 184)
     r = reducir(a)                                   # 160 x 171
-    return dict(arte=poner_felpudo(encajar(r, 8, 6, 11, 9), felpudo, 5, 7), w=11, h=9)
+    return dict(arte=encajar(r, 5, 6, 11, 10), w=11, h=10)

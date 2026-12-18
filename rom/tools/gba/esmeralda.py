@@ -140,7 +140,7 @@ def escribir_mapa(rom, es, g, m, conv):
     return dict(layout=hex(lay), baldosas=len(tiles), metatiles=len(conv['metas']))
 
 
-# Bolsón Cerrado, planta baja, a escala de Esmeralda (11 x 9 como las casas del juego).
+# Bolsón Cerrado, planta baja, a escala de Esmeralda (11 x 10, del tamaño de las casas del juego).
 # S: felpudo de salida a la calle · P: puerta del fondo, al cuarto de Frodo · #: pared o mueble
 BOLSON_COL = [
     "###########",
@@ -150,7 +150,8 @@ BOLSON_COL = [
     "##...#..###",      # mesa redonda (con sus sillas a los lados), butaca
     "####.#..###",      # mesita, mesa redonda
     "##.......##",      # armario, alfombra pequeña
-    "##..#S#.###",      # macetas a los lados del felpudo, cesta
+    "##..#.#.###",      # macetas a los lados de la entrada, cesta
+    "#####S#####",      # la entrada con su felpudo
     "###########",
 ]
 
@@ -182,7 +183,7 @@ def bolson(rom, es):
     return r
 
 
-# Cuarto de Frodo (planta de arriba de la casa de Aura, grupo 1 mapa 3), 11 x 9. S: felpudo, vuelve a la sala.
+# Cuarto de Frodo (planta de arriba de la casa de Aura, grupo 1 mapa 3), 11 x 10. S: felpudo, vuelve a la sala.
 CASA_AURA_2F = (1, 3)
 CUARTO_COL = [
     "###########",
@@ -192,8 +193,9 @@ CUARTO_COL = [
     "###.....###",      # mesa de la lámpara, alfombra, cama
     "####....###",      # silla de arriba del ajedrez, maceta del escritorio
     "#####...###",      # mesa de ajedrez y sillas, escritorio
-    "####.S.####",      # felpudo, silla del escritorio
-    "###########",
+    "####...####",      # silla del escritorio
+    "#####.#####",      # la entrada
+    "#####S#####",      # su felpudo
 ]
 
 

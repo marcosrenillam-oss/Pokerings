@@ -10,8 +10,15 @@ Recogidas de sus mensajes; se aplican a todas las zonas.
   escenas del arte se reducen a la escala de Esmeralda (casas, muebles, puertas), en un factor común.
 
 ## Puertas
-- Dentro de las casas no se ve la puerta de la entrada: la salida es un felpudo como en Pokémon.
+- Dentro de las casas se conserva el hueco de la entrada del arte con su felpudo; solo se quita el
+  círculo de la puerta (arco y hoja). No se tapa con muro. La salida es ese felpudo, como en Pokémon.
 - La puerta se ve por fuera, y al entrar se abre (animación de puerta de Esmeralda).
+
+## Protagonista
+- Frodo tiene que parecer un sprite real de Esmeralda, como si fuera un personaje más del juego:
+  proporciones, contorno y sombreado de Esmeralda. No vale reducir los sprites del kit (salían deformes).
+- Se dibuja sobre la anatomía y la animación del protagonista de Esmeralda (16x32): pelo oscuro rizado,
+  capa verde, chaleco rojo, cuello blanco, pantalón marrón y pies descalzos.
 
 ## Interacciones (más adelante)
 - Cama: poder dormir como en Pokémon.
