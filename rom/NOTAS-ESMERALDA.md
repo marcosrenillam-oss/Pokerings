@@ -23,22 +23,43 @@ Recogidas de sus mensajes; se aplican a todas las zonas.
 ## Exteriores (Hobbiton): el arte es el plano, no el fondo
 - Indicación del usuario: "Mis imágenes son para que tú lo hagas exactamente igual... con los gráficos,
   literalmente, de el Pokémon Esmeralda". Nunca se pone el arte como fondo sobre el que andar.
-- El arte dice qué va en cada casilla de 16x16 (`hobbiton_esm.plano`): árbol, camino, agua, casa, puente.
-  Cada casilla se construye con metatiles del propio Esmeralda, con sus reglas de borde:
-  árboles 2x2 del tileset General, caminos de arena 3x3, estanques y ríos, puentes de troncos de
-  Arborada (capa COVERED para que Frodo se vea encima), valla de madera de Malvalona y arbustos de Petalia.
-- Lo que Esmeralda no tiene se dibuja al estilo Esmeralda con la paleta 2 del General
-  (`casas_hobbit.py`): agujeros hobbit con puerta redonda del color del arte (verde, amarilla, azul o
-  roja), el molino con su rueda, la taberna del Dragón Verde y el Árbol de la Fiesta más grande (8x7).
-  Van en un tileset secundario propio (máximo 512 baldosas; ahora 490).
-- `tilesets.py` lee los tilesets de la ROM; `hobbiton_esm.py` hace el mapa; `esmeralda.hobbiton`
-  lo escribe en la ROM (mapa 0,9, el de Villa Raíz) y guarda la vista previa en rom/work/gba.
-- El motor de mapa pintado (`pintado.py`, `motor/pintado.c`) se conserva pero ya no se instala.
-- Por ahora solo está abierta la puerta de Bolsón; las demás puertas y las salidas a Bree y al Oeste
-  de la Comarca están bloqueadas hasta que se hagan sus mapas.
-- Comprobado en el emulador: salir y entrar en Bolsón, recorrido por caminos y puentes con la colisión
-  del juego igual a la del plano. Falta: flores y huertos, ovejas (serán personajes), la plaza del
-  Árbol de la Fiesta, un río más ancho y mejorar molino y taberna.
+- Desde la segunda versión el plano no se saca del arte automáticamente: se dibuja a mano
+  (`plano_hobbiton.py`, 36 x 72 casillas) para que todo quede ordenado: avenida de Bolsón, calles
+  rectas, plaza circular alrededor del Árbol de la Fiesta, río que entra por el noreste, mueve el
+  molino y sale por el oeste, huertos, corral con ovejas y flores. El arte solo sirve de guía.
+- Cada casilla se construye con metatiles del propio Esmeralda, con sus reglas de borde:
+  árboles 2x2 del tileset General (con paletas otoñales: naranja y dorado), caminos de arena,
+  agua, puentes de troncos de Arborada (capa COVERED para que Frodo se vea encima), valla de
+  madera de Malvalona, arbustos, flores (rojas, amarillas, azules) y carteles de madera.
+- Lo que Esmeralda no tiene se dibuja al estilo Esmeralda (`casas_hobbit.py`): agujeros hobbit con
+  puerta redonda de colores, molino con rueda, taberna del Dragón Verde, almacén, Árbol de la
+  Fiesta, mástiles con banderas, guirnaldas, mesas, faroles, barriles, huertos y espantapájaros.
+  Van en un tileset secundario propio (máximo 512 baldosas).
+- `tilesets.py` lee los tilesets de la ROM; `hobbiton_esm.py` monta el mapa; `esmeralda.hobbiton`
+  lo escribe en la ROM (mapa 0,9, el de Villa Raíz) con carteles y ovejas.
+- Ovejas: un gráfico de personaje nuevo (`ovejas.py`, gfx 239) que pasea por el corral y bala.
+- Salidas previstas: a Bree por el puente del este (35,32) y a la Cuaderna del Oeste por el
+  oeste (0,52). De momento los mapas quedan cerrados; se conectarán más adelante.
+- Por ahora solo está abierta la puerta de Bolsón; las demás puertas están bloqueadas hasta que
+  se hagan sus interiores.
+
+## Interiores: también con gráficos de Esmeralda
+- Indicación del usuario: los interiores tienen que hacerse igual que el exterior, con gráficos de
+  Esmeralda, no con su imagen.
+- `interiores_esm.py`: tileset de interiores de Esmeralda (Building) + secundario propio que copia
+  de la casa de Aura el suelo de madera y el vacío negro, y añade piezas hobbit dibujadas al estilo
+  de Esmeralda en una paleta propia (la 12): pared de vigas y yeso con techo redondeado, ventana
+  redonda, chimenea encendida (y apagada, para más adelante), estanterías, despensa, mapa, arco al
+  dormitorio, mesa redonda, sillas, butaca, alfombras, barril, saco, cesta, plantas, cama, mesilla,
+  escritorio con el Libro Rojo, baúl, armario y perchero.
+- Bolsón: la sala (planta baja de la casa de Aura) y el dormitorio de Frodo (planta de arriba). Se
+  entra por la puerta redonda, se sale por el felpudo; el arco del fondo lleva al dormitorio.
+
+## Pruebas en el emulador
+- Los estados guardados de una compilación anterior no valen: el juego guarda en la RAM direcciones
+  de la ROM que cambian. Punto de partida fiable: `work/gba/intro/e10.st` (casa original de
+  Esmeralda), salir por su felpudo lleva delante de la puerta de Bolsón con todo cargado de nuevo.
+  La tabla vacía de guiones de mapa está siempre en el mismo sitio para que esto cambie menos.
 
 ## Interacciones (más adelante)
 - Cama: poder dormir como en Pokémon.
